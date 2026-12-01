@@ -402,6 +402,8 @@ All of these can be changed on the Control panel page. What you choose there
 goes in your own layer, so it wins over what the distribution set, and
 "Back to the default" takes it out again.
 
+The logo is the browser tab's icon too.
+
 The panel turns this into a small `branding.css` and loads it after `app.css`.
 The name, the logo and the colours are public, like `app.css`, because the
 sign in page wears them too.

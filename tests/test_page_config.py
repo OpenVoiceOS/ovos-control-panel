@@ -130,6 +130,16 @@ def test_a_logo_replaces_the_waveform(client, tmp_path):
     assert r.headers["x-content-type-options"] == "nosniff"
 
 
+def test_a_logo_is_the_tab_icon_too(client, tmp_path):
+    assert 'href="/static/icon-192.png"' in client.get("/about").text, "without a logo: the panel's own"
+    logo = tmp_path / "logo.svg"
+    logo.write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+    _set_webui({"branding": {"logo": str(logo)}})
+    for page in (client.get("/about").text, client.get("/login").text):
+        assert '<link rel="icon" href="/static/branding/logo" type="image/svg+xml">' in page
+        assert 'href="/static/icon-192.png"' not in page
+
+
 @pytest.mark.parametrize("name, size", [("logo.html", 10), ("logo.png", 600 * 1024)])
 def test_a_logo_of_the_wrong_kind_or_size_is_not_served(client, tmp_path, name, size):
     logo = tmp_path / name

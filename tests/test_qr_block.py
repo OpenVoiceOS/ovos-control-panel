@@ -45,12 +45,23 @@ def test_a_qr_block_that_reaches_too_far_is_refused(change, why):
         checked(page)
 
 
+def test_a_qr_block_may_offer_the_link_too():
+    page = json.loads(json.dumps(PAGE))
+    assert "link" not in checked(page)[0]["blocks"][0], "a code, not a link, unless the page says so"
+    page["blocks"][0]["link"] = True
+    assert checked(page)[0]["blocks"][0]["link"] is True
+    page["blocks"][0]["link"] = "yes"
+    with pytest.raises(described.DescribedError, match="true or false"):
+        checked(page)
+
+
 def test_the_schema_knows_the_qr_block():
     from pathlib import Path
     import jsonschema
     import ovos_webui
     schema = json.loads((Path(ovos_webui.__file__).parents[1] / "docs" / "controlpanel.schema.json").read_text())
     jsonschema.validate(PAGE, schema)
+    jsonschema.validate({**PAGE, "blocks": [{**PAGE["blocks"][0], "link": True}]}, schema)
 
 
 @pytest.fixture

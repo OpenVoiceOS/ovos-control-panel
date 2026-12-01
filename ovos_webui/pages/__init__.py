@@ -848,6 +848,7 @@ def render(page: Page, nav_json: str, brand: dict[str, Any] | None = None) -> st
         out = _shell()
         for name, value in parts.items():
             out = out.replace("{{" + name + "}}", value)
+        out = branding.with_icon(out, brand)
         # The body goes in last, so text in it that looks like a slot stays text.
         return out.replace("{{body}}", page.html)
     html, n = _NAV_SLOT.subn(tag + "</head>", page.html, count=1)

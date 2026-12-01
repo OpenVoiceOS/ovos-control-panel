@@ -26,6 +26,9 @@
       "common.needed": "Fill in: {fields}",
       "common.nofile": "The answer carried no file.",
       "common.noqr": "The answer carried no code to show.",
+      "common.qr.here": "No camera? Open it here",
+      "common.qr.copy": "Copy the link",
+      "common.qr.copied": "Copied.",
       "common.upload.pick": "Choose a file first.",
       "common.upload.kind": "It can take: {accept}",
       "common.upload.big": "The file is larger than {mb} MB.",
@@ -282,8 +285,8 @@
         return card;
       },
       qr: function (block) {
-        // a button; the answer's field drawn as a QR code here, never shown
-        // as text, and gone again when the answer says it expires
+        // a button; the answer's field drawn as a QR code here – as a link
+        // too only with "link": true – and gone again when it expires
         var card = section(block);
         if (block.text) {
           var intro = document.createElement("p");
@@ -303,6 +306,22 @@
         var note = document.createElement("p");
         note.className = "hint";
         shown.appendChild(note);
+        // "link": true – the same address to open here or copy, for a PC with no camera
+        var here = document.createElement("p");
+        here.className = "hint cp-qr-link";
+        here.hidden = true;
+        var open = document.createElement("a");
+        open.target = "_blank";
+        open.rel = "noopener";
+        open.textContent = t("common.qr.here");
+        var copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "linklike";
+        copy.textContent = t("common.qr.copy");
+        here.appendChild(open);
+        here.appendChild(document.createTextNode(" · "));
+        here.appendChild(copy);
+        shown.appendChild(here);
         card.appendChild(shown);
         var msg = msgEl(card);
         var timer = null;
@@ -318,6 +337,17 @@
               drawQr(canvas, qrcode, value);
               note.textContent = block.note ? fill(t(block.note), answer) : "";
               note.hidden = !block.note;
+              here.hidden = !(block.link && /^https?:\/\//i.test(value));
+              if (!here.hidden) {
+                open.href = value;
+                copy.textContent = t("common.qr.copy");
+                copy.onclick = function () {
+                  var done = function () { copy.textContent = t("common.qr.copied"); };
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(value).then(done, function () { window.prompt(t("common.qr.copy"), value); });
+                  } else { window.prompt(t("common.qr.copy"), value); }
+                };
+              }
               shown.hidden = false;
               var left = block.expires ? Number(get(answer, block.expires)) : 0;
               if (timer) { clearTimeout(timer); }

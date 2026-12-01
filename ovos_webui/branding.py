@@ -114,6 +114,19 @@ def logo_file(brand: dict[str, Any]) -> tuple[Path, str] | None:
     return path, media
 
 
+#: The panel's own icon in the shell's and the sign in page's head.
+DEFAULT_ICON = '<link rel="icon" href="/static/icon-192.png" sizes="192x192" type="image/png">'
+
+
+def with_icon(html: str, brand: dict[str, Any]) -> str:
+    """``html`` with the distribution's logo as the browser tab's icon, when
+    it has one; the panel's own otherwise."""
+    found = logo_file(brand)
+    if found is None:
+        return html
+    return html.replace(DEFAULT_ICON, f'<link rel="icon" href="/static/branding/logo" type="{found[1]}">', 1)
+
+
 def _block(colors: dict[str, str]) -> str:
     return "".join(f"  --{k}: {v};\n" for k, v in colors.items())
 
