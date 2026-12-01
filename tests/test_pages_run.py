@@ -357,6 +357,37 @@ def test_a_qr_block_draws_its_answer_as_a_code_and_never_as_text(signed_in_page)
         page.unroute("**/api/cp/house/act")
 
 
+def test_a_qr_block_with_link_offers_it_to_open_here(signed_in_page):
+    """"link": true – the address under the code too, for a PC with no camera."""
+    page, url = signed_in_page
+    from ovos_webui import described
+    desc, _ = described.check({
+        "controlpanel": 1, "id": "house", "bus": "ovos.house.",
+        "blocks": [{"type": "qr", "action": {"label": {"key": "house.show", "en": "Show the code"},
+                                             "send": "ovos.house.pair"},
+                    "field": "url", "expires": "seconds", "link": True}]}, "ovos-phal-plugin-house")
+    desc["en"] = {"house.show": "Show the code"}
+    answer = {"url": "https://house.local/pair#t=ONETIME", "seconds": 30}
+    page.route("**/api/cp/house/act", lambda r: r.fulfill(
+        status=200, content_type="application/json", body=json.dumps(answer)))
+    try:
+        page.goto(f"{url}/about")
+        page.wait_for_load_state("networkidle")
+        page.evaluate("""desc => new Promise(done => {
+            const root = document.createElement('div'); root.id = 'qr-link-root';
+            document.querySelector('main').append(root);
+            const s = document.createElement('script'); s.src = '/static/described.js';
+            s.onload = () => { OvosWebUI.drawDescribed(root, desc); done(); };
+            document.body.append(s);
+        })""", desc)
+        page.locator("#qr-link-root button").first.click()
+        page.wait_for_selector("#qr-link-root .cp-qr-link:not([hidden]) a")
+        assert page.get_attribute("#qr-link-root .cp-qr-link a", "href") == answer["url"]
+        assert page.locator("#qr-link-root .cp-qr-link button").inner_text() == "Copy the link"
+    finally:
+        page.unroute("**/api/cp/house/act")
+
+
 def test_hidden_means_hidden_whatever_the_element_is(signed_in_page):
     """`hidden` is an attribute, not a class, and any rule that sets
     `display` outranks the browser's default for it.

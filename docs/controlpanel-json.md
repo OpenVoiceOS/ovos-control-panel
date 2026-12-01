@@ -221,9 +221,11 @@ device, a one-time code to scan with a phone.
 | `expires` | A field of the answer: seconds until the code stops working. The code goes from the page then. |
 | `text` | A label above the button. |
 | `note` | A label under the code, with values from the answer: "Scan it within {minutes} minutes". |
+| `link` | `true`: an http(s) address is also offered as a link under the code – *open it here*, or *copy the link* – for a device with no camera, such as a PC. Default `false`. |
 
-The code is drawn in the browser by the panel itself; it is never shown as
-text, sent anywhere else or kept, so a code that is a secret stays one.
+The code is drawn in the browser by the panel itself; it is not sent
+anywhere else or kept, and without `link` it is never shown as text, so a
+code that is a secret stays one.
 
 ### provider
 

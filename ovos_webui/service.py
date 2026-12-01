@@ -356,6 +356,7 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
                             + branding.html_attrs(branding.appearance()) + ">", 1)
         brand = branding.read()
         name = brand["name"]
+        html = branding.with_icon(html, brand)
         if branding.logo_file(brand):
             html = re.sub(r'<div class="wave" id="wave" aria-hidden="true">(?:<i></i>)+</div></header>',
                           '<img class="brand-logo" src="/static/branding/logo" alt=""></header>',

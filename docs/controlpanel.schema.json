@@ -859,7 +859,7 @@
    ]
   },
   "block_qr": {
-   "description": "A button; a field of its answer drawn as a QR code, never shown as text.",
+   "description": "A button; a field of its answer drawn as a QR code, not shown as text – unless link is true: then an http(s) address is also offered to open here or copy.",
    "type": "object",
    "properties": {
     "type": {
@@ -882,6 +882,9 @@
     },
     "note": {
      "$ref": "#/$defs/label"
+    },
+    "link": {
+     "type": "boolean"
     }
    },
    "additionalProperties": false,

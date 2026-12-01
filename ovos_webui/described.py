@@ -733,7 +733,8 @@ class _Checker:
                 self.refs[act["ref"]] = {"kind": "action", "block": out, **act}
         if kind == "qr":
             # a button; the answer's field drawn as a QR code in the browser,
-            # never shown as text (a pairing link, a one-time code)
+            # not shown as text (a pairing link, a one-time code) – unless
+            # "link": true offers a link to open here or copy
             act = self.action(raw.get("action"), f"{where}, action", row=False)
             if act.get("download") or act.get("answer") is False:
                 raise DescribedError(f"{where}: a qr block's action sends a message and reads its answer")
@@ -747,6 +748,12 @@ class _Checker:
             for extra in ("text", "note"):
                 if raw.get(extra) is not None:
                     out[extra] = _label(raw[extra], where)
+            if raw.get("link") is not None:
+                # also the link as a link: open it here, or copy it (a PC
+                # with no camera); only an https/http address is offered so
+                if not isinstance(raw["link"], bool):
+                    raise DescribedError(f"{where}: link is true or false")
+                out["link"] = raw["link"]
         if kind == "form":
             fields = raw.get("fields") or []
             if not isinstance(fields, list) or not fields:
