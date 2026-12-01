@@ -321,7 +321,8 @@
         here.appendChild(open);
         here.appendChild(document.createTextNode(" · "));
         here.appendChild(copy);
-        shown.appendChild(here);
+        // only for "link": true – a page without it has one button, as before
+        if (block.link) shown.appendChild(here);
         card.appendChild(shown);
         var msg = msgEl(card);
         var timer = null;
