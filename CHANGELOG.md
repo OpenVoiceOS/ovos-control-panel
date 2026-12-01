@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.0.1a104](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a104) (2026-12-01)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a103...0.0.1a104)
+
+**Merged pull requests:**
+
+- feat: qr block can offer the link too; a distribution's logo is the tab icon [\#196](https://github.com/OpenVoiceOS/ovos-control-panel/pull/196) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a103](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a103) (2026-11-23)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a101...0.0.1a103)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a102...0.0.1a103)
+
+## [0.0.1a102](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a102) (2026-11-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a101...0.0.1a102)
 
 **Merged pull requests:**
 
@@ -530,10 +542,6 @@
 ## [0.0.1a38](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a38) (2026-09-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a37...0.0.1a38)
-
-**Merged pull requests:**
-
-- feat: scrub, shuffle, repeat, and say when a device cannot play at all [\#69](https://github.com/OpenVoiceOS/ovos-control-panel/pull/69) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.1a37](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a37) (2026-09-02)
 
