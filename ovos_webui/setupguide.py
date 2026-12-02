@@ -5,8 +5,8 @@ the panel's own six, in the order they have always had. A distribution can
 choose its own in ``webui.setup``, as it chooses its menu and its look::
 
     {"webui": {"setup": {
-        "steps": ["language", "voice", "emkay-home", "speak", "tryit"],
-        "intro": "emkay-home.setup.intro"
+        "steps": ["language", "voice", "mydistro-house", "speak", "tryit"],
+        "intro": "mydistro-house.setup.intro"
     }}}
 
 - The panel's own steps are named by their ids (``STEPS``).

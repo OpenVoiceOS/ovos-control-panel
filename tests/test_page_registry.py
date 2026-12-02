@@ -26,7 +26,7 @@ class _EP:
 
 
 def _desc(**over):
-    desc = {"api_version": 1, "id": "guardian", "path": "/emkay/guardian",
+    desc = {"api_version": 1, "id": "guardian", "path": "/mydistro/guardian",
             "title": {"key": "guardian.title", "label": "Guardian"},
             "group": "device", "html": ("ovos_webui.pages.about", "page.html"),
             "icon": ("ovos_webui.pages.about", "icon.svg")}
@@ -48,7 +48,7 @@ def _own():
 
 def test_a_page_from_another_package_joins_the_menu():
     reg = pages.load(_own() + [_EP("guardian", _desc())])
-    page = reg.by_path()["/emkay/guardian"]
+    page = reg.by_path()["/mydistro/guardian"]
     assert page.package == "ovos-skill-guardian" and page.builtin is False
     assert any(p["id"] == "guardian" for p in reg.nav()["pages"])
     assert reg.problems == []
@@ -72,7 +72,7 @@ def test_a_page_from_another_package_joins_the_menu():
 ])
 def test_a_broken_page_is_left_out_and_named(bad, why):
     reg = pages.load(_own() + [_EP("guardian", bad)])
-    assert "/emkay/guardian" not in reg.by_path()
+    assert "/mydistro/guardian" not in reg.by_path()
     assert len(reg.pages) == len(pages.BUILTIN), "the panel's own pages still load"
     assert len(reg.problems) == 1
     problem = reg.problems[0]
@@ -81,8 +81,8 @@ def test_a_broken_page_is_left_out_and_named(bad, why):
 
 
 def test_a_second_page_with_the_same_id_is_left_out():
-    reg = pages.load(_own() + [_EP("a", _desc()), _EP("b", _desc(path="/emkay/other"))])
-    assert "/emkay/other" not in reg.by_path()
+    reg = pages.load(_own() + [_EP("a", _desc()), _EP("b", _desc(path="/mydistro/other"))])
+    assert "/mydistro/other" not in reg.by_path()
     assert "already has the id" in reg.problems[0]["error"]
 
 
@@ -102,17 +102,17 @@ def test_a_plugin_page_takes_the_place_of_the_panels_own(plugin_first):
 
 
 def test_a_core_page_cannot_be_taken_over():
-    reg = pages.load(_own() + [_EP("skills", _desc(id="skills", path="/emkay/skills"))])
+    reg = pages.load(_own() + [_EP("skills", _desc(id="skills", path="/mydistro/skills"))])
     assert reg.by_id()["skills"].builtin is True
     assert "already has the id" in reg.problems[0]["error"]
 
 
 def test_a_page_can_bring_its_own_group():
-    group = {"id": "emkay", "title": {"key": "emkay.group", "label": "Emkay"}, "order": 15}
-    reg = pages.load(_own() + [_EP("guardian", _desc(group="emkay", groups=[group]))])
+    group = {"id": "mydistro", "title": {"key": "mydistro.group", "label": "My Distro"}, "order": 15}
+    reg = pages.load(_own() + [_EP("guardian", _desc(group="mydistro", groups=[group]))])
     ids = [g["id"] for g in reg.nav()["groups"]]
-    assert ids.index("voice") < ids.index("emkay") < ids.index("understanding")
-    assert reg.by_path()["/emkay/guardian"].group == "emkay"
+    assert ids.index("voice") < ids.index("mydistro") < ids.index("understanding")
+    assert reg.by_path()["/mydistro/guardian"].group == "mydistro"
 
 
 def test_a_page_cannot_redefine_a_group_of_the_panel():
@@ -130,7 +130,7 @@ def test_pages_are_ordered_by_group_then_order():
 
 def test_unknown_fields_are_ignored_not_fatal():
     reg = pages.load(_own() + [_EP("guardian", _desc(colour="teal"))])
-    assert "/emkay/guardian" in reg.by_path()
+    assert "/mydistro/guardian" in reg.by_path()
 
 
 def test_the_menu_data_cannot_close_its_script_element():
@@ -182,7 +182,7 @@ def _guardian(module, **over):
         def state():
             return {"mode": "day"}
 
-    desc = {"api_version": 1, "id": "guardian", "path": "/emkay/guardian",
+    desc = {"api_version": 1, "id": "guardian", "path": "/mydistro/guardian",
             "title": {"key": "guardian.title", "label": "Guardian"}, "group": "device",
             "html": (module, "page.html"), "icon": (module, "icon.svg"),
             "i18n": "i18n", "assets": "static", "routes": routes}
@@ -205,7 +205,7 @@ def guardian_app(guardian_pkg, monkeypatch, bus):
 
 
 def test_a_page_body_is_wrapped_in_the_shell(guardian_app):
-    body = guardian_app.get("/emkay/guardian").text
+    body = guardian_app.get("/mydistro/guardian").text
     assert body.startswith("<!doctype html>")
     assert "<title>Guardian — OpenVoiceOS</title>" in body
     assert '<h1 data-i18n="guardian.title">Guardian</h1>' in body
@@ -247,7 +247,7 @@ def test_a_page_whose_routes_clash_is_left_out(guardian_pkg):
         api=__import__("fastapi").APIRouter(prefix="/api"),
         privileged=__import__("fastapi").APIRouter(prefix="/api"),
         need_bus=lambda: None, config=None), taken, included.append)
-    assert "/emkay/guardian" not in reg.by_path()
+    assert "/mydistro/guardian" not in reg.by_path()
     assert "GET /api/health" in reg.problems[-1]["error"]
     assert len(included) == len([p for p in reg.pages if p.routes]), "the other pages with routes are still mounted"
 
@@ -261,14 +261,14 @@ def test_a_page_whose_routes_fail_is_left_out(guardian_pkg):
         api=__import__("fastapi").APIRouter(prefix="/api"),
         privileged=__import__("fastapi").APIRouter(prefix="/api"),
         need_bus=lambda: None, config=None), set(), lambda r: None)
-    assert "/emkay/guardian" not in reg.by_path()
+    assert "/mydistro/guardian" not in reg.by_path()
     assert "no database" in reg.problems[-1]["error"]
 
 
 def test_a_broken_language_file_leaves_the_page_out(guardian_pkg, tmp_path):
     (tmp_path / guardian_pkg / "i18n" / "de.json").write_text('["not", "a", "map"]')
     reg = pages.load(_own() + [_guardian(guardian_pkg)])
-    assert "/emkay/guardian" not in reg.by_path()
+    assert "/mydistro/guardian" not in reg.by_path()
     assert "de.json" in reg.problems[-1]["error"]
 
 
@@ -298,7 +298,7 @@ def test_a_page_cannot_take_a_shell_address_through_a_parameter(guardian_pkg):
     pages.mount_routes(reg, lambda page: pages.Routes(
         api=APIRouter(prefix="/api"), privileged=APIRouter(prefix="/api"),
         need_bus=lambda: None, config=None), {("GET", "/api/health")}, lambda r: None)
-    assert "/emkay/guardian" not in reg.by_path()
+    assert "/mydistro/guardian" not in reg.by_path()
     assert "GET /api/{anything}" in reg.problems[-1]["error"]
 
 
@@ -313,20 +313,20 @@ def test_a_page_can_point_at_a_folder_deeper_in_its_package(guardian_pkg, tmp_pa
     (tmp_path / guardian_pkg / "gui" / "images").mkdir(parents=True)
     (tmp_path / guardian_pkg / "gui" / "images" / "logo.png").write_bytes(b"\x89PNG")
     reg = pages.load(_own() + [_guardian(guardian_pkg, assets=(guardian_pkg, "gui/images"))])
-    page = reg.by_path()["/emkay/guardian"]
+    page = reg.by_path()["/mydistro/guardian"]
     assert page.assets.joinpath("logo.png").is_file()
 
 
 @pytest.mark.parametrize("bad", ["../x", "gui/../x", ".hidden", "/etc", "gui//images"])
 def test_an_assets_path_out_of_the_package_is_refused(guardian_pkg, bad):
     reg = pages.load(_own() + [_guardian(guardian_pkg, assets=bad)])
-    assert "/emkay/guardian" not in reg.by_path()
+    assert "/mydistro/guardian" not in reg.by_path()
 
 
 def test_a_regional_language_file_counts_for_its_language(guardian_pkg, tmp_path):
     (tmp_path / guardian_pkg / "i18n" / "de-DE.json").write_text('{"guardian.mode": "Modus"}')
     reg = pages.load(_own() + [_guardian(guardian_pkg)])
-    assert reg.by_path()["/emkay/guardian"].strings["de"] == {"guardian.mode": "Modus"}
+    assert reg.by_path()["/mydistro/guardian"].strings["de"] == {"guardian.mode": "Modus"}
     assert "de" in reg.nav()["langs"]
 
 
@@ -365,7 +365,7 @@ def test_a_page_may_take_larger_uploads_on_routes_it_names(guardian_pkg, monkeyp
 ])
 def test_bad_uploads_leave_the_page_out(guardian_pkg, uploads, why):
     reg = pages.load(_own() + [_guardian(guardian_pkg, routes=_upload_routes, uploads=uploads)])
-    assert "/emkay/guardian" not in reg.by_path()
+    assert "/mydistro/guardian" not in reg.by_path()
     assert why in reg.problems[-1]["error"]
 
 
@@ -376,7 +376,7 @@ def test_uploads_must_name_a_route_the_page_adds(guardian_pkg):
     pages.mount_routes(reg, lambda page: pages.Routes(
         api=APIRouter(prefix="/api"), privileged=APIRouter(prefix="/api"),
         need_bus=lambda: None, config=None), set(), lambda r: None)
-    assert "/emkay/guardian" not in reg.by_path()
+    assert "/mydistro/guardian" not in reg.by_path()
     assert "/api/guardian/other" in reg.problems[-1]["error"]
 
 
@@ -423,7 +423,7 @@ def test_the_generic_icon_follows_the_kind_of_package():
 
 def test_two_pages_with_the_same_title_say_where_they_come_from(guardian_pkg):
     (pages._ORIGINS).clear()
-    twin = _guardian(guardian_pkg, id="guardian2", path="/emkay/guardian2")
+    twin = _guardian(guardian_pkg, id="guardian2", path="/mydistro/guardian2")
     reg = pages.load(_own() + [_guardian(guardian_pkg), twin])
     items = {p["id"]: p for p in reg.nav()["pages"]}
     assert items["guardian"].get("from") and items["guardian2"].get("from")
@@ -446,7 +446,7 @@ def test_an_extensions_page_joins_the_menu_from_its_entry_point(monkeypatch):
     stale = _EP("about", {}, OWN)
     monkeypatch.setattr(pages.metadata, "entry_points", lambda group: [theirs, stale])
     reg = pages.load()
-    assert reg.by_path()["/emkay/guardian"].package == "ovos-skill-guardian"
+    assert reg.by_path()["/mydistro/guardian"].package == "ovos-skill-guardian"
     assert reg.problems == []
 
 

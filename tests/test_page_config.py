@@ -76,10 +76,10 @@ def test_a_change_shows_on_the_next_page_load(client):
 
 # ── webui.branding ───────────────────────────────────────────────────────────
 def test_branding_takes_only_known_variables_and_plain_colours():
-    brand = branding.read({"name": "Emkay", "colors": {
+    brand = branding.read({"name": "My Distro", "colors": {
         "accent": "#1f6feb", "accent-strong": "rgb(17, 88, 199)",
         "bg": "red; } body { display: none", "font": "#000", "ink": "url(x)"}})
-    assert brand["name"] == "Emkay"
+    assert brand["name"] == "My Distro"
     assert brand["colors"] == {"accent": "#1f6feb", "accent-strong": "rgb(17, 88, 199)"}
     css = branding.css(brand)
     assert "--accent: #1f6feb;" in css and "display" not in css and "url(" not in css
@@ -102,15 +102,15 @@ def test_hard_to_read_colours_are_named():
 
 
 def test_the_panel_wears_the_name_and_colours(client):
-    _set_webui({"branding": {"name": "Emkay", "colors": {"accent": "#1f6feb"}}})
+    _set_webui({"branding": {"name": "My Distro", "colors": {"accent": "#1f6feb"}}})
     page = client.get("/about").text
-    assert "<title>About — Emkay</title>" in page
+    assert "<title>About — My Distro</title>" in page
     assert '<link rel="stylesheet" href="/static/branding.css">' in page
-    assert "<h1>Emkay</h1>" in client.get("/").text, "the Dashboard's heading is the name"
+    assert "<h1>My Distro</h1>" in client.get("/").text, "the Dashboard's heading is the name"
     assert "--accent: #1f6feb;" in client.get("/static/branding.css").text
     login = client.get("/login").text
-    assert "— Emkay</title>" in login and "<h1>Emkay</h1>" in login
-    assert client.get("/api/pages").json()["branding"]["name"] == "Emkay"
+    assert "— My Distro</title>" in login and "<h1>My Distro</h1>" in login
+    assert client.get("/api/pages").json()["branding"]["name"] == "My Distro"
 
 
 def test_without_branding_nothing_changes(client):
@@ -154,9 +154,9 @@ def test_branding_is_readable_before_sign_in(token_client):
 
 
 def test_a_section_keeps_the_system_layer_under_the_users():
-    merged = configio._deep_merge({"branding": {"name": "Emkay", "colors": {"accent": "#111111"}}},
+    merged = configio._deep_merge({"branding": {"name": "My Distro", "colors": {"accent": "#111111"}}},
                                   {"release_channel": "alpha", "branding": {"colors": {"ink": "#000000"}}})
-    assert merged == {"branding": {"name": "Emkay", "colors": {"accent": "#111111", "ink": "#000000"}},
+    assert merged == {"branding": {"name": "My Distro", "colors": {"accent": "#111111", "ink": "#000000"}},
                       "release_channel": "alpha"}
 
 
@@ -186,13 +186,13 @@ def test_the_panel_name_and_colour_are_set_and_reset(token_client):
     c = token_client
     c.headers["Authorization"] = "Bearer s3cret-token"
     conf = configio.user_config_path()
-    r = c.post("/api/panel/look", json={"name": "Emkay", "accent": "#1F6FEB"})
+    r = c.post("/api/panel/look", json={"name": "My Distro", "accent": "#1F6FEB"})
     assert r.status_code == 200
     look = _json.loads(conf.read_text())["webui"]["branding"]
-    assert look["name"] == "Emkay"
+    assert look["name"] == "My Distro"
     assert look["colors"] == {"accent": "#1f6feb", "accent-strong": "#195bc1"}
     now = c.get("/api/panel/look").json()
-    assert now["name"] == "Emkay" and now["accent"] == "#1f6feb" and now["yours"]
+    assert now["name"] == "My Distro" and now["accent"] == "#1f6feb" and now["yours"]
     c.post("/api/panel/look", json={"name": "", "accent": ""})
     assert "branding" not in _json.loads(conf.read_text()).get("webui", {})
     assert c.post("/api/panel/look", json={"name": "<b>x</b>"}).status_code == 400

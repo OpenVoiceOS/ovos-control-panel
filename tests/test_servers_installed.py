@@ -1,5 +1,5 @@
 """The Servers page leaves out a kind whose server plugin is not installed:
-a distribution without translation (Emkay) has nothing to point there."""
+a distribution without translation has nothing to point there."""
 import types
 
 from ovos_webui import pages, servers
