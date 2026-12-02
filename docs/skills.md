@@ -88,8 +88,8 @@ why. The file is read again every six hours.
 ### Stores
 
 A store is a list of skills and plugins that someone has checked for a kind
-of device: a distribution's own (Emkay's store lists what works in Emkay), or
-a catalogue you trust. Add one on the **Control panel** page under **Stores**,
+of device: a distribution's own (a list of what works on its devices), or a
+catalogue you trust. Add one on the **Control panel** page under **Stores**,
 with a name and the https address of its list; each becomes a choice under
 **Show**, between the OVOS release and everything on PyPI, in the order you
 set. The panel comes with none.
@@ -101,9 +101,35 @@ set. The panel comes with none.
   anything the panel would not take as an OVOS package.
 - Each result still says whether it is in the OVOS release, and the installer
   still checks the versions before it installs.
-- Two list formats are read: the Emkay store's and
-  ovos-klondike-mercantile's (the same two as ovos-skill-store). A list is read
-  again every six hours; a store that cannot be reached says so.
+- Two list formats are read: a list with texts per language (`package`,
+  `kind`, `texts`, `status`) and ovos-klondike-mercantile's (the same two as
+  ovos-skill-store). A list is read again every six hours; a store that cannot
+  be reached says so.
+
+#### One store for more than one kind of device
+
+A distribution may have more than one kind of device – say one that runs in a
+browser and one that runs on a server – and one store for all of them. A
+record in the list with texts may then say where it applies, and how it did
+there:
+
+```json
+{"package": "ovos-stt-plugin-example", "kind": "stt", "status": "works",
+ "where": ["server"], "status_by_where": {"server": "works"}, "texts": {}}
+```
+
+The distribution sets the kind of device in the store's entry in its
+configuration:
+
+```json
+{"webui": {"stores": [{"name": "My store", "url": "https://…/skills.json", "device": "server"}]}}
+```
+
+That panel then offers only the records whose `where` includes `server`, each
+with its `server` result. The kinds are just names the store and the
+distribution agree on (lower-case letters, digits, `-` and `_`); the panel
+knows none of them. A store without `device`, or a record without `where`, is
+not filtered.
 
 Installing a skill changes the software on the device, so it **always needs a
 token**. See [security.md](security.md). The skills service rescans about every
