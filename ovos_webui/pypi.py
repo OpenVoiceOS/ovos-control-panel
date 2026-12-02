@@ -457,7 +457,7 @@ def _search_store(query: str, kind: str, refresh: bool, limit: int, n: int,
     chosen = stores.configured()
     if not 0 <= n < len(chosen):
         raise LookupError("there is no such store")
-    found, error = stores.packages(chosen[n]["url"], refresh=refresh)
+    found, error = stores.packages(chosen[n]["url"], refresh=refresh, device=chosen[n].get("device", ""))
     rel = release.packages(refresh=refresh)
     held = rel["packages"]
     have = installed_versions()
