@@ -836,7 +836,7 @@ def test_the_about_page_names_pages_other_packages_added(signed_in_page):
     _json_route(page, "**/api/pages", {
         "pages": [{"id": "about", "path": "/about", "title": "About", "group": "everyday",
                    "package": "ovos-control-panel", "version": "1", "builtin": True},
-                  {"id": "guardian", "path": "/emkay/guardian", "title": "Guardian", "group": "device",
+                  {"id": "guardian", "path": "/mydistro/guardian", "title": "Guardian", "group": "device",
                    "package": "ovos-skill-guardian", "version": "0.3.0", "builtin": False}],
         "problems": [{"page": "broken", "package": "ovos-skill-x", "error": "no group called nowhere"}]})
     try:

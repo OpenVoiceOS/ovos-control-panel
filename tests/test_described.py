@@ -939,7 +939,7 @@ def test_the_wake_words_a_plugin_hears_and_the_one_in_use(tmp_path, bus, monkeyp
     atomic_write(configio.user_config_path(), json.dumps({
         "listener": {"wake_word": "hey_mycroft"},
         "hotwords": {"hey_mycroft": {"module": "ovos-ww-plugin-precise-lite", "model": "x"},
-                     "hey_emkay": {"module": "ovos-ww-plugin-precise-lite"},
+                     "hey_computer": {"module": "ovos-ww-plugin-precise-lite"},
                      "off_one": {"module": "ovos-ww-plugin-precise-lite", "active": False},
                      "other": {"module": "ovos-ww-plugin-vosk"}}}))
     monkeypatch.setattr(configio, "read_merged_config", configio.read_user_config)
@@ -955,14 +955,14 @@ def test_the_wake_words_a_plugin_hears_and_the_one_in_use(tmp_path, bus, monkeyp
                     headers={"sec-fetch-site": "same-origin", "Authorization": "Bearer s3cret-token"}) as c:
         got = c.get("/api/cp/ww-x/module", params={"ref": "b0.module"}).json()
         assert got == {"module": "ovos-ww-plugin-precise-lite", "active": True,
-                       "words": [{"name": "hey_emkay", "active": False}, {"name": "hey_mycroft", "active": True}]}
+                       "words": [{"name": "hey_computer", "active": False}, {"name": "hey_mycroft", "active": True}]}
         bad = {"ref": "b0.module", "as": "wake_word"}
         for word in ("other", "off_one", "nope"):
             assert c.post("/api/cp/ww-x/module", json=dict(bad, word=word)).status_code == 400, word
         assert c.post("/api/cp/ww-x/module", json={"ref": "b0.module", "as": "module"}).status_code == 400
-        got = c.post("/api/cp/ww-x/module", json=dict(bad, word="hey_emkay")).json()
-        assert [w for w in got["words"] if w["active"]] == [{"name": "hey_emkay", "active": True}]
-        assert configio.read_user_config()["listener"]["wake_word"] == "hey_emkay"
+        got = c.post("/api/cp/ww-x/module", json=dict(bad, word="hey_computer")).json()
+        assert [w for w in got["words"] if w["active"]] == [{"name": "hey_computer", "active": True}]
+        assert configio.read_user_config()["listener"]["wake_word"] == "hey_computer"
         assert c.post("/api/cp/ww-x/module/test", json={"ref": "b0.module", "text": "hi"}).status_code == 400
 
 

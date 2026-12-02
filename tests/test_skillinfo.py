@@ -196,19 +196,19 @@ def test_the_author_in_skill_json_comes_before_the_package_metadata(fake_pypi, m
     served, _ = fake_pypi
     wheel = _wheel({
         "ovos_skill_tales/locale/en-us/skill.json": json.dumps({
-            "name": "Tales", "author": "emkay-voice"}).encode(),
+            "name": "Tales", "author": "example-org"}).encode(),
     })
     served["ovos_skill_tales-1.0-py3-none-any.whl"] = wheel
     project = json.loads(served["/pypi/ovos-skill-tales/json"])
     project["urls"][0]["size"] = len(wheel)
     served["/pypi/ovos-skill-tales/json"] = json.dumps(project).encode()
-    assert skillinfo.info("ovos-skill-tales")["author"] == "emkay-voice"
+    assert skillinfo.info("ovos-skill-tales")["author"] == "example-org"
 
 
 def test_a_skill_json_without_an_author_keeps_the_package_author():
     assert skillinfo._from_skill_json(b'{"name": "Tales"}')["skill_author"] is None
     assert skillinfo._from_skill_json(b'{"author": "  "}')["skill_author"] is None
-    assert skillinfo._from_skill_json(b'{"author": "Emkay-Voice"}')["skill_author"] == "Emkay-Voice"
+    assert skillinfo._from_skill_json(b'{"author": "Example-Org"}')["skill_author"] == "Example-Org"
 
 
 def test_a_plugin_is_looked_up_for_the_plugins_page_but_not_as_a_skill(monkeypatch):
@@ -230,18 +230,18 @@ def test_an_editable_install_reads_the_skill_json_beside_its_code(tmp_path, monk
     (pkg / "locale" / "en-us").mkdir(parents=True)
     (pkg / "__init__.py").write_text("raise RuntimeError('the panel must not import a skill')\n")
     (pkg / "locale" / "en-us" / "skill.json").write_text(json.dumps({
-        "name": "Editable", "author": "emkay-voice",
-        "icon": "https://raw.githubusercontent.com/emkay-voice/editable/main/icon.png"}))
+        "name": "Editable", "author": "example-org",
+        "icon": "https://raw.githubusercontent.com/example-org/editable/main/icon.png"}))
     (pkg / "locale" / "da-dk" / "skill.json").write_text(json.dumps({"name": "Redigerbar"}))
     info = tmp_path / "ovos_skill_editable-1.0.dist-info"
     info.mkdir()
     (info / "METADATA").write_text("Metadata-Version: 2.1\nName: ovos-skill-editable\nVersion: 1.0\n"
                                    "Author: Someone Else\n")
-    (info / "entry_points.txt").write_text("[opm.skill]\neditable.emkay = ovos_skill_editable:Skill\n")
+    (info / "entry_points.txt").write_text("[opm.skill]\neditable.example = ovos_skill_editable:Skill\n")
     (info / "RECORD").write_text("__editable__.ovos_skill_editable-1.0.pth,,\n")
     monkeypatch.syspath_prepend(str(tmp_path))
     dist = metadata.Distribution.at(info)
     found = skillinfo._local_info(dist, "da-dk")
     assert found["title"] == "Redigerbar"
     assert skillinfo._local_info(dist, "en-us")["icon_url"].endswith("/icon.png")
-    assert skillinfo._local_info(dist, "en-us")["skill_author"] == "emkay-voice"
+    assert skillinfo._local_info(dist, "en-us")["skill_author"] == "example-org"

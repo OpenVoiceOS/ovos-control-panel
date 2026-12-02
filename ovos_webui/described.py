@@ -130,7 +130,7 @@ def _package_dir(top: str) -> Path | None:
 
 def own_packages() -> set[str]:
     """A distribution's own packages that bring pages, though not named like
-    an OVOS skill or plugin (``webui.pages.packages``: ``["emkay-home"]``)."""
+    an OVOS skill or plugin (``webui.pages.packages``: ``["mydistro-house"]``)."""
     from packaging.utils import canonicalize_name
     try:
         from ovos_webui import configio

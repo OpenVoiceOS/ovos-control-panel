@@ -74,10 +74,10 @@ extension's.
 ```python
 PAGE = {
     "api_version": 1,
-    "id": "emkay-guardian",
-    "path": "/emkay/guardian",
+    "id": "mydistro-guardian",
+    "path": "/mydistro/guardian",
     "title": {"key": "guardian.title", "label": "Guardian"},
-    "group": "emkay",
+    "group": "mydistro",
     "order": 20,
     "needs": ["ovos-skill-guardian"],
     "icon": "icon.svg",
@@ -121,8 +121,8 @@ package) adds a `groups` entry:
 ```python
 PAGE = {
     # ...
-    "group": "emkay",
-    "groups": [{"id": "emkay", "title": {"key": "emkay.group", "label": "Emkay"},
+    "group": "mydistro",
+    "groups": [{"id": "mydistro", "title": {"key": "mydistro.group", "label": "My Distro"},
                 "order": 15, "level": "advanced"}],
 }
 ```
@@ -175,7 +175,7 @@ own pages, which are numbered in tens so there is always room. Lowest first.
 
 Some examples:
 
-- A page with facts about a device ("About Emkay") goes in `everyday` after
+- A page with facts about a device ("About this device") goes in `everyday` after
   About, `order` 95, or in `device`.
 - A page for a skill that reads or plays something (documents, e-books, a
   podcast or news provider) goes in `library`; a page for making music
@@ -199,7 +199,7 @@ them with its own strings for the device language.
 - Pages from other packages are not held to that. A page in English only works
   everywhere.
 - Keys are global, so a page prefixes its own keys with its id or its group
-  (`guardian.`, `emkay.`). The panel's own strings always win, so a page can
+  (`guardian.`, `mydistro.`). The panel's own strings always win, so a page can
   not change what the shell or another page says. A key two pages define
   differently keeps the first, and the log says so.
 - The merged strings for a language are served at `/static/i18n/<lang>.json`,
@@ -273,10 +273,10 @@ the user can change them in their own layer, as with the rest of OVOS.
   "webui": {
     "pages": {
       "disabled": ["personas", "sound"],
-      "move": {"emkay-guardian": {"group": "device", "order": 5}}
+      "move": {"mydistro-guardian": {"group": "device", "order": 5}}
     },
     "groups": {
-      "order": ["voice", "emkay", "understanding", "device", "screen", "maintenance"],
+      "order": ["voice", "mydistro", "understanding", "device", "screen", "maintenance"],
       "rename": {"device": {"label": "Hardware"}}
     }
   }
@@ -289,7 +289,7 @@ the user can change them in their own layer, as with the rest of OVOS.
   (`group`, `order`, or both).
 - `pages.packages` names a distribution's own packages that bring a
   `controlpanel.json`, though they are not named like an OVOS skill or plugin
-  (`["emkay-home"]`). The panel otherwise only looks in packages named the
+  (`["mydistro-house"]`). The panel otherwise only looks in packages named the
   OVOS way.
 - `groups.order` lists advanced groups to show first, in that order; the rest
   follow in their usual order. `groups.rename` gives a group another `label`,
@@ -313,8 +313,8 @@ A distribution can give the panel its own name and look, with configuration only
 {
   "webui": {
     "branding": {
-      "name": "Emkay",
-      "logo": "/usr/share/emkay/logo.svg",
+      "name": "My Distro",
+      "logo": "/usr/share/mydistro/logo.svg",
       "colors": {"accent": "#1f6feb", "accent-strong": "#1158c7"}
     }
   }
@@ -391,7 +391,7 @@ the recommendations that ovos-config ships (`ovos_config/recommends/<profile>/<l
 A distribution can ship its own, laid out the same way, and name the folder:
 
 ```json
-{"webui": {"recommends": "/usr/share/emkay/recommends"}}
+{"webui": {"recommends": "/usr/share/mydistro/recommends"}}
 ```
 
 For a language the folder has a file for, its recommendations are used; for

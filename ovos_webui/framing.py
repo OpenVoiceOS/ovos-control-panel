@@ -2,9 +2,8 @@
 
 The panel says ``frame-ancestors 'none'``: no other page may put it in a
 frame, which is right for a device on its own. A distribution may show the
-panel inside its own page, though, as Emkay does over its face, also from the
-house's own address when it is a satellite of Emkay Home. It says so in
-configuration::
+panel inside its own page, though – say over the device's own screen, also
+from another device's address. It says so in configuration::
 
     {"webui": {"frame_ancestors": ["self", "https://house.local:8443"]}}
 

@@ -8,7 +8,7 @@ PAGE = {"controlpanel": 1, "id": "house", "title": {"key": "house.title", "en": 
         "blocks": [{"type": "text", "text": {"key": "house.intro", "en": "Hello"}}]}
 
 
-def install(tmp_path, monkeypatch, name="emkay-house", top="emkay_house"):
+def install(tmp_path, monkeypatch, name="mydistro-house", top="mydistro_house"):
     (tmp_path / top).mkdir()
     (tmp_path / top / "__init__.py").write_text("")
     (tmp_path / top / "controlpanel.json").write_text(json.dumps(PAGE))
@@ -25,16 +25,16 @@ def ids():
 
 def test_a_package_not_named_like_ovos_is_passed_by(tmp_path, monkeypatch):
     install(tmp_path, monkeypatch)
-    assert "emkay-house" not in ids()
+    assert "mydistro-house" not in ids()
 
 
 def test_a_distribution_can_name_its_own(tmp_path, monkeypatch):
     install(tmp_path, monkeypatch)
-    configio.user_config_path().write_text(json.dumps({"webui": {"pages": {"packages": ["Emkay_House"]}}}))
-    assert "emkay-house" in ids(), "named as pip would, in any spelling"
+    configio.user_config_path().write_text(json.dumps({"webui": {"pages": {"packages": ["MyDistro_House"]}}}))
+    assert "mydistro-house" in ids(), "named as pip would, in any spelling"
 
 
 def test_a_malformed_setting_adds_nothing(tmp_path, monkeypatch):
     install(tmp_path, monkeypatch)
-    configio.user_config_path().write_text(json.dumps({"webui": {"pages": {"packages": "emkay-house"}}}))
-    assert "emkay-house" not in ids()
+    configio.user_config_path().write_text(json.dumps({"webui": {"pages": {"packages": "mydistro-house"}}}))
+    assert "mydistro-house" not in ids()

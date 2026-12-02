@@ -96,9 +96,9 @@ def test_self_lets_the_panels_own_host_frame_it_on_any_port(client):
 
 
 def test_an_origin_may_be_named(client):
-    set_webui(frame_ancestors=["https://emkay.example:8443"])
+    set_webui(frame_ancestors=["https://mydistro.example:8443"])
     csp = client.get("/login").headers["content-security-policy"]
-    assert "frame-ancestors https://emkay.example:8443" in csp
+    assert "frame-ancestors https://mydistro.example:8443" in csp
 
 
 @pytest.mark.parametrize("bad", ["*", "https://*.example", "javascript:alert(1)", "https://a b", 7,

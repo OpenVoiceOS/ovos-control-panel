@@ -1,6 +1,6 @@
 """A distribution's own name, logo and colours, from ``webui.branding``.
 
-Everything here is configuration: a distribution such as Emkay sets it in the
+Everything here is configuration: a distribution sets it in the
 system layer of ``mycroft.conf``, and the user can change it in their own.
 
 ``webui.branding`` holds:
