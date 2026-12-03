@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.1a105](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a105) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a104...0.0.1a105)
+
+**Merged pull requests:**
+
+- feat: blocks can fold away under Advanced, empty lists can hide [\#200](https://github.com/OpenVoiceOS/ovos-control-panel/pull/200) ([andlo](https://github.com/andlo))
+- chore: docs, docstrings and tests name no distribution [\#199](https://github.com/OpenVoiceOS/ovos-control-panel/pull/199) ([andlo](https://github.com/andlo))
+- feat: stores can offer only what fits the device the panel runs on [\#198](https://github.com/OpenVoiceOS/ovos-control-panel/pull/198) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a104](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a104) (2026-12-01)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a103...0.0.1a104)
@@ -420,7 +430,6 @@
 **Merged pull requests:**
 
 - fix: order backups by the stamp and counter in their name \(\#97\) [\#98](https://github.com/OpenVoiceOS/ovos-control-panel/pull/98) ([andlo](https://github.com/andlo))
-- feat: show what else the device matched, and what has been liked [\#71](https://github.com/OpenVoiceOS/ovos-control-panel/pull/71) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.1a52](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a52) (2026-10-06)
 
@@ -527,17 +536,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a39...0.0.1a40)
 
-**Merged pull requests:**
-
-- fix: draw the faceplate the shape the device actually is [\#72](https://github.com/OpenVoiceOS/ovos-control-panel/pull/72) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.1a39](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a39) (2026-09-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a38...0.0.1a39)
-
-**Merged pull requests:**
-
-- feat: show which configuration file a setting actually comes from [\#70](https://github.com/OpenVoiceOS/ovos-control-panel/pull/70) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.1a38](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a38) (2026-09-02)
 
