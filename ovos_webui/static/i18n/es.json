@@ -217,5 +217,6 @@
  "module.ww.title": "La palabra de activación",
  "module.ww.none": "Ninguna palabra de activación usa este complemento todavía. Se añade en hotwords en la configuración, en la página Ajustes.",
  "module.ww.inUse": "en uso",
- "module.ww.use": "Usar como palabra de activación"
+ "module.ww.use": "Usar como palabra de activación",
+ "common.advanced": "Avanzado"
 }

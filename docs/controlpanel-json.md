@@ -105,6 +105,13 @@ Every block has a `type` and may have a `heading` (a label). A block of a type
 this panel does not know is drawn as "this part needs a newer control panel";
 the rest of the page still works.
 
+Any block may also say `"advanced": true`. The page's advanced blocks are
+folded away together under **Advanced** at the foot of the page, in their
+order: the simple part a page is mostly used for on top, the complete part
+one tap away. A list may say `"hide_empty": true`: it isn't shown while it has
+no rows (a list that only matters once there is something in it). An older
+panel passes both keys by and shows the blocks as usual.
+
 ### text
 
 | Key | |

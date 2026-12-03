@@ -34,6 +34,7 @@
       "common.upload.big": "The file is larger than {mb} MB.",
       "common.upload.busy": "Sending …",
       "common.all": "All",
+      "common.advanced": "Advanced",
       "module.tts.title": "The voice",
       "module.stt.title": "Speech recognition",
       "module.ww.title": "The wake word",
@@ -481,6 +482,7 @@
         function draw(all) {
           var items = chosen ? all.filter(function (i) { return String(i[block.filter.by]) === chosen; }) : all;
           holder.innerHTML = "";
+          holder.hidden = !!block.hide_empty && !all.length;
           if (chooser) { holder.appendChild(chooser); }
           if (block.split) {
             var no = items.filter(function (i) { return !i[block.split.by]; });
@@ -845,10 +847,23 @@
 
     function reloadAll() { refreshers.forEach(function (f) { f(); }); }
 
+    // the simple part on top; the blocks a page marks "advanced" folded
+    // away together under Advanced at its foot
+    var advanced = null;
     page.blocks.forEach(function (block) {
       var made = (draw[block.type] || draw.unknown)(block);
-      if (made) { root.appendChild(made); }
+      if (!made) { return; }
+      if (!block.advanced) { root.appendChild(made); return; }
+      if (!advanced) {
+        advanced = document.createElement("details");
+        advanced.className = "cp-advanced";
+        var summary = document.createElement("summary");
+        summary.textContent = t("common.advanced");
+        advanced.appendChild(summary);
+      }
+      advanced.appendChild(made);
     });
+    if (advanced) { root.appendChild(advanced); }
   }
 
   OvosWebUI.drawDescribed = drawPage;

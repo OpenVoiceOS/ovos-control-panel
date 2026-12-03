@@ -433,6 +433,10 @@
      },
      "minItems": 1,
      "maxItems": 20
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
     }
    },
    "additionalProperties": false,
@@ -500,6 +504,10 @@
     },
     "actions": {
      "$ref": "#/$defs/actions"
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
     }
    },
    "additionalProperties": false,
@@ -635,6 +643,14 @@
     },
     "actions": {
      "$ref": "#/$defs/actions"
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
+    },
+    "hide_empty": {
+     "type": "boolean",
+     "description": "Not shown while the list has no rows"
     }
    },
    "additionalProperties": false,
@@ -665,6 +681,10 @@
     },
     "actions": {
      "$ref": "#/$defs/actions"
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
     }
    },
    "additionalProperties": false,
@@ -732,6 +752,10 @@
        ]
       }
      ]
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
     }
    },
    "additionalProperties": false,
@@ -759,6 +783,10 @@
       "$ref": "#/$defs/option"
      },
      "minItems": 1
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
     }
    },
    "additionalProperties": false,
@@ -811,6 +839,10 @@
       "name",
       "label"
      ]
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
     }
    },
    "additionalProperties": false,
@@ -835,6 +867,10 @@
       "stt",
       "ww"
      ]
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
     }
    },
    "additionalProperties": false,
@@ -851,6 +887,10 @@
     },
     "heading": {
      "$ref": "#/$defs/label"
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
     }
    },
    "additionalProperties": false,
@@ -885,6 +925,10 @@
     },
     "link": {
      "type": "boolean"
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
     }
    },
    "additionalProperties": false,

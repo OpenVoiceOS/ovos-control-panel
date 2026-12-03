@@ -626,6 +626,22 @@ class _Checker:
         return out
 
     def block(self, raw: Any, n: int) -> dict:
+        """One block. ``"advanced": true`` folds it away with the page's
+        other advanced blocks, under Advanced at the foot of the page – the
+        simple part on top, the complete part one tap away. A list with
+        ``"hide_empty": true`` is not shown while it has no rows."""
+        out = self._block(raw, n)
+        if isinstance(raw, dict) and out.get("type") != "unknown":
+            for key in ("advanced", "hide_empty"):
+                if raw.get(key) is not None and not isinstance(raw[key], bool):
+                    raise DescribedError(f"block {n + 1}: {key} is true or false")
+            if raw.get("advanced"):
+                out["advanced"] = True
+            if raw.get("hide_empty") and out.get("type") == "list":
+                out["hide_empty"] = True
+        return out
+
+    def _block(self, raw: Any, n: int) -> dict:
         where = f"block {n + 1}"
         if not isinstance(raw, dict):
             raise DescribedError(f"{where}: not a block")
