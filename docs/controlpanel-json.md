@@ -109,7 +109,10 @@ Any block may also say `"advanced": true`. The page's advanced blocks are
 folded away together under **Advanced** at the foot of the page, in their
 order: the simple part a page is mostly used for on top, the complete part
 one tap away. A list may say `"hide_empty": true`: it isn't shown while it has
-no rows (a list that only matters once there is something in it). An older
+no rows (a list that only matters once there is something in it). A form with a
+`query` may say `"show": "field"` (or `"!field"`): it is only shown while the
+query's answer says so – a "join" form that goes away once the device has
+joined. An older
 panel passes both keys by and shows the blocks as usual.
 
 ### text

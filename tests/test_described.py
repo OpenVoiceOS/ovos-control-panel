@@ -1013,3 +1013,15 @@ def test_the_schema_knows_advanced_and_hide_empty():
     blocks = {k: v for k, v in schema["$defs"].items() if k.startswith("block_") and "properties" in v}
     assert all("advanced" in v["properties"] for v in blocks.values())
     assert "hide_empty" in blocks["block_list"]["properties"]
+
+
+def test_a_form_can_show_only_while_its_answer_says_so():
+    page = {"controlpanel": 1, "id": "j", "title": "j.t", "bus": "ovos.demo.", "blocks": [
+        {"type": "form", "show": "!joined", "query": "ovos.demo.form",
+         "fields": [{"name": "code", "label": "j.code"}], "save": {"send": "ovos.demo.join"}}]}
+    drawn, refs = checked(page)
+    assert drawn["blocks"][0]["show"] == "!joined" and refs["b0.form"]["block"]["show"] == "!joined"
+    page["blocks"][0]["save"] = {"config": "PHAL.ovos-phal-plugin-demo"}
+    page["blocks"][0].pop("query")
+    with pytest.raises(described.DescribedError, match="show needs the form's query"):
+        checked(page)

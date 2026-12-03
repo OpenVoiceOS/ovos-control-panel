@@ -200,8 +200,10 @@
         var p = document.createElement("p");
         p.className = "hint";
         if (block.text) { p.textContent = t(block.text); }
-        if (!block.steps) { return p; }
-        var wrap = document.createElement("div");
+        if (!block.steps && !block.heading) { return p; }
+        // with a heading it is a card of its own, like the other blocks
+        var wrap = block.heading ? section(block) : document.createElement("div");
+        if (!block.steps) { wrap.appendChild(p); return wrap; }
         if (block.text) { wrap.appendChild(p); }
         var ol = document.createElement("ol");
         ol.className = "cp-steps";
@@ -688,6 +690,7 @@
       },
       form: function (block) {
         var card = section(block);
+        if (block.show) { card.hidden = true; }   // until its answer says so
         var inputs = {};
         block.fields.forEach(function (f) {
           var label = document.createElement("label");
@@ -771,13 +774,14 @@
             }
           }
           card.appendChild(label);
+          var hint = null;
           if (f.hint) {
-            var hint = document.createElement("p");
+            hint = document.createElement("p");
             hint.className = "hint";
             hint.textContent = t(f.hint);
             card.appendChild(hint);
           }
-          inputs[f.name] = {field: f, input: input, label: label};
+          inputs[f.name] = {field: f, input: input, label: label, hint: hint};
         });
         // a field shown only for one value of another (the port, for "a MIDI port")
         function showFields() {
@@ -787,6 +791,7 @@
             var other = inputs[f.show_when.field].input;
             var v = other.type === "checkbox" ? other.checked : other.value;
             inputs[name].label.hidden = String(v) !== String(f.show_when.value);
+            if (inputs[name].hint) { inputs[name].hint.hidden = inputs[name].label.hidden; }
           });
         }
         Object.keys(inputs).forEach(function (name) {
@@ -801,6 +806,7 @@
         var msg = msgEl(card);
         OvosWebUI.api(base + "/form?ref=" + encodeURIComponent(block.ref + ".form")).then(function (r) {
           var values = r.values || {};
+          if (block.show) { card.hidden = r.shown === false; }
           Object.keys(inputs).forEach(function (name) {
             var f = inputs[name].field, input = inputs[name].input, v = values[name];
             if (v === undefined) { return; }

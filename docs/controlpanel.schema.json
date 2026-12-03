@@ -756,6 +756,10 @@
     "advanced": {
      "type": "boolean",
      "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
+    },
+    "show": {
+     "type": "string",
+     "description": "Shown only while this field of the form's query answer is true (\"!field\": false)"
     }
    },
    "additionalProperties": false,

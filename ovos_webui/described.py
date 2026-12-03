@@ -803,6 +803,11 @@ class _Checker:
                     out["query"] = self.message(raw.get("query"), where)
             else:
                 raise DescribedError(f"{where}: a form saves with send, config or settings")
+            if raw.get("show") is not None:
+                # the form only while its own answer says so (join, until joined)
+                if "query" not in out:
+                    raise DescribedError(f"{where}: show needs the form's query, to read it from")
+                out["show"] = _when(raw["show"], where)
             if save.get("label") is not None:
                 # what the form's button says, where "Save" would be wrong
                 out["button"] = _label(save["label"], where)["key"]
@@ -1288,6 +1293,11 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                     out[f["name"]] = value
                 elif "default" in f:
                     out[f["name"]] = f["default"]
+            if block.get("show"):
+                cond = block["show"]
+                seen = _get_in(values, cond.lstrip("!").split("."))
+                shown = isinstance(seen, dict) or bool(seen)   # as the page reads a condition
+                return {"values": out, "shown": shown != cond.startswith("!")}
             return {"values": out}
 
         @r.privileged.post(base + "/form")
