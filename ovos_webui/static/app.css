@@ -950,3 +950,13 @@ html.i18n-wait body { visibility: hidden; }
 .cp-qr { display: grid; justify-items: start; gap: 0.5rem; margin-top: 0.75rem; }
 .cp-qr[hidden] { display: none; }
 .cp-qr canvas { width: min(240px, 70vw); height: auto; image-rendering: pixelated; border-radius: 8px; }
+
+/* a described page's advanced blocks, folded away together at its foot */
+details.cp-advanced { margin-top: 1rem; }
+details.cp-advanced > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.85rem 1rem; border-radius: var(--radius, 12px); background: var(--card, rgba(127,127,127,.08));
+  font-weight: 600; color: var(--muted); }
+details.cp-advanced > summary::-webkit-details-marker { display: none; }
+details.cp-advanced > summary::before { content: "▸"; transition: transform .15s; }
+details.cp-advanced[open] > summary::before { transform: rotate(90deg); }
+details.cp-advanced[open] > summary { margin-bottom: 1rem; }

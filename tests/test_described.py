@@ -990,3 +990,38 @@ def test_every_page_the_panel_brings_speaks_the_panels_languages(folder):
     """The panel speaks five languages, and so does every page it brings."""
     found = described.strings(described.BUNDLED / folder)
     assert {"en", "da", "es", "pt", "ar"} <= set(found), sorted(found)
+
+
+def test_advanced_blocks_fold_away_and_empty_lists_can_hide():
+    """The simple part on top, the complete part under Advanced; a list that
+    only matters once it has rows can stay out of sight until then."""
+    page = json.loads(json.dumps(PAGE))
+    page["blocks"][2]["hide_empty"] = True
+    page["blocks"][3]["advanced"] = True
+    drawn, _ = checked(page)
+    assert drawn["blocks"][2].get("hide_empty") is True and not drawn["blocks"][2].get("advanced")
+    assert drawn["blocks"][3]["advanced"] is True and "hide_empty" not in drawn["blocks"][3]
+    assert not any(b.get("advanced") for b in drawn["blocks"] if b is not drawn["blocks"][3])
+    page["blocks"][0]["advanced"] = "yes"
+    with pytest.raises(described.DescribedError, match="advanced is true or false"):
+        checked(page)
+
+
+def test_the_schema_knows_advanced_and_hide_empty():
+    from pathlib import Path
+    schema = json.loads((Path(__file__).parent.parent / "docs/controlpanel.schema.json").read_text())
+    blocks = {k: v for k, v in schema["$defs"].items() if k.startswith("block_") and "properties" in v}
+    assert all("advanced" in v["properties"] for v in blocks.values())
+    assert "hide_empty" in blocks["block_list"]["properties"]
+
+
+def test_a_form_can_show_only_while_its_answer_says_so():
+    page = {"controlpanel": 1, "id": "j", "title": "j.t", "bus": "ovos.demo.", "blocks": [
+        {"type": "form", "show": "!joined", "query": "ovos.demo.form",
+         "fields": [{"name": "code", "label": "j.code"}], "save": {"send": "ovos.demo.join"}}]}
+    drawn, refs = checked(page)
+    assert drawn["blocks"][0]["show"] == "!joined" and refs["b0.form"]["block"]["show"] == "!joined"
+    page["blocks"][0]["save"] = {"config": "PHAL.ovos-phal-plugin-demo"}
+    page["blocks"][0].pop("query")
+    with pytest.raises(described.DescribedError, match="show needs the form's query"):
+        checked(page)
