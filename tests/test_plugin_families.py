@@ -32,6 +32,14 @@ from ovos_webui.pypi import classify
     ("ovos-media-provider-pyradios", "media_provider"),
     ("ovos-media-provider-somafm", "media_provider"),
     ("ovos-media-provider-youtube-music", "media_provider"),
+    # home brands and calendar sources, loaded by their PHAL managers
+    ("ovos-home-plugin-dirigera", "home"),
+    ("ovos-home-plugin-homeassistant", "home"),
+    ("ovos-calendar-plugin-ics", "calendar"),
+    # where the listener reads audio from
+    ("ovos-microphone-plugin-sounddevice", "microphone"),
+    # the panel's own extension pages
+    ("ovos-control-panel-mark1", "panel_page"),
     # skills that are not named ovos-skill-*
     ("skill-homeassistant", "skill"),
     ("skill-monster-scanner", "skill"),
@@ -69,3 +77,24 @@ def test_pipeline_plugin_broadcasts_because_core_has_no_installer(monkeypatch):
     monkeypatch.setattr(configio, "user_or_merged",
                         lambda keys: {} if list(keys) == ["webui", "install_services"] else None)
     assert installer._install_service_for("ovos-adapt-pipeline-plugin") is None
+
+
+def test_the_panel_itself_is_not_a_page():
+    assert classify("ovos-control-panel") is None
+
+
+@pytest.mark.parametrize("name,service", [
+    ("ovos-home-plugin-hue", "ovos_PHAL"),
+    ("ovos-calendar-plugin-ics", "ovos_PHAL"),
+    ("ovos-microphone-plugin-alsa", "ovos_dinkum_listener"),
+])
+def test_new_families_install_where_they_load(name, service):
+    from ovos_webui.installer import DEFAULT_INSTALL_SERVICE
+    from ovos_webui.pypi import classify as kind_of
+    assert DEFAULT_INSTALL_SERVICE[kind_of(name)] == service
+
+
+def test_panel_pages_are_broadcast():
+    # the panel loads them, and the panel answers no targeted install topic
+    from ovos_webui.installer import DEFAULT_INSTALL_SERVICE
+    assert "panel_page" not in DEFAULT_INSTALL_SERVICE

@@ -104,6 +104,18 @@ FAMILIES: list[tuple[str, str]] = [
     # pipeline stages they are installed with the broadcast topic.
     (r"^ovos-media-provider-[a-z0-9-]+$", "media_provider"),
     (r"^ovos-gui-plugin-[a-z0-9-]+$", "gui"),
+    # the home brands (ovos-home-plugin-dirigera, -hue, -shelly,
+    # -homeassistant, ...) and calendar sources (ovos-calendar-plugin-ics,
+    # -sync) are loaded by their manager PHAL plugins (ovos-PHAL-plugin-home,
+    # ovos-PHAL-plugin-calendar), so they install into PHAL's environment
+    (r"^ovos-home-plugin-[a-z0-9-]+$", "home"),
+    (r"^ovos-calendar-plugin-[a-z0-9-]+$", "calendar"),
+    # where the listener reads audio from: -alsa, -pyaudio, -sounddevice, ...
+    (r"^ovos-microphone-plugin-[a-z0-9-]+$", "microphone"),
+    # the panel's own extension pages (ovos-control-panel-mark1, -media,
+    # -network): they are loaded by the panel, so they must land where it
+    # runs, and the panel needs a restart to show them
+    (r"^ovos-control-panel-[a-z0-9-]+$", "panel_page"),
     (r"^ovos-skill-[a-z0-9-]+$", "skill"),
     # skills published by others under their own convention, which load in
     # ovos-core like any other: skill-homeassistant, skill-easter-eggs,

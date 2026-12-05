@@ -76,6 +76,7 @@ DEFAULT_INSTALL_SERVICE = {
     "stt": "ovos_dinkum_listener",
     "wake_word": "ovos_dinkum_listener",
     "vad": "ovos_dinkum_listener",
+    "microphone": "ovos_dinkum_listener",
     # Everything the skills service owns -- skills, solvers, personas, pipeline
     # stages, utterance transformers, language detection and translation -- is
     # broadcast rather than targeted. ovos-core installs plugins from its own
@@ -86,6 +87,10 @@ DEFAULT_INSTALL_SERVICE = {
     # answered. Reported as OpenVoiceOS/ovos-core#888.
     "gui": "ovos_gui",
     "phal": "ovos_PHAL",
+    # home brands and calendar sources are loaded by their manager PHAL
+    # plugins, so they belong in PHAL's environment too
+    "home": "ovos_PHAL",
+    "calendar": "ovos_PHAL",
     # The admin PHAL is a *separate root process* (ovos_PHAL/admin.py,
     # skill_id "PHAL.admin"). Admin plugins — wifi setup, anything needing
     # root — install into its environment, not the plain PHAL one. Which PHAL

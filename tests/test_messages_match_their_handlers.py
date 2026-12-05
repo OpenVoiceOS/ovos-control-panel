@@ -84,6 +84,8 @@ def test_every_family_is_addressed_to_the_service_that_loads_it():
       transformers.
     - ovos-gui and ovos-PHAL load their own; admin PHAL plugins go to the
       separate root process.
+    - Home brands and calendar sources are loaded by their manager PHAL
+      plugins, so they go to PHAL; microphones are the listener's.
     """
     from ovos_webui.installer import DEFAULT_INSTALL_SERVICE
 
@@ -97,6 +99,9 @@ def test_every_family_is_addressed_to_the_service_that_loads_it():
         "gui": "ovos_gui",
         "phal": "ovos_PHAL",
         "phal_admin": "ovos_PHAL_admin",
+        "home": "ovos_PHAL",
+        "calendar": "ovos_PHAL",
+        "microphone": "ovos_dinkum_listener",
     }
 
 
