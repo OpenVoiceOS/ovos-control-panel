@@ -105,12 +105,22 @@ enough to answer:
 ```
 
 Every plugin family has a key. `tts`, `stt`, `wake_word`, `vad`,
-`audio_transformer`, `dialog_transformer`, `gui`, `phal` and `phal_admin` are
-addressed to a service by default. `media`, and everything the skills service
+`microphone`, `audio_transformer`, `dialog_transformer`, `gui`, `phal`,
+`phal_admin`, `home` and `calendar` are addressed to a service by default.
+Home brands (`ovos-home-plugin-*`) and calendar sources
+(`ovos-calendar-plugin-*`) go to PHAL, because their manager PHAL plugins
+(`ovos-PHAL-plugin-home`, `ovos-PHAL-plugin-calendar`) load them. `media`, and everything the skills service
 owns — `skill`, `solver`, `persona`, `pipeline`, `utterance_transformer`,
 `lang_detect` and `translate` — are broadcast by default, because no service
 answers a request addressed to them. Naming one of those in the block targets
 it anyway, which is the escape hatch for a device whose layout differs.
+
+`panel_page` is the panel's own extension pages (`ovos-control-panel-*`, such
+as `ovos-control-panel-mark1`). The panel loads them, and it runs no installer
+of its own, so they are broadcast: on a device where every service shares one
+environment that puts them where the panel can import them. Where the panel
+runs in a container of its own, install them there with pip instead. Either
+way, restart the panel to see the new page.
 
 `phal_admin` is the one key that does not match what the Plugins page shows. A
 PHAL plugin that needs root — wifi setup, anything touching system services —
