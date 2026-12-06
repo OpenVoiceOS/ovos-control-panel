@@ -38,6 +38,9 @@ from ovos_webui.pypi import classify
     ("ovos-calendar-plugin-ics", "calendar"),
     # where the listener reads audio from
     ("ovos-microphone-plugin-sounddevice", "microphone"),
+    # ovos-skill-adventure's adventures
+    ("ovos-adventure-plugin-sunken-ship", "adventure"),
+    ("ovos-adventure-plugin-night-watch", "adventure"),
     # the panel's own extension pages
     ("ovos-control-panel-mark1", "panel_page"),
     # skills that are not named ovos-skill-*
