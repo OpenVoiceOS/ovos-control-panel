@@ -83,7 +83,7 @@ OvosWebUI.ready(function () {
   var KIND_ICONS = {skill: "skill", phal: "phal", tts: "tts", stt: "stt", wake_word: "wake_word",
     vad: "wake_word", gui: "gui", media: "media", media_provider: "media", translate: "language",
     lang_detect: "language", persona: "persona", home: "home", calendar: "calendar",
-    microphone: "stt", panel_page: "panel_page"};
+    microphone: "stt", panel_page: "panel_page", adventure: "skill"};
 
   var lastRelease = null;
   function card(r) {
@@ -284,7 +284,8 @@ OvosWebUI.ready(function () {
     home: OvosWebUI.t("plugins.kind.home", "Smart home brand"),
     calendar: OvosWebUI.t("plugins.kind.calendar", "Calendar source"),
     microphone: OvosWebUI.t("plugins.kind.microphone", "Microphone"),
-    panel_page: OvosWebUI.t("plugins.kind.panel_page", "Control panel page")
+    panel_page: OvosWebUI.t("plugins.kind.panel_page", "Control panel page"),
+    adventure: OvosWebUI.t("plugins.kind.adventure", "Adventure (for the adventures skill)")
   };
   var profileLabels = {
     offline_stt: OvosWebUI.t("plugins.profile.offline_stt", "works offline"),

@@ -33,6 +33,7 @@
  "plugins.kind.home": "Smart home-mærke",
  "plugins.kind.calendar": "Kalenderkilde",
  "plugins.kind.microphone": "Mikrofon",
+ "plugins.kind.adventure": "Eventyr (til eventyr-skillen)",
  "plugins.kind.panel_page": "Side til kontrolpanelet",
  "plugins.kind.skill": "Skill",
  "plugins.updates.title": "Opdateringer",

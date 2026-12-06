@@ -116,6 +116,11 @@ FAMILIES: list[tuple[str, str]] = [
     # -network): they are loaded by the panel, so they must land where it
     # runs, and the panel needs a restart to show them
     (r"^ovos-control-panel-[a-z0-9-]+$", "panel_page"),
+    # ovos-skill-adventure's adventures (entry point ovos.adventure):
+    # ovos-adventure-plugin-sunken-ship, -night-watch, ... They are data that
+    # skill reads in ovos-core, so like skills they are installed with the
+    # broadcast topic; the skill finds a new one when the install completes
+    (r"^ovos-adventure-plugin-[a-z0-9-]+$", "adventure"),
     (r"^ovos-skill-[a-z0-9-]+$", "skill"),
     # skills published by others under their own convention, which load in
     # ovos-core like any other: skill-homeassistant, skill-easter-eggs,

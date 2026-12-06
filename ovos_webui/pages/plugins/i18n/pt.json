@@ -33,6 +33,7 @@
  "plugins.kind.home": "Marca de casa inteligente",
  "plugins.kind.calendar": "Fonte de calendário",
  "plugins.kind.microphone": "Microfone",
+ "plugins.kind.adventure": "Aventura (para a skill de aventuras)",
  "plugins.kind.panel_page": "Página do painel de controlo",
  "plugins.kind.skill": "Skill",
  "plugins.updates.title": "Atualizações",
