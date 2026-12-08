@@ -277,6 +277,43 @@ def test_install_targets_a_service_when_the_operator_opts_in(monkeypatch):
     assert targeted == [["ovos-tts-plugin-mimic3"]]
 
 
+@pytest.mark.parametrize("value", ["ovos audio", "ovos_audio ", "ovos.audio",
+                                   "øvos_audio"])
+def test_install_service_that_is_not_a_name_uses_the_default_route(
+        monkeypatch, value):
+    """A webui.install_services value that is not a valid topic segment is
+    not used: a space or an accent would make the emit raise
+    MalformedMessage, and a "." would address a topic no service answers.
+    The kind falls back to its default route and the page says why."""
+    from ovos_utils.fakebus import FakeBus
+    from ovos_webui import configio, updates
+    monkeypatch.setattr(pypi, "details", lambda name: {"name": name})
+    monkeypatch.setattr(updates, "latest_versions", lambda name: {})
+    monkeypatch.setattr(configio, "user_or_merged",
+                        lambda *a, **k: {"tts": value})
+    assert installer._install_route_for("ovos-tts-plugin-mimic3") == (
+        "tts", installer.DEFAULT_INSTALL_SERVICE.get("tts"))
+    bus = FakeBus()
+    seen = []
+    bus.on("message", lambda m: seen.append(
+        m if isinstance(m, str) else m.serialize()))
+    job = installer.Installer().install("ovos-tts-plugin-mimic3", bus=bus)
+    assert any("webui.install_services" in line and repr(value) in line
+               for line in job.lines)
+    for _ in range(100):
+        if seen:
+            break
+        time.sleep(0.01)
+    assert seen and not any(value in m for m in seen)
+
+
+@pytest.mark.parametrize("value", ["ovos_audio", "ovos-audio", "broadcast",
+                                   "*", ""])
+def test_install_service_names_that_are_usable_are_kept(value):
+    assert installer._usable_install_service(value)
+    assert installer._bad_install_service("tts", {"tts": value}) is None
+
+
 def test_clear_plugin_caches_invalidates_the_installed_snapshot():
     """A just-installed package must not read as 'not installed' for 15s."""
     import time as _time
