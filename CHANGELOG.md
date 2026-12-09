@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.1a107](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a107) (2026-12-09)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a106...0.0.1a107)
+
+**Merged pull requests:**
+
+- fix: ignore a webui.install\_services value that is not a service name [\#204](https://github.com/OpenVoiceOS/ovos-control-panel/pull/204) ([andlo](https://github.com/andlo))
+- feat: find and install ovos-skill-adventure's adventures [\#202](https://github.com/OpenVoiceOS/ovos-control-panel/pull/202) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a106](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a106) (2026-12-05)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a105...0.0.1a106)
@@ -524,17 +533,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a41...0.0.1a42)
 
-**Merged pull requests:**
-
-- fix: name the layers ovos-config actually merges [\#75](https://github.com/OpenVoiceOS/ovos-control-panel/pull/75) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.1a41](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a41) (2026-09-03)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a40...0.0.1a41)
-
-**Merged pull requests:**
-
-- fix: give ovos-media its own health card instead of claiming ovos-audio's [\#74](https://github.com/OpenVoiceOS/ovos-control-panel/pull/74) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.1a40](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a40) (2026-09-03)
 
