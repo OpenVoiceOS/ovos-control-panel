@@ -36,18 +36,30 @@ API_VERSIONS = frozenset({1})
 
 #: The panel's own groups. Pages may add groups of their own.
 GROUPS: tuple[dict[str, Any], ...] = (
+    # the panel's own everyday pages; a page from another package is never put here
+    # by itself (DEFAULT_GROUP), only by the configuration (webui.pages.move)
     {"id": "everyday", "key": "nav.group.everyday", "label": "Everyday", "order": 0, "level": "everyday"},
     # what the device reads and plays for you, and the music you make with it
     {"id": "library", "key": "nav.group.library", "label": "Library", "order": 5, "level": "everyday"},
     {"id": "music", "key": "nav.group.music", "label": "Music", "order": 6, "level": "everyday"},
+    # games and adventures, teachers and practice, and the home around the device
+    {"id": "games", "key": "nav.group.games", "label": "Games", "order": 7, "level": "everyday"},
+    {"id": "learning", "key": "nav.group.learning", "label": "Learning", "order": 8, "level": "everyday"},
+    {"id": "home", "key": "nav.group.home", "label": "Home", "order": 9, "level": "everyday"},
     {"id": "voice", "key": "nav.group.voice", "label": "Voice", "order": 10, "level": "advanced"},
     {"id": "understanding", "key": "nav.group.understanding", "label": "Understanding", "order": 20,
      "level": "advanced"},
     {"id": "device", "key": "nav.group.device", "label": "Device", "order": 30, "level": "advanced"},
-    {"id": "screen", "key": "nav.group.screen", "label": "Screen", "order": 40, "level": "advanced"},
+    {"id": "screen", "key": "nav.group.screen", "label": "Screen", "order": 40, "level": "everyday"},
     {"id": "maintenance", "key": "nav.group.maintenance", "label": "Maintenance", "order": 50,
      "level": "advanced"},
+    # every other page a skill or plugin brings, last of the everyday rows
+    {"id": "more", "key": "nav.group.more", "label": "More skills", "order": 60, "level": "everyday"},
 )
+
+#: Where a page from another package goes when it names no group, or names
+#: the panel's own ``everyday`` group.
+DEFAULT_GROUP = "more"
 
 #: Paths a page may not take: the shell's own.
 RESERVED = ("/api", "/static", "/pages", "/login", "/logout", "/healthz")
@@ -121,8 +133,11 @@ class Page:
 
     def nav(self) -> dict[str, Any]:
         """What the browser's menu needs to know about the page."""
+        icon = self.icon
+        if not icon and not self.builtin and self.package:
+            icon = menu_icon(self.package)
         out = {"id": self.id, "path": self.path, "key": self.key, "label": self.label,
-               "group": self.group, "icon": self.icon}
+               "group": self.group, "icon": icon}
         if not self.builtin and self.package:
             # so the Skills page can point to a skill's own page
             out["package"] = self.package
@@ -213,8 +228,10 @@ class Registry:
         used = {x[3]["group"] for x in shown}
         ordered = sorted((g for g in groups.values() if g["id"] in used),
                          key=lambda g: (rank[g["id"]], g["id"]))
+        shown_ids = {x[3]["id"] for x in shown}
         return {"groups": ordered, "pages": [x[3] for x in shown], "langs": self.langs(),
-                "strings": self.strings_mark()}
+                "strings": self.strings_mark(),
+                "pinned": [pid for pid in prefs.pinned if pid in shown_ids]}
 
     def strings_mark(self) -> str:
         """A short mark of the pages' strings: the browser keeps the strings
@@ -249,6 +266,8 @@ class Prefs:
     move: dict[str, dict[str, Any]] = field(default_factory=dict)
     group_order: list[str] = field(default_factory=list)
     rename: dict[str, dict[str, str]] = field(default_factory=dict)
+    #: the favourites, starred pages at the top of the menu (webui.pages.pinned)
+    pinned: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
 
 
@@ -281,6 +300,16 @@ def prefs(webui: dict[str, Any] | None) -> Prefs:
         if isinstance(change.get("order"), int) and not isinstance(change.get("order"), bool):
             move["order"] = change["order"]
         out.move[pid] = move
+    pinned = pages_cfg.get("pinned") or []
+    if isinstance(pinned, list):
+        for pid in pinned:
+            if isinstance(pid, str) and _ID_RE.match(pid):
+                if pid not in out.pinned:
+                    out.pinned.append(pid)
+            else:
+                out.problems.append(f"webui.pages.pinned: {pid!r} is not a page id")
+    else:
+        out.problems.append("webui.pages.pinned: not a list")
     order = groups_cfg.get("order") or []
     out.group_order = [g for g in order if isinstance(g, str)] if isinstance(order, list) else []
     for gid, change in (groups_cfg.get("rename") or {}).items():
@@ -576,11 +605,16 @@ def parse_described(found: Any, package: str, version: str) -> tuple[Page, list]
     try:
         title = described._label(data.get("title"), "title")  # noqa: SLF001
         heading = described._label(data["heading"], "heading") if data.get("heading") else title  # noqa: SLF001
-        icon = described.icon(found.root, data.get("icon"))
         pictures = described.pictures(found.root, data.get("pictures"))
     except described.DescribedError as e:
         raise PageError(str(e)) from e
-    group = data.get("group", "everyday")
+    try:
+        icon = described.icon(found.root, data.get("icon"))
+    except described.DescribedError as e:
+        # a broken icon costs the page its icon, not its place in the menu
+        LOG.warning("page %s from %s: %s; the panel's own icon stands in", pid, package, e)
+        icon = None
+    group = data.get("group", DEFAULT_GROUP)
     if not isinstance(group, str) or not _ID_RE.match(group):
         raise PageError(f"not a group: {group!r}")
     order = data.get("order", 100)
@@ -645,6 +679,10 @@ def load(eps: list | None = None, files: list | None = None) -> Registry:
                 page, groups = parse_described(desc, package, version)
             else:
                 page, groups = parse(desc, module, package, version, builtin)
+            if not builtin and page.group == "everyday":
+                # the everyday pages are the panel's own: another package's
+                # page goes with the rest, unless the configuration moves it
+                page.group = DEFAULT_GROUP
             other = next((p for p, _ in loaded if p.id == page.id), None)
             if other is not None and _replaces(page, other):
                 loaded = [(p, g) for p, g in loaded if p is not other]
@@ -688,8 +726,8 @@ def load(eps: list | None = None, files: list | None = None) -> Registry:
         reg.pages.append(page)
     reg.groups.sort(key=lambda g: (g["order"], g["id"]))
     rank = {g["id"]: i for i, g in enumerate(reg.groups)}
-    seq = {p.id: i for i, (p, _) in enumerate(loaded)}
-    reg.pages.sort(key=lambda p: (rank[p.group], p.order, seq[p.id]))
+    # the same place in a group: by title, so a group of many skills reads A to Z
+    reg.pages.sort(key=lambda p: (rank[p.group], p.order, (p.label or p.id).casefold(), p.id))
     return reg
 
 
@@ -776,6 +814,13 @@ KIND_ICONS = {"skill": "skill", "phal": "phal", "tts": "tts", "stt": "stt",
               "lang_detect": "language", "persona": "persona", "home": "home",
               "calendar": "calendar", "microphone": "stt", "panel_page": "panel_page",
               "adventure": "skill"}
+
+
+def menu_icon(package: str) -> str:
+    """The menu's stand-in for a page whose package brings no icon (or one
+    the menu cannot use): an outline, as the menu draws icons as masks."""
+    from ovos_webui.pypi import classify
+    return "/static/nav/page-skill.svg" if classify(package) == "skill" else "/static/nav/page-plugin.svg"
 
 
 def generic_icon(package: str) -> str:

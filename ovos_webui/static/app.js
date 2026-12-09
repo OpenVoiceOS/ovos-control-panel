@@ -265,7 +265,8 @@
   }
   // The icon is a data: URL from the registry; it is checked again here,
   // because it goes into a style attribute.
-  var ICON_RE = /^data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+$/;
+  // Or the panel's own stand-in for a package that brings no icon.
+  var ICON_RE = /^(data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+|\/static\/nav\/page-(skill|plugin)\.svg)$/;
   function navLink(item) {
     var icon = item.icon && ICON_RE.test(item.icon)
       ? ' style="--icon: url(' + item.icon + ')"' : "";
@@ -281,8 +282,10 @@
   }
   // Each foldable row has an icon like the pages, so a row reads as part of
   // the same menu. The panel's groups have their own; any other gets a folder.
-  var GROUP_ICONS = ["library", "music", "voice", "understanding", "device", "screen",
-    "maintenance", "advanced"];
+  var GROUP_ICONS = ["library", "music", "games", "learning", "home", "voice", "understanding",
+    "device", "screen", "maintenance", "more", "favourites", "advanced"];
+  // A group with more pages than this gets a field that filters them by name.
+  var FILTER_FROM = 8;
   function foldRow(id, key, label, inner, cls) {
     var gid = esc(id);
     var icon = "/static/nav/" + (GROUP_ICONS.indexOf(id) >= 0 ? id : "group") + ".svg";
@@ -294,12 +297,80 @@
   }
   function groupRow(g, cls) {
     var items = NAV.filter(function (x) { return x.group === g.id; });
-    return items.length ? foldRow(g.id, g.key, g.label, items.map(navLink).join(""), cls) : "";
+    if (!items.length) { return ""; }
+    var filter = items.length > FILTER_FROM
+      ? '<input type="search" class="nav-filter" data-i18n-attr="placeholder:nav.filter;aria-label:nav.filter"'
+        + ' placeholder="' + esc(t("nav.filter", "Find a page")) + '" aria-label="'
+        + esc(t("nav.filter", "Find a page")) + '">' : "";
+    return foldRow(g.id, g.key, g.label, filter + items.map(navLink).join(""), cls);
+  }
+  // ── favourites: starred pages, at the top of the menu ───────────────────
+  // The stars are kept by the device (webui.pages.pinned), so they are the
+  // same in every browser; the menu brings them as MENU.pinned.
+  function pinned() { return MENU.pinned || []; }
+  function favouritesRow() {
+    var items = pinned().map(function (id) {
+      return NAV.filter(function (x) { return x.id === id; })[0];
+    }).filter(Boolean);
+    if (!items.length) { return ""; }
+    return '<div class="nav-group nav-everyday nav-favourites" data-favourites="1">'
+      + '<p class="nav-favourites-head" data-i18n="nav.group.favourites">'
+      + esc(t("nav.group.favourites", "Favourites")) + "</p>"
+      + items.map(navLink).join("") + "</div>";
+  }
+  function wireFilters(nav) {
+    nav.querySelectorAll(".nav-filter").forEach(function (box) {
+      box.addEventListener("input", function () {
+        var q = box.value.trim().toLocaleLowerCase();
+        box.parentNode.querySelectorAll("a[href]").forEach(function (a) {
+          var hit = !q || a.textContent.toLocaleLowerCase().indexOf(q) >= 0;
+          a.classList.toggle("nav-filtered", !hit);
+        });
+      });
+    });
+  }
+  // The star beside the page's heading: on a page the menu lists, it puts the
+  // page in Favourites, or takes it out.
+  function mountStar() {
+    var head = document.querySelector("header h1");
+    var here = herePath();
+    var page = NAV.filter(function (x) { return x.path === here; })[0];
+    if (!head || !page || document.getElementById("page-star")) { return; }
+    var star = document.createElement("button");
+    star.type = "button";
+    star.id = "page-star";
+    star.className = "page-star";
+    function paint() {
+      var on = pinned().indexOf(page.id) >= 0;
+      star.setAttribute("aria-pressed", on ? "true" : "false");
+      var label = on ? t("nav.star.off", "Remove from favourites") : t("nav.star.on", "Add to favourites");
+      star.setAttribute("aria-label", label);
+      star.title = label;
+    }
+    paint();
+    star.addEventListener("click", function () {
+      var on = pinned().indexOf(page.id) < 0;
+      star.disabled = true;
+      api("/api/pages/" + encodeURIComponent(page.id) + "/pinned", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({pinned: on})
+      }).then(function () {
+        var list = pinned().filter(function (x) { return x !== page.id; });
+        if (on) { list.push(page.id); }
+        MENU.pinned = list;
+        paint();
+        renderNav();
+        markNav();
+        applyNeeds(cachedNeeds());
+      }).catch(function () { /* not saved: the star stays as it was */ })
+        .then(function () { star.disabled = false; });
+    });
+    head.appendChild(star);
   }
   function renderNav() {
     var nav = document.querySelector('nav[aria-label], nav#sitenav');
     if (!nav || !NAV.length) { return; }
-    var html = MENU.groups.filter(function (g) { return g.level === "everyday"; }).map(function (g) {
+    var html = favouritesRow() + MENU.groups.filter(function (g) { return g.level === "everyday"; }).map(function (g) {
       if (g.id !== "everyday") { return groupRow(g, "nav-everyday"); }
       var items = NAV.filter(function (x) { return x.group === g.id && x.id !== LAST; });
       return '<div class="nav-group nav-everyday">' + items.map(navLink).join("") + "</div>";
@@ -310,6 +381,7 @@
     var last = NAV.filter(function (x) { return x.id === LAST && x.group === "everyday"; });
     if (last.length) { html += '<div class="nav-group nav-end">' + last.map(navLink).join("") + "</div>"; }
     nav.innerHTML = html;
+    wireFilters(nav);
     var here = herePath();
     var current = NAV.filter(function (x) { return x.path === here; })[0];
     var currentLevel = current && (MENU.groups.filter(function (g) { return g.id === current.group; })[0] || {}).level;
@@ -685,6 +757,7 @@
         if (early) { applyI18n(document); releasePaint(); }
         keepHeaderHeight();
         markNav();
+        mountStar();
         mountMenuToggle();
         mountThemeToggle();
         mountTextToggle();

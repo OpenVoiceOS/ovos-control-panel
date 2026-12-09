@@ -481,8 +481,9 @@ def test_the_menu_groups_start_folded_and_open_one_at_a_time(signed_in_page):
     assert page.locator("nav .nav-advanced .nav-sub button.nav-fold").count() == 3
     assert not _fold(page, "understanding").is_visible(), "Advanced folds its groups away"
     folded = _visible_nav(page)
-    assert "/about" in folded and "/skills" in folded
-    assert "/intents" not in folded and "/plugins" not in folded
+    assert "/about" in folded and "/backup" in folded
+    # managing skills sits with Plugins under Advanced, apart from the skills' own pages
+    assert "/intents" not in folded and "/plugins" not in folded and "/skills" not in folded
     # the Library's pages come with their skills, and the test device has none
     assert not _fold(page, "library").is_visible()
 
@@ -504,6 +505,29 @@ def test_the_menu_groups_start_folded_and_open_one_at_a_time(signed_in_page):
     _fold(page, "advanced").click()
     assert "/intents" not in _visible_nav(page), "folding Advanced hides its open groups too"
     page.evaluate("() => localStorage.removeItem('ovos-nav-open')")
+
+
+def test_a_star_puts_the_page_in_favourites(signed_in_page):
+    """The star beside a page's heading adds it to Favourites at the top of
+    the menu, and takes it out again; the device keeps the stars."""
+    page, url = signed_in_page
+    page.goto(f"{url}/intents")
+    page.wait_for_load_state("networkidle")
+    star = page.locator("#page-star")
+    assert star.get_attribute("aria-pressed") == "false"
+    assert page.locator("nav .nav-favourites").count() == 0
+    star.click()
+    page.wait_for_function("() => document.querySelector('#page-star').getAttribute('aria-pressed') === 'true'")
+    fav = page.locator('nav .nav-favourites a[href="/intents"]')
+    assert fav.is_visible(), "a starred page shows at the top, whatever group it is in"
+    page.goto(f"{url}/about")
+    page.wait_for_load_state("networkidle")
+    assert page.locator('nav .nav-favourites a[href="/intents"]').is_visible(), "the device keeps the star"
+    page.goto(f"{url}/intents")
+    page.wait_for_load_state("networkidle")
+    page.locator("#page-star").click()
+    page.wait_for_function("() => document.querySelector('#page-star').getAttribute('aria-pressed') === 'false'")
+    assert page.locator("nav .nav-favourites").count() == 0
 
 
 def test_the_group_of_the_page_you_are_on_opens(signed_in_page):

@@ -54,7 +54,31 @@ def test_every_page_has_its_own_icon():
 def test_the_pages_a_bug_report_needs_are_everyday():
     everyday = {p.path for p in REG.pages if p.group == "everyday"}
     # About is where the versions are, and Setup is where a new device starts.
-    assert {"/", "/setup", "/about", "/skills", "/backup"} <= everyday
+    assert {"/", "/setup", "/about", "/backup"} <= everyday
+
+
+def test_managing_skills_sits_with_plugins():
+    """Skills (install, remove, settings) is not one of the pages skills bring:
+    it sits with Plugins under Advanced, first in Maintenance."""
+    by_path = {p.path: p for p in REG.pages}
+    assert by_path["/skills"].group == by_path["/plugins"].group == "maintenance"
+    assert by_path["/skills"].order < by_path["/plugins"].order
+
+
+def test_only_the_panel_s_pages_are_everyday_by_themselves():
+    """Another package's page that names no group, or the everyday group,
+    goes to More skills; the configuration can still move it."""
+    groups = {g["id"]: g for g in pages.GROUPS}
+    assert pages.DEFAULT_GROUP == "more" and groups["more"]["level"] == "everyday"
+    assert all(p.builtin for p in REG.pages if p.group == "everyday")
+
+
+def test_the_everyday_rows_for_skills():
+    groups = {g["id"]: g for g in pages.GROUPS}
+    for gid in ("games", "learning", "home", "screen"):
+        assert groups[gid]["level"] == "everyday", gid
+    order = [g["id"] for g in sorted(pages.GROUPS, key=lambda g: g["order"]) if g["level"] == "everyday"]
+    assert order[0] == "everyday" and order[-1] == "more"
 
 
 def test_the_core_pages_are_the_panels_own():

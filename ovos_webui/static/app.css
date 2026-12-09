@@ -252,6 +252,58 @@ nav a:hover { color: var(--ink); background: var(--accent-wash); }
  * phone, a column on the desktop rail). A folded group's links are hidden. */
 nav .nav-group, nav .nav-links { display: contents; }
 nav .nav-links[hidden], nav .nav-group.nav-empty, nav a[hidden] { display: none; }
+nav a.nav-filtered { display: none; }
+/* a group of many pages: a field that finds a page by its name */
+nav input.nav-filter {
+  flex-basis: calc(100% - 1.7rem);
+  box-sizing: border-box;
+  max-width: calc(100% - 1.7rem);
+  margin: 0.2rem 0.85rem 0.3rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  min-height: 36px;
+}
+/* Favourites: the starred pages, above everything else */
+nav .nav-favourites-head {
+  flex-basis: 100%;
+  margin: 0.2rem 0.85rem 0.1rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+nav .nav-favourites + .nav-group { margin-top: 0.4rem; }
+/* the star beside a page's heading */
+header h1 .page-star {
+  margin-inline-start: 0.45rem;
+  width: 1.9rem; height: 1.9rem;
+  vertical-align: middle;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+header h1 .page-star::before {
+  content: "";
+  display: inline-block;
+  width: 1.1rem; height: 1.1rem;
+  background-color: currentColor;
+  -webkit-mask: center/contain no-repeat url(/static/nav/favourites.svg);
+  mask: center/contain no-repeat url(/static/nav/favourites.svg);
+}
+header h1 .page-star:hover, header h1 .page-star:focus-visible { color: var(--ink); background: var(--accent-wash); }
+header h1 .page-star[aria-pressed="true"] { color: var(--accent-strong); }
+header h1 .page-star[aria-pressed="true"]::before {
+  -webkit-mask-image: url(/static/nav/favourite-on.svg);
+  mask-image: url(/static/nav/favourite-on.svg);
+}
 /* "Advanced" folds every advanced group away at once. A rule above it sets
  * the advanced part of the menu apart; the rows it holds sit under it. */
 nav .nav-advanced > button.nav-fold { margin-top: 0.7rem; position: relative; }

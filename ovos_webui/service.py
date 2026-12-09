@@ -92,6 +92,10 @@ class PageSwitch(BaseModel):
     enabled: bool
 
 
+class PagePin(BaseModel):
+    pinned: bool
+
+
 class UtteranceBody(BaseModel):
     text: str = Field(max_length=500)
 
@@ -769,6 +773,28 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
         configio.mutate(change, bus=state["bus"])
         return {"id": page_id, "enabled": body.enabled}
 
+
+    @api.post("/pages/{page_id}/pinned")
+    def api_page_pinned(page_id: str, body: PagePin) -> dict[str, Any]:
+        """Star a page, or take its star away: the starred pages are the
+        favourites at the top of the menu (webui.pages.pinned). A menu
+        preference for the device, not a change to its software, so it needs
+        a signed-in session and not the always-a-token rule."""
+        if page_id not in registry.by_id():
+            raise HTTPException(404, "there is no such page")
+
+        def change(user: dict) -> None:
+            pages_cfg = user.setdefault("webui", {}).setdefault("pages", {})
+            starred = [p for p in pages_cfg.get("pinned") or [] if isinstance(p, str) and p != page_id]
+            if body.pinned:
+                starred.append(page_id)
+            if starred:
+                pages_cfg["pinned"] = starred
+            else:
+                pages_cfg.pop("pinned", None)
+
+        configio.mutate(change, bus=state["bus"])
+        return {"id": page_id, "pinned": body.pinned}
 
     @api.get("/capabilities")
     def api_abilities() -> dict[str, Any]:

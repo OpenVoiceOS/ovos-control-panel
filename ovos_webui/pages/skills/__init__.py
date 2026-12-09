@@ -6,8 +6,9 @@ PAGE = {
     "id": "skills",
     "path": "/skills",
     "title": {"key": "nav.skills", "label": "Skills"},
-    "group": "everyday",
-    "order": 70,
+    # managing skills sits with Plugins, apart from the pages skills bring
+    "group": "maintenance",
+    "order": 5,
     "html": "page.html",
     "icon": "icon.svg",
     "heading": {"key": "hdr.skills", "label": "Skills"},

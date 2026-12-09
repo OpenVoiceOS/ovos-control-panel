@@ -358,7 +358,9 @@ def info(package: str, plugins: bool = False) -> dict[str, Any]:
     same way; a plugin has no skill.json, so it gets the package metadata.
     """
     out = _gather(_checked_name(package, plugins))
-    out["has_icon"] = _icon_allowed(out.pop("icon_url", None))
+    url = out.pop("icon_url", None)
+    out["has_icon"] = _icon_allowed(url) or (out.get("installed") is True
+                                             and local_icon(out["package"], url) is not None)
     return out
 
 
@@ -376,6 +378,50 @@ def _sniff(data: bytes) -> str | None:
             return kind
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "image/webp"
+    # an SVG, with no script in it; it is served with a policy that runs
+    # nothing anyway (api_skill_icon)
+    head = data[:1024].lstrip(b"\xef\xbb\xbf \t\r\n")
+    if (head.startswith(b"<svg") or head.startswith(b"<?xml")) and b"<svg" in head \
+            and b"<script" not in data.lower():
+        return "image/svg+xml"
+    return None
+
+
+#: The icon files a skill may ship next to its code, tried in this order
+#: after the file its skill.json names.
+LOCAL_ICONS = ("icon.svg", "icon.png")
+
+
+def local_icon(package: str, url: str | None = None) -> tuple[bytes, str] | None:
+    """The icon an installed skill ships in its own package: the file its
+    skill.json's icon address names, else icon.svg or icon.png next to its
+    code. Read from the disk, so it shows with no network."""
+    dist = _installed(package)
+    if dist is None:
+        return None
+    files = [str(f).replace("\\", "/") for f in (dist.files or [])]
+    tops = {f.split("/locale/", 1)[0] for f in files if f.endswith("/skill.json") and "/locale/" in f}
+    names = []
+    if url:
+        name = urllib.parse.urlparse(url).path.rsplit("/", 1)[-1]
+        if name:
+            names.append(name)
+    names += [n for n in LOCAL_ICONS if n not in names]
+    for name in names:
+        for top in sorted(tops):
+            rel = f"{top}/{name}" if top else name
+            if rel not in files:
+                continue
+            try:
+                path = Path(dist.locate_file(rel))
+                if path.stat().st_size > MAX_ICON_BYTES:
+                    continue
+                data = path.read_bytes()
+            except OSError:
+                continue
+            kind = _sniff(data)
+            if kind:
+                return data, kind
     return None
 
 
@@ -387,6 +433,10 @@ def icon(package: str) -> tuple[bytes, str] | None:
         url = _gather(package).get("icon_url")
     except (NotASkill, OSError, ValueError, urllib.error.URLError, TimeoutError):
         return None
+    # an installed skill's own file first: no network, and it is the version installed
+    found = local_icon(package, url)
+    if found:
+        return found
     if not _icon_allowed(url):
         return None
     key = hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
