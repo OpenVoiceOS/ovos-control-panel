@@ -799,8 +799,10 @@ class _Checker:
                     # sent and done (text for the Mark-1 mouth): nothing to
                     # read, so the form starts from its defaults
                     out["answer"] = False
-                else:
+                elif raw.get("query") is not None:
                     out["query"] = self.message(raw.get("query"), where)
+                # with no query, a form that adds something new: there is
+                # nothing to read first, so it starts from its defaults
             else:
                 raise DescribedError(f"{where}: a form saves with send, config or settings")
             if raw.get("show") is not None:

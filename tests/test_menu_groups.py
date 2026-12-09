@@ -150,3 +150,14 @@ def test_the_icon_route_runs_nothing(bus, monkeypatch):
         got = c.get("/api/skillinfo/ovos-skill-anything/icon")
     assert got.status_code == 200 and got.headers["content-type"].startswith("image/svg+xml")
     assert "sandbox" in got.headers["content-security-policy"]
+
+
+# ── a form that adds something new ───────────────────────────────────────────
+def test_a_send_form_with_nothing_to_read_starts_from_its_defaults():
+    """A form that adds something new (a day plan, say) has nothing to read
+    first: it sends, waits for the answer, and needs no query."""
+    page = _page("plans", blocks=[{"type": "form", "save": {"send": "ovos.plans.save"},
+                                   "fields": [{"name": "name", "label": "plans.name", "required": True}]}])
+    out, refs = described.check(page, "ovos-skill-plans")
+    form = out["blocks"][0]
+    assert form["send"] == "ovos.plans.save" and "query" not in form and "answer" not in form
