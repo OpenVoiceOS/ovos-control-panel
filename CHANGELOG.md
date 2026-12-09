@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a108](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a108) (2026-12-09)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a107...0.0.1a108)
+
+**Merged pull requests:**
+
+- feat: menu rows for the pages skills bring, favourites, and icons that show [\#205](https://github.com/OpenVoiceOS/ovos-control-panel/pull/205) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a107](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a107) (2026-12-09)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a106...0.0.1a107)
@@ -470,10 +478,6 @@
 ## [0.0.1a50](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a50) (2026-10-04)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a49...0.0.1a50)
-
-**Merged pull requests:**
-
-- ci: call the shared build-tests and lint workflows at the dev ref [\#76](https://github.com/OpenVoiceOS/ovos-control-panel/pull/76) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.1a49](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a49) (2026-10-04)
 
