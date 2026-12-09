@@ -39,16 +39,16 @@ def test_nothing_set_means_the_menu_as_it_ships():
 
 def test_the_menu_follows_the_settings():
     nav = REG.nav(pages.prefs({
-        "pages": {"disabled": ["personas"], "move": {"translate": {"group": "screen", "order": 5}}},
-        "groups": {"order": ["screen"], "rename": {"maintenance": {"label": "Upkeep"}}}}))
+        "pages": {"disabled": ["personas"], "move": {"translate": {"group": "device", "order": 5}}},
+        "groups": {"order": ["device"], "rename": {"maintenance": {"label": "Upkeep"}}}}))
     ids = [p["id"] for p in nav["pages"]]
     assert "personas" not in ids
     moved = [p for p in nav["pages"] if p["id"] == "translate"][0]
-    assert moved["group"] == "screen"
-    screen = [p["id"] for p in nav["pages"] if p["group"] == "screen"]
-    assert screen[0] == "translate", "order 5 puts it first in the group"
+    assert moved["group"] == "device"
+    device = [p["id"] for p in nav["pages"] if p["group"] == "device"]
+    assert device[0] == "translate", "order 5 puts it first in the group"
     advanced = [g["id"] for g in nav["groups"] if g["level"] == "advanced"]
-    assert advanced[0] == "screen"
+    assert advanced[0] == "device"
     assert [g for g in nav["groups"] if g["id"] == "maintenance"][0]["label"] == "Upkeep"
 
 

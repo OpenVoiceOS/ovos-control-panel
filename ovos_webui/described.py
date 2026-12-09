@@ -981,7 +981,41 @@ def icon(root: Path, spec: Any) -> str | None:
     svg = path.read_bytes()
     if b"<svg" not in svg[:512] or len(svg) > MAX_ICON:
         raise DescribedError("the icon is not a small SVG")
+    if fills_its_square(svg):
+        raise DescribedError(f"{spec} fills its whole square; the menu uses the icon's shape "
+                             "only, so it would show as a block. A page icon is an outline on "
+                             "a transparent background (docs/controlpanel-json.md)")
     return "data:image/svg+xml;base64," + base64.b64encode(svg).decode("ascii")
+
+
+_VIEWBOX_RE = re.compile(rb'viewBox\s*=\s*["\']\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)')
+_SHAPE_RE = re.compile(rb"<(rect|circle|path|polygon|ellipse|g|use|image)\b([^>]*)>", re.S)
+_ATTR_RE = re.compile(rb'\b(x|y|width|height|fill|opacity|fill-opacity)\s*=\s*["\']([^"\']*)["\']')
+
+
+def fills_its_square(svg: bytes) -> bool:
+    """Whether the first thing an SVG draws is a filled rectangle as large as
+    the picture: an app icon with its own background. Used as a mask (the
+    menu's icons take the menu's colour), that is a solid block."""
+    box = _VIEWBOX_RE.search(svg)
+    first = _SHAPE_RE.search(svg)
+    if not box or not first or first.group(1) != b"rect":
+        return False
+    attrs = {k.decode(): v.decode().strip() for k, v in _ATTR_RE.findall(first.group(2))}
+    if attrs.get("fill", "").lower() in ("none", "transparent") \
+            or attrs.get("opacity", "1") in ("0", "0.0") or attrs.get("fill-opacity", "1") in ("0", "0.0"):
+        return False
+    try:
+        bx, by, bw, bh = (float(v) for v in box.groups())
+
+        def size(name: str, whole: float) -> float:
+            value = attrs.get(name, "0")
+            return whole * float(value[:-1]) / 100 if value.endswith("%") else float(value or 0)
+        x, y = size("x", bw), size("y", bh)
+        w, h = size("width", bw), size("height", bh)
+    except ValueError:
+        return False
+    return x <= bx + 0.05 * bw and y <= by + 0.05 * bh and w >= 0.9 * bw and h >= 0.9 * bh
 
 
 # ── the bus bridge: what a request may send ──────────────────────────────────

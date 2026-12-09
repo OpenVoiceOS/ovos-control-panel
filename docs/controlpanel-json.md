@@ -57,12 +57,12 @@ runs in the panel.
 | `title` | yes | A [label](#labels-and-strings): the name in the menu and the window title. |
 | `heading` | no | A label for the page's heading, when it should say more than the menu. Default: the title. |
 | `path` | no | Where the page is served. Default `/<id>`. Not under `/api`, `/static`, `/pages`, `/login`, `/logout` or `/healthz`, and not another page's path (a clash leaves the later page out). |
-| `group` | no | The menu group: `everyday` (the default), `library`, `music`, `voice`, `understanding`, `device`, `screen`, `maintenance`, or one the page defines in `groups`. See [Where a page belongs](pages.md#where-a-page-belongs). |
+| `group` | no | The menu group: `library`, `music`, `games`, `learning`, `home`, `screen`, `more` (the default), `voice`, `understanding`, `device`, `maintenance`, or one the page defines in `groups`. `everyday` is the panel's own and counts as `more`. See [Where a page belongs](pages.md#where-a-page-belongs). |
 | `groups` | no | Groups the page brings: `{"id", "title", "order", "level": "everyday" or "advanced"}`, the title a key or `{"key", "label"}` with its English text. The panel's own groups always win. |
 | `order` | no | The place in the group, lowest first. Default 100. |
 | `needs` | no | Packages that make the page work, any one enough. Default: the package itself. |
 | `provides` | no | The device controls the package gives, for the Device page: `volume`, `power`, `system`, `network`, `ggwave`. A PHAL plugin for other hardware (or a browser tab) that answers the same bus messages as the plugin the panel knows for it says so here, and the Device page counts it as installed. |
-| `icon` | no | The SVG, used as a mask so it takes the menu's colour. |
+| `icon` | no | The SVG, used as a mask so it takes the menu's colour: only its shape shows, not its colours. Draw an outline or a silhouette on a transparent background, as the panel's own (24×24, `stroke="#000"`, `fill="none"`). An app icon with its own background would show as a block, so the panel leaves an icon that fills its whole square out and shows its own; so it does for an icon that is not a small SVG. The page stays in the menu either way. |
 | `pictures` | no | A folder in the package whose pictures are served under `/pages/<id>/`: PNG, JPEG, GIF, WebP and SVG, nothing else. A list can show them (`picture`). |
 | `bus` | yes, or `messages` | The prefix every message of the page starts with, ending in a dot: `ovos.jamband.`. |
 | `messages` | no | Only in a page [the panel brings](#pages-the-panel-brings): the exact messages it may use, under any prefix. |

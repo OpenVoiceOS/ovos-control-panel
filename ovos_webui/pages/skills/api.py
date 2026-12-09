@@ -96,4 +96,7 @@ def routes(r) -> None:
         data, kind = found
         return Response(data, media_type=kind,
                         headers={"Cache-Control": "private, max-age=86400",
-                                 "X-Content-Type-Options": "nosniff"})
+                                 "X-Content-Type-Options": "nosniff",
+                                 # an SVG opened on its own runs nothing
+                                 "Content-Security-Policy": "default-src 'none'; "
+                                                            "style-src 'unsafe-inline'; sandbox"})

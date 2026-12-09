@@ -21,10 +21,15 @@ If something is not working, go straight to
 
 ## The menu
 
-The menu is in two parts. The everyday pages are always there. Below them, under
-**Advanced**, each group is a row that folds its pages open and shut. All groups
-start folded, the panel remembers which ones you open, and the group of the page
-you are on opens by itself.
+The menu is in three parts. At the top are your **Favourites**: the pages you
+starred with the star beside a page's heading. The device keeps the stars, so
+they are the same in every browser. Then come the everyday pages, which are the
+panel's own and always there, and a foldable row for each kind of page a skill
+or plugin brings: **Library**, **Music**, **Games**, **Learning**, **Home**,
+**Screen** and, for the rest, **More skills**. Below them, under **Advanced**,
+each group is a row that folds its pages open and shut. All groups start
+folded, the panel remembers which ones you open, and the group of the page you
+are on opens by itself. A row with many pages has a field to find one by name.
 
 ![The menu, with every group open](img/menu-groups.png)
 
@@ -43,7 +48,6 @@ panel runs apart from the assistant, it cannot tell, so every page shows.
 | Device | Volume, microphone mute, restart and reboot. | [controls.md](controls.md) |
 | Network | Whether the device is online, and the Wi-Fi networks near it; comes with the ovos-control-panel-network extension. | [network.md](network.md) |
 | Voice and language | The wake word, the voice, the language and the location. | [voice-settings.md](voice-settings.md) |
-| Skills | The skills on the device, their details and settings, and new ones to install. | [skills.md](skills.md) |
 | Backup | Downloads a copy of your settings, and puts a copy back. | [backup-restore.md](backup-restore.md) |
 | About | Shows the installed package versions and useful links. | [about.md](about.md) |
 
@@ -65,7 +69,8 @@ panel runs apart from the assistant, it cannot tell, so every page shows.
 | Screen | Apps | Launches and closes desktop applications on a device with a screen. | [apps.md](apps.md) |
 | | Wallpaper | Sets the background on a device with a screen, from a collection or by address. | [wallpaper.md](wallpaper.md) |
 | | Mark-1 faceplate | Lights the Mark-1's eyes and puts text on its mouth; the editors come with the ovos-control-panel-mark1 extension. | [mark1.md](mark1.md) |
-| Maintenance | Plugins | Finds OVOS plugins and installs or removes them; updates and the release channel. | [plugins.md](plugins.md), [updates.md](updates.md) |
+| Maintenance | Skills | The skills on the device, their details and settings, and new ones to install. The pages a skill brings are in the menu's own rows, not here. | [skills.md](skills.md) |
+| | Plugins | Finds OVOS plugins and installs or removes them; updates and the release channel. | [plugins.md](plugins.md), [updates.md](updates.md) |
 | | Settings | Changes your layer of `mycroft.conf`, as a form or as raw JSON or YAML. | [configuration.md](configuration.md) |
 | | Control panel | The panel's own name, colour and theme, where recommendations come from, stores, the largest upload, which added pages show, and the token. | [pages.md](pages.md#configuration) |
 | | Send over sound | Sends Wi-Fi credentials, installs, or commands to a nearby device by playing a sound. | [send-over-sound.md](send-over-sound.md) |

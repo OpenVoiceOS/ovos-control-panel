@@ -96,10 +96,10 @@ PAGE = {
 | `path` | yes | Where the page is served. Must start with `/` and must not clash with another page or with `/api`, `/static`, `/login`, `/healthz`. A clash leaves the later page out. |
 | `title` | yes | An i18n key and the English text. Used in the menu and the window title. |
 | `heading` | no | An i18n key and the English text for the page's heading, when it should say more than the menu does ("About this device"). Default: the title. |
-| `group` | yes | An existing group (`everyday`, `library`, `music`, `voice`, `understanding`, `device`, `screen`, `maintenance`) or a group the page defines. See [The menu](#the-menu). |
+| `group` | yes | An existing group (`library`, `music`, `games`, `learning`, `home`, `screen`, `more`, `voice`, `understanding`, `device`, `maintenance`) or a group the page defines. `everyday` is the panel's own: another package's page that names it goes to `more`. See [The menu](#the-menu). |
 | `order` | no | Position within the group, lowest first. Default 100. |
 | `needs` | no | Packages that make the page work; any one of them is enough. If none is installed on a device that shares the assistant's environment, the page leaves the menu, and says it needs the first one if you reach it anyway. |
-| `icon` | no | An SVG file (at most 16 KB) in the page's folder. It is used as a mask, so it takes the menu's colour. |
+| `icon` | no | An SVG file (at most 16 KB) in the page's folder. It is used as a mask, so it takes the menu's colour: draw an outline on a transparent background, not an app icon with its own background. |
 | `html` | yes | The page's body, as a file name next to the page's module, or as `(package, name)`. The shell wraps it in the common header and menu, inside `<main>`; a `<style>` or `<script>` element in it stays where it is. A whole document (starting with `<!doctype html>`) is served as it is, with the menu added to its head. |
 | `assets` | no | A folder of files served under `/pages/<id>/`: a path next to the module (it may have several parts, as `gui/images`), or `(package, path)` for a folder elsewhere in the page's package. |
 | `i18n` | no | A folder of `<lang>.json` files. See [Languages](#languages). |
@@ -164,23 +164,33 @@ own pages, which are numbered in tens so there is always room. Lowest first.
 
 | Group | `order` | For | The panel's own pages |
 | --- | --- | --- | --- |
-| `everyday` | 0 | What most people use: always shown, at the top | Dashboard 10, Setup 20, Try it 30, Device 40, Network 50, Voice and language 60, Skills 70, Backup 80, About 90 |
-| `library` | 5 | What the device reads and plays for you: documents, books, podcasts, news, radio. A foldable row under the everyday pages | Media 5 |
+| `everyday` | 0 | The panel's own pages, always shown at the top. A page from another package that asks for it goes to `more`; a distribution can still put one here with `webui.pages.move` | Dashboard 10, Setup 20, Try it 30, Device 40, Network 50, Voice and language 60, Backup 80, About 90 |
+| `library` | 5 | What the device reads and plays for you: documents, books, podcasts, news, radio, fairy tales. A foldable row under the everyday pages | Media 5 |
 | `music` | 6 | Music you make with the device: playing along, lessons, karaoke, instruments. Shown like Library | |
+| `games` | 7 | Games: board games, arcade games, quizzes, drawing games, text adventures. Shown like Library | |
+| `learning` | 8 | Teachers and practice: maths, reading, languages, programming, dance, exercise. Shown like Library | |
+| `home` | 9 | The home around the device: smart home, the calendar and the day's plan, who is home, other devices in the house. Shown like Library | |
+| `screen` | 40 | A device with a screen: what it shows, screensavers, photo frames. Shown like Library | Apps 10, Wallpaper 20, Mark-1 faceplate 30 (pages the panel brings) |
+| `more` | 60 | Every other page a skill or plugin brings, and the default for a page that names no group. The last of the everyday rows | |
 | `voice` | 10 | How the device listens, speaks and translates | All voice settings 10, Servers 20, Translate 30 |
 | `understanding` | 20 | How it understands and who answers | Intents 10, Transformers 20, Personas 30 |
 | `device` | 30 | The hardware and what runs on it | System 10, Sensors 20 |
-| `screen` | 40 | A device with a screen: what it shows | Apps 10, Wallpaper 20, Mark-1 faceplate 30 (pages the panel brings) |
-| `maintenance` | 50 | Keeping the panel and the device in shape | Plugins 10, Settings 20, Send over sound 30 |
+| `maintenance` | 50 | Keeping the panel and the device in shape | Skills 5, Plugins 10, Settings 20, Send over sound 30 |
+
+Pages at the same `order` in a group are shown by title, A to Z, so a skill can
+leave `order` out. A row with more than eight pages gets a field to find one by
+name.
 
 Some examples:
 
-- A page with facts about a device ("About this device") goes in `everyday` after
-  About, `order` 95, or in `device`.
+- A page with facts about a device ("About this device") goes in `device`, or a
+  distribution moves it into `everyday` with `webui.pages.move`.
 - A page for a skill that reads or plays something (documents, e-books, a
   podcast or news provider) goes in `library`; a page for making music
   (a jam band, lessons, an instrument) in `music`.
 - A page that shows what is on the screen goes in `screen`.
+- A game or a text adventure goes in `games`; a teacher or a practice skill in
+  `learning`; a smart-home or calendar page in `home`.
 - A distribution's own group sits between the panel's: `order` 15 puts it
   between Voice and Understanding.
 
@@ -273,7 +283,8 @@ the user can change them in their own layer, as with the rest of OVOS.
   "webui": {
     "pages": {
       "disabled": ["personas", "sound"],
-      "move": {"mydistro-guardian": {"group": "device", "order": 5}}
+      "move": {"mydistro-guardian": {"group": "device", "order": 5}},
+      "pinned": ["mydistro-guardian", "voice"]
     },
     "groups": {
       "order": ["voice", "mydistro", "understanding", "device", "screen", "maintenance"],
@@ -287,6 +298,9 @@ the user can change them in their own layer, as with the rest of OVOS.
   its routes answer 404.
 - `pages.move` puts a page in another group, or at another place in its group
   (`group`, `order`, or both).
+- `pages.pinned` lists the Favourites, the pages at the top of the menu, in
+  order. The star beside a page's heading adds a page to it or takes it out,
+  in the user's layer; a distribution can start a device with some.
 - `pages.packages` names a distribution's own packages that bring a
   `controlpanel.json`, though they are not named like an OVOS skill or plugin
   (`["mydistro-house"]`). The panel otherwise only looks in packages named the
