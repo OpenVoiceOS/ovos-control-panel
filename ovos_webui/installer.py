@@ -355,6 +355,17 @@ class Installer:
             job = Job(action, package)
             self._remember(job)
             self._current = job
+        bad = _bad_install_service(family)
+        if bad is not None:
+            # Tell the operator on the page, not only in the log: the request
+            # still goes out, by the default route, so without this line the
+            # setting they wrote would seem to work.
+            job.append(
+                f"'{family}' in 'webui.install_services' is set to {bad!r}, "
+                "which is not a service name: a name may use only letters, "
+                "digits, '_' and '-'. This request uses the default route "
+                f"for '{family}' instead. Correct the name, or set it to "
+                "'broadcast'.")
         thread = threading.Thread(
             target=self._run_bus,
             args=(job, reply_base, emit_type, packages, bus, service, family),
@@ -604,6 +615,40 @@ def _clear_plugin_caches() -> None:
         LOG.debug(f"could not refresh the package caches: {err}")
 
 
+#: The characters a service name may use. The name becomes the last segment
+#: of the bus topic ``ovos.pip.install.<name>``, and OVOS-MSG-1 §2.1 allows
+#: only these in a segment: a space or an accent makes ``Message.serialize``
+#: raise MalformedMessage, and a "." splits the name into a topic that no
+#: service answers, so the request hangs until JOB_TIMEOUT.
+_SERVICE_NAME = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def _usable_install_service(value: str) -> bool:
+    """Whether ``value`` can be used as a ``webui.install_services`` value.
+
+    "", "broadcast" and "*" are not service names but all mean broadcast.
+    """
+    return value in ("", "broadcast", "*") or bool(_SERVICE_NAME.fullmatch(value))
+
+
+def _bad_install_service(kind: str | None, overrides: Any = None) -> str | None:
+    """The unusable ``webui.install_services`` value set for ``kind``, if any.
+
+    ``overrides`` is the configured block; None reads it from the config.
+    """
+    if not kind:
+        return None
+    if overrides is None:
+        from ovos_webui import configio
+        overrides = configio.user_or_merged(["webui", "install_services"])
+    if not isinstance(overrides, dict):
+        return None
+    value = overrides.get(kind)
+    if isinstance(value, str) and not _usable_install_service(value):
+        return value
+    return None
+
+
 def _install_service_for(package: str) -> str | None:
     """Return the service to target for ``package``, or None for broadcast."""
     return _install_route_for(package)[1]
@@ -641,8 +686,15 @@ def _install_route_for(package: str) -> tuple[str | None, str | None]:
         return kind, None
     mapping = dict(DEFAULT_INSTALL_SERVICE)
     # Only string overrides are usable as a topic suffix; a non-string (an
-    # operator typo like {"tts": 123}) falls back to the default for that kind.
-    mapping.update({k: v for k, v in overrides.items() if isinstance(v, str)})
+    # operator typo like {"tts": 123}) falls back to the default for that kind,
+    # and so does a string that is not a service name (see _bad_install_service).
+    mapping.update({k: v for k, v in overrides.items()
+                    if isinstance(v, str) and _usable_install_service(v)})
+    bad = _bad_install_service(kind, overrides)
+    if bad is not None:
+        LOG.error(f"webui.install_services: '{kind}' is set to {bad!r}, "
+                  "which is not a service name (only letters, digits, '_' "
+                  f"and '-'); using the default route for '{kind}'")
     service = mapping.get(kind)
     # "*" alongside "broadcast" because an operator writing a wildcard by
     # analogy with topic patterns should get what they meant rather than a
