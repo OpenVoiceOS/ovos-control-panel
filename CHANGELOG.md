@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a109](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a109) (2026-12-10)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a108...0.0.1a109)
+
+**Merged pull requests:**
+
+- perf: start the panel faster, ask PyPI less, and show a distribution's store and recommendations as its own [\#206](https://github.com/OpenVoiceOS/ovos-control-panel/pull/206) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a108](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a108) (2026-12-09)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a107...0.0.1a108)
@@ -499,7 +507,6 @@
 
 - docs: add a manual test run issue template [\#88](https://github.com/OpenVoiceOS/ovos-control-panel/pull/88) ([andlo](https://github.com/andlo))
 - fix\(packaging\): ship the i18n files in the wheel [\#82](https://github.com/OpenVoiceOS/ovos-control-panel/pull/82) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: skip the checks whose optional package is absent [\#77](https://github.com/OpenVoiceOS/ovos-control-panel/pull/77) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.1a46](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a46) (2026-10-01)
 
