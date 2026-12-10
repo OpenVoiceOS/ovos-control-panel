@@ -1,6 +1,7 @@
 {
  "plugins.recommended.title": "Recomendados para su idioma",
  "plugins.recommended.hint": "Provienen de la lista que OpenVoiceOS distribuye para su idioma.",
+ "plugins.recommended.hint.by": "Provienen de la lista que {name} distribuye para su idioma.",
  "plugins.loading": "Cargando…",
  "plugins.find.title": "Buscar un complemento",
  "plugins.search.label": "Buscar",

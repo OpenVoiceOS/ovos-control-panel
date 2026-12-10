@@ -1,6 +1,7 @@
 {
  "plugins.recommended.title": "موصى به للغتك",
  "plugins.recommended.hint": "تأتي هذه من القائمة التي يوفرها OpenVoiceOS للغتك.",
+ "plugins.recommended.hint.by": "تأتي هذه من القائمة التي يوفرها {name} للغتك.",
  "plugins.loading": "جارٍ التحميل…",
  "plugins.find.title": "ابحث عن إضافة",
  "plugins.search.label": "بحث",

@@ -414,6 +414,7 @@ OvosWebUI.ready(function () {
   loadUpdates(false);
 
   api("/api/plugins/recommended").then(function (r) {
+    OvosWebUI.byName("plugins.recommended.hint", r.by);
     if (!r.plugins.length) {
       el("recommended").textContent = OvosWebUI.t("plugins.noRecommendation", "There is no recommendation for") + " " + r.lang + ".";
       return;

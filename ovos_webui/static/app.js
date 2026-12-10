@@ -169,6 +169,9 @@
       }
       if (key && Object.prototype.hasOwnProperty.call(STRINGS, key)) {
         node.textContent = STRINGS[key];
+        // a message naming someone (byName) keeps the name in its place
+        var name = node.getAttribute("data-i18n-name");
+        if (name) { node.textContent = node.textContent.replace("{name}", name); }
       }
     });
     (root || document).querySelectorAll("[data-i18n-attr]").forEach(function (node) {
@@ -699,17 +702,34 @@
       : '<span class="badge na">' + esc(t("release.not", "not checked")) + "</span>";
   }
   // The stores set on the Control panel page, as choices under Show
-  // (value "store:<n>"), after the OVOS release and before all of PyPI.
+  // (value "store:<n>"). A store is set by the device's distribution or its
+  // owner, who chose it over the OVOS release: the stores come first, and
+  // the first is chosen unless the user has already picked something.
   function addStores(select) {
+    var untouched = true;
+    select.addEventListener("change", function () { untouched = false; }, { once: true });
     return api("/api/stores").then(function (r) {
-      var all = select.querySelector('option[value="all"]');
+      var first = select.firstElementChild;
       (r.stores || []).forEach(function (s, i) {
         var o = document.createElement("option");
         o.value = "store:" + i;
         o.textContent = t("store.option", "Store") + ": " + s.name;
-        select.insertBefore(o, all);
+        select.insertBefore(o, first);
       });
+      if ((r.stores || []).length && untouched) { select.value = "store:0"; }
     }).catch(function () { /* no stores, then */ });
+  }
+  // A hint about recommendations, when they are a distribution's own list
+  // (``by`` is its name): it names the distribution instead of OpenVoiceOS.
+  // The element keeps its key with ".by", so a change of language says the
+  // same.
+  function byName(key, by) {
+    if (!by) { return; }
+    document.querySelectorAll('[data-i18n="' + key + '"]').forEach(function (e) {
+      e.setAttribute("data-i18n", key + ".by");
+      e.setAttribute("data-i18n-name", by);
+      e.textContent = t(key + ".by", e.textContent).replace("{name}", by);
+    });
   }
   // What a Show choice adds to /api/plugins/search
   function showQuery(value) {
@@ -744,7 +764,7 @@
   window.OvosWebUI = {
     api: api, el: el, say: say, sayHtml: sayHtml, esc: esc, t: t, applyI18n: applyI18n,
     releaseBadge: releaseBadge, releaseNote: releaseNote,
-    addStores: addStores, showQuery: showQuery, storeNote: storeNote,
+    addStores: addStores, byName: byName, showQuery: showQuery, storeNote: storeNote,
     fmtDateTime: fmtDateTime,
     ready: function (fn) {
       document.addEventListener("DOMContentLoaded", function () {

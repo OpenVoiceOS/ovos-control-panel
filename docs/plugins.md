@@ -21,8 +21,9 @@ their own [Skills](skills.md) page, and this page links to it.
 
 At the top the page lists the plugins OpenVoiceOS recommends for the language
 the device is set to: a speech-to-text engine, a voice, and so on. Each line
-names the plugin and what it is for. This list ships with OpenVoiceOS. It is
-not fetched from the internet.
+names the plugin and what it is for. This list ships with OpenVoiceOS, or with
+the device's distribution, and then the page says it is the distribution's. It
+is not fetched from the internet.
 
 ## Find a plugin
 

@@ -81,12 +81,15 @@ def _pages():
 # the direction that matters for a script-runs test. The real replies are
 # covered by the python route tests (tests/test_pypi_index.py,
 # tests/test_recommends.py), which call the handlers themselves.
+#: /api/updates, with or without ?kind= (the Skills page asks for skills only)
+UPDATES = re.compile(r".*/api/updates(\?.*)?$")
+
 _STUBS = {
     "**/api/plugins/search*": {"results": [], "total": 0, "kinds": ["stt", "tts"],
                                "cache_age": 0, "stale": False, "offline": False,
                                "error": None},
-    "**/api/updates": {"channel": "stable", "offline": False, "packages": [],
-                       "checked": 0, "outdated": 0},
+    UPDATES: {"channel": "stable", "offline": False, "packages": [],
+              "checked": 0, "outdated": 0},
     "**/api/updates/conflicts": {"ok": True, "conflicts": [], "error": None},
     "**/api/plugins/recommended*": {"lang": "en-us", "profiles": {}, "plugins": []},
 }
@@ -661,7 +664,7 @@ def test_the_plugins_page_names_a_constraints_file_chosen_by_hand(signed_in_page
 
 def test_the_skills_page_lists_opens_and_goes_back(signed_in_page):
     page, url = signed_in_page
-    _json_route(page, "**/api/updates", {"packages": [
+    _json_route(page, UPDATES, {"packages": [
         {"name": "ovos-skill-hello-world", "installed": "0.0.1", "latest": "0.1.0", "outdated": True}],
         "outdated": 1})
     try:
@@ -688,7 +691,7 @@ def test_the_skills_page_lists_opens_and_goes_back(signed_in_page):
         page.click("#back")
         assert page.locator("#mine").is_visible() and not page.locator("#detail").is_visible()
     finally:
-        page.unroute("**/api/updates")
+        page.unroute(UPDATES)
 
 
 def test_find_more_searches_skills_only(signed_in_page):
@@ -926,3 +929,19 @@ def test_a_described_page_draws_from_its_file(signed_in_page):
         assert not thrown, thrown
     finally:
         page.unroute("**/api/cp/demo/query")
+
+
+def test_a_store_comes_first_and_is_chosen(signed_in_page):
+    """A store set by the distribution or the owner comes before the OVOS
+    release under Show, and is the one chosen."""
+    page, url = signed_in_page
+    _json_route(page, "**/api/stores", {"stores": [{"name": "Mydistro"}]})
+    try:
+        for path in ("/skills#find", "/plugins"):
+            page.goto(url + path)
+            page.wait_for_function("() => document.querySelector('#from option[value=\"store:0\"]')")
+            values = page.eval_on_selector_all("#from option", "os => os.map(o => o.value)")
+            assert values[0] == "store:0" and "release" in values, path
+            assert page.eval_on_selector("#from", "s => s.value") == "store:0", path
+    finally:
+        page.unroute("**/api/stores")

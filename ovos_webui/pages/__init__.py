@@ -925,15 +925,33 @@ class Routes:
 _PARAM_RE = re.compile(r"\{[^}]*\}")
 
 
+@functools.lru_cache(maxsize=4096)
 def _matcher(path: str):
     """A regex for a route path: each {param} matches one path segment."""
     parts = _PARAM_RE.split(path)
     return re.compile("^" + "[^/]+".join(re.escape(p) for p in parts) + "$")
 
 
+@functools.lru_cache(maxsize=4096)
 def _sample(path: str) -> str:
     """A concrete path a route template answers, with every {param} filled in."""
     return _PARAM_RE.sub("x", path)
+
+
+def _clashes(mine: set[tuple[str, str]], others: set[tuple[str, str]], both_ways: bool) -> set[tuple[str, str]]:
+    """The routes in ``mine`` that one in ``others`` would answer (and, with
+    ``both_ways``, that would answer one of ``others``). Only routes with the
+    same method can clash, so ``others`` is looked at per method."""
+    by_method: dict[str, list[str]] = {}
+    for method, path in others:
+        by_method.setdefault(method, []).append(path)
+    out = set()
+    for method, path in mine:
+        for other in by_method.get(method, ()):
+            if _matcher(path).match(_sample(other)) or (both_ways and _matcher(other).match(_sample(path))):
+                out.add((method, path))
+                break
+    return out
 
 
 def mount_routes(reg: Registry, make: Callable[[Page], Routes], taken: set[tuple[str, str]],
@@ -967,11 +985,7 @@ def mount_routes(reg: Registry, make: Callable[[Page], Routes], taken: set[tuple
         if undeclared:
             reg.drop(page, "uploads names routes it does not add: " + ", ".join(undeclared))
             continue
-        clash = sorted(
-            {(m, p) for m, p in mine for sm, sp in shell
-             if m == sm and _matcher(p).match(_sample(sp))}
-            | {(m, p) for m, p in mine for em, ep in earlier
-               if m == em and (_matcher(ep).match(_sample(p)) or _matcher(p).match(_sample(ep)))})
+        clash = sorted(_clashes(mine, shell, False) | _clashes(mine, earlier, True))
         if clash:
             reg.drop(page, "it adds routes that already exist: "
                      + ", ".join(f"{m} {p}" for m, p in clash))

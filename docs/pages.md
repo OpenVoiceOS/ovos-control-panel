@@ -410,7 +410,9 @@ A distribution can ship its own, laid out the same way, and name the folder:
 
 For a language the folder has a file for, its recommendations are used; for
 any other language, OpenVoiceOS's own. `"openvoiceos"` uses OpenVoiceOS's own
-even where the device came with others.
+even where the device came with others. Where the distribution's own are used,
+Setup and the Plugins page say they are its recommendations, by the name in
+its branding.
 
 All of these can be changed on the Control panel page. What you choose there
 goes in your own layer, so it wins over what the distribution set, and
@@ -428,7 +430,9 @@ A theme plugin can come later if a distribution needs more than this.
 `webui.stores` is a list of `{"name": ..., "url": ...}`: lists of skills and
 plugins someone has checked, offered under **Show** on the Skills and Plugins
 pages (see [skills.md](skills.md#stores)). A distribution sets its own here;
-the panel has none. Only https addresses are read, at most eight stores.
+the panel has none. Only https addresses are read, at most eight stores. Where
+there is a store, the stores come first under **Show** and the first one is
+chosen, before the OVOS release and all of PyPI.
 
 ### The largest file
 

@@ -240,8 +240,8 @@ def cache_age(data: dict[str, Any] | None) -> float | None:
     return max(0.0, time.time() - float(data["fetched"]))
 
 
-def _open(url: str):
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+def _open(url: str, headers: dict[str, str] | None = None):
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
     return urllib.request.urlopen(request, timeout=NETWORK_TIMEOUT)  # noqa: S310 - https only
 
 

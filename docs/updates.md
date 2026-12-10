@@ -11,8 +11,14 @@ The Plugins page carries three related tools.
 The service compares every installed `ovos-*` package with PyPI and lists the
 ones that are behind, with an Upgrade button each. Upgrades go over the bus to
 the device's installer service, the same as installs: one job at a time, output
-streamed to the page, token always required. Version answers are cached for
-six hours. An unreachable PyPI never blocks the page.
+streamed to the page, token always required. An unreachable PyPI never blocks
+the page.
+
+Asking PyPI is kept small. Each package is looked up in PyPI's simple index as
+JSON (only its versions and files, not its whole description), at most once a
+day unless you press **Check for updates now**, and with the answer's ETag, so a package
+that has not changed costs an empty "not modified". The Skills page asks about
+the skills only.
 
 ## Release channel
 
