@@ -1201,9 +1201,11 @@ def _get_in(data: Any, path: list[str]) -> Any:
 
 def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                strings: dict[str, dict[str, str]] | None = None):
-    """The routes of a described page: its bus bridge. Every request names a
-    part of the page (``ref``); the message and the data it may carry come
-    from the file, never from the request."""
+    """The handlers of a described page: its bus bridge. Every request names
+    a part of the page (``ref``); the message and the data it may carry come
+    from the file, never from the request. ``add`` puts them on routers whose
+    paths are relative to the page (``/query``); :func:`mount_shared` serves
+    them for every page under ``/cp/{pid}``."""
     from fastapi import Body, HTTPException, Request, Response
 
     def bad(e: Exception):
@@ -1231,10 +1233,9 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
     listening = [d for d in refs.values() if d["kind"] == "query" and "listen" in d["block"]]
 
     def add(r) -> None:
-        base = f"/cp/{pid}"
 
         if page is not None:
-            @r.api.get(base + "/page")
+            @r.api.get("/page")
             def page_read(lang: str = "") -> dict[str, Any]:
                 # the page as checked, for another user interface: the same
                 # the panel draws, with the package's strings in that language
@@ -1242,7 +1243,7 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                 table = dict((strings or {}).get("en") or {}, **((strings or {}).get(code) or {}))
                 return {"page": page, "lang": code, "strings": table}
 
-        @r.api.post(base + "/query")
+        @r.api.post("/query")
         def query(body: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
             decl = refs.get(str(body.get("ref", "")))
             if decl is None or decl["kind"] not in ("query",) and not (
@@ -1260,7 +1261,7 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                 raise bad(e) from None
             return _ask(r, decl["block"]["query"], params)
 
-        @r.api.post(base + "/options")
+        @r.api.post("/options")
         def options(body: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
             decl = refs.get(str(body.get("ref", "")))
             name = body.get("field")
@@ -1281,8 +1282,8 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
         for f in (act_locked, act_open):
             f.__annotations__["request"] = Request
             f.__annotations__["body"] = dict[str, Any]
-        r.privileged.post(base + "/act")(act_locked)
-        r.api.post(base + "/act-open")(act_open)
+        r.privileged.post("/act")(act_locked)
+        r.api.post("/act-open")(act_open)
 
         def download(ref: str, key: str, privileged: bool) -> Response:
             decl = refs.get(ref)
@@ -1313,15 +1314,15 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                 "X-Content-Type-Options": "nosniff",
                 "Content-Security-Policy": "default-src 'none'"})
 
-        @r.api.get(base + "/download")
+        @r.api.get("/download")
         def download_open(ref: str, key: str = "") -> Response:
             return download(ref, key, privileged=False)
 
-        @r.privileged.get(base + "/download-locked")
+        @r.privileged.get("/download-locked")
         def download_locked(ref: str, key: str = "") -> Response:
             return download(ref, key, privileged=True)
 
-        @r.api.get(base + "/form")
+        @r.api.get("/form")
         def form_read(ref: str) -> dict[str, Any]:
             decl = refs.get(ref)
             if decl is None or decl["kind"] != "form":
@@ -1351,7 +1352,7 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                 return {"values": out, "shown": shown != cond.startswith("!")}
             return {"values": out}
 
-        @r.privileged.post(base + "/form")
+        @r.privileged.post("/form")
         def form_save(body: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
             decl = refs.get(str(body.get("ref", "")))
             if decl is None or decl["kind"] != "form":
@@ -1408,7 +1409,7 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                 return {"ok": True}
             return _ask(r, block["send"], values)
 
-        @r.api.get(base + "/voices")
+        @r.api.get("/voices")
         def voices(ref: str, field: str, lang: str = "") -> dict[str, Any]:
             decl = refs.get(ref)
             if decl is None or decl["kind"] != "form":
@@ -1440,7 +1441,7 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
             return {"module": module, "words": [{"name": w, "active": w == current} for w in words],
                     "active": current in words}
 
-        @r.api.get(base + "/module")
+        @r.api.get("/module")
         def module_read(ref: str) -> dict[str, Any]:
             block = module_decl(ref)
             names = block.get("aliases") or [block["module"]]
@@ -1451,7 +1452,7 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                     "active": section.get("module") in names,
                     "fallback": section.get("fallback_module") in names}
 
-        @r.privileged.post(base + "/module")
+        @r.privileged.post("/module")
         def module_use(body: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
             block = module_decl(str(body.get("ref", "")))
             role = body.get("as")
@@ -1477,7 +1478,7 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
             r.config.mutate(change, bus=r.bus())
             return module_read(str(body["ref"]))
 
-        @r.privileged.post(base + "/module/test")
+        @r.privileged.post("/module/test")
         def module_test(body: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
             block = module_decl(str(body.get("ref", "")))
             if block["kind"] != "tts":
@@ -1502,7 +1503,7 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                 raise HTTPException(400, "that part is not a media provider")
             return decl["block"]
 
-        @r.api.get(base + "/provider")
+        @r.api.get("/provider")
         def provider_read(ref: str) -> dict[str, Any]:
             block = provider_decl(ref)
             place = providers_place()
@@ -1514,7 +1515,7 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                     "all_off": place == PIPELINE_PROVIDERS and isinstance(every, dict)
                     and every.get("enabled") is False}
 
-        @r.privileged.post(base + "/provider")
+        @r.privileged.post("/provider")
         def provider_set(body: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
             block = provider_decl(str(body.get("ref", "")))
             on = body.get("enabled")
@@ -1564,9 +1565,96 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
 
         # this module's annotations are text; the route needs the class itself
         upload.__annotations__["request"] = Request
-        r.privileged.post(base + "/upload")(upload)
+        r.privileged.post("/upload")(upload)
 
     return add
+
+
+class _Collect:
+    """Stands in for a router: keeps each handler by its method and path."""
+
+    def __init__(self) -> None:
+        self.found: dict[tuple[str, str], Any] = {}
+
+    def _on(self, method: str, path: str):
+        def keep(fn):
+            self.found[(method, path)] = fn
+            return fn
+        return keep
+
+    def get(self, path: str):
+        return self._on("GET", path)
+
+    def post(self, path: str):
+        return self._on("POST", path)
+
+
+@dataclass
+class _Handlers:
+    """What :func:`routes_for`'s ``add`` is given, and what it leaves."""
+
+    api: _Collect
+    privileged: _Collect
+    need_bus: Any
+    config: Any
+    bus: Any
+
+    def get(self, kind: str, method: str, path: str):
+        return getattr(self, kind).found[(method, path)]
+
+
+def _handlers(pid: str, refs: dict, page: dict | None, strings: dict | None, r) -> _Handlers:
+    h = _Handlers(api=_Collect(), privileged=_Collect(), need_bus=r.need_bus,
+                  config=r.config, bus=r.bus)
+    routes_for(pid, refs, page, strings)(h)
+    return h
+
+
+def mount_shared(r, find) -> None:
+    """One set of routes, ``/cp/{pid}/...``, for every described page.
+
+    The page is looked up by its id on each request (``find(pid)`` returns
+    it, or answers 404), so forty pages cost the panel the routes of one,
+    and each page's handlers are made the first time it is asked. ``r`` is
+    what a page's routes are given (:class:`ovos_webui.pages.Routes`): the
+    routes go on its ``api`` and ``privileged`` routers, which check the
+    sign in and the token as before."""
+    import inspect
+
+    made: dict[str, tuple[Any, _Handlers]] = {}
+    lock = threading.Lock()
+
+    def handlers(pid: str) -> _Handlers:
+        page = find(pid)
+        with lock:
+            have = made.get(pid)
+            if have is None or have[0] is not page:
+                have = (page, _handlers(page.id, page.refs, page.described, page.strings, r))
+                made[pid] = have
+        return have[1]
+
+    # every page has the same handlers; the routes are made from one of them
+    sample = _handlers("x", {}, {}, {}, r)
+    pid_param = inspect.Parameter("pid", inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=str)
+    for kind in ("api", "privileged"):
+        router = getattr(r, kind)
+        for (method, path), fn in getattr(sample, kind).found.items():
+            sig = inspect.signature(fn)
+
+            def endpoint_for(kind=kind, method=method, path=path, is_async=inspect.iscoroutinefunction(fn)):
+                if is_async:
+                    async def endpoint(pid: str, **kw):
+                        return await handlers(pid).get(kind, method, path)(**kw)
+                else:
+                    def endpoint(pid: str, **kw):
+                        return handlers(pid).get(kind, method, path)(**kw)
+                return endpoint
+
+            endpoint = endpoint_for()
+            endpoint.__signature__ = sig.replace(parameters=[pid_param, *sig.parameters.values()])
+            endpoint.__annotations__ = dict(fn.__annotations__, pid=str)
+            endpoint.__name__ = f"cp_{fn.__name__}"
+            router.api_route("/cp/{pid}" + path, methods=[method])(endpoint)
 
 
 def _read_settings(skill_id: str) -> dict:

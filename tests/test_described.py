@@ -1025,3 +1025,25 @@ def test_a_form_can_show_only_while_its_answer_says_so():
     page["blocks"][0].pop("query")
     with pytest.raises(described.DescribedError, match="show needs the form's query"):
         checked(page)
+
+
+def test_every_described_page_shares_one_set_of_routes(app):
+    c, _ = app
+    c.headers["Authorization"] = "Bearer s3cret-token"
+    cp = [(m, r.path) for routes in c.app.state.page_routers for router in (routes.api, routes.privileged)
+          for r in router.routes if r.path.startswith("/api/cp/") for m in r.methods]
+    assert cp and all(p.startswith("/api/cp/{pid}/") for _, p in cp), "no page has routes of its own"
+    assert len(cp) == len(set(cp)), "each route is there once, however many pages there are"
+    assert c.post("/api/cp/nopage/query", json={"ref": "b2"}).status_code == 404
+    assert c.get("/api/cp/nopage/form", params={"ref": "b3.form"}).status_code == 404
+
+
+def test_a_turned_off_page_answers_nothing_on_the_shared_routes(app):
+    from ovos_webui import configio
+    from ovos_webui.fsutils import atomic_write
+    c, _ = app
+    c.headers["Authorization"] = "Bearer s3cret-token"
+    assert c.post("/api/cp/demo/query", json={"ref": "b2"}).status_code == 200
+    atomic_write(configio.user_config_path(), json.dumps({"webui": {"pages": {"disabled": ["demo"]}}}))
+    assert c.post("/api/cp/demo/query", json={"ref": "b2"}).status_code == 404
+    assert c.post("/api/cp/demo/act", json={"ref": "b2.a0", "key": "a1"}).status_code == 404
