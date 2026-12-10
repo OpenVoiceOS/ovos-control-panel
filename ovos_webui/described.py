@@ -143,6 +143,19 @@ def _package_dir(top: str) -> Path | None:
     return None
 
 
+#: entry point groups that make a package an OVOS plugin whatever its name
+PLUGIN_GROUPS = ("opm.pipeline",)
+
+
+def _plugs_into_ovos(dist: metadata.Distribution) -> bool:
+    """Whether a package brings an OVOS plugin by an entry point in
+    :data:`PLUGIN_GROUPS`, though its name says nothing of it."""
+    try:
+        return any(ep.group in PLUGIN_GROUPS for ep in dist.entry_points)
+    except Exception:  # noqa: BLE001 - broken metadata: not one
+        return False
+
+
 def own_packages() -> set[str]:
     """A distribution's own packages that bring pages, though not named like
     an OVOS skill or plugin (``webui.pages.packages``: ``["mydistro-house"]``)."""
@@ -173,10 +186,12 @@ def discover() -> list[Found]:
     for dist in dists:
         # a wheel may name itself ovos_tts_plugin_server: the same package
         name = canonicalize_name((dist.metadata.get("Name") or "").strip())
-        # an OVOS package by its name, or one the panel brings a page for
-        # (ovos-PHAL-sensors is named like neither a skill nor a plugin)
+        # an OVOS package by its name, one the panel brings a page for
+        # (ovos-PHAL-sensors is named like neither a skill nor a plugin), or
+        # one that plugs into OVOS by an entry point under another name (a
+        # library that brings a pipeline plugin, as ovos-teacher-core does)
         if not name or name in seen or (classify(name) is None and not (BUNDLED / name).is_dir()
-                                         and name not in own):
+                                         and name not in own and not _plugs_into_ovos(dist)):
             continue
         seen.add(name)
         for top in _tops(dist):
@@ -297,7 +312,10 @@ def _provider_page(name: str, version: str, tops: list[str]) -> Found:
 #: Where a plugin's own settings are in mycroft.conf, by its entry point's group
 _CONFIG_PLACES = {"opm.tts": "tts", "mycroft.plugin.tts": "tts", "opm.stt": "stt",
                   "mycroft.plugin.stt": "stt", "opm.phal": "PHAL", "opm.phal.admin": "PHAL",
-                  "opm.media.provider": "media_providers"}
+                  "opm.media.provider": "media_providers",
+                  # a pipeline plugin reads intents.<its id>, as ovos-core
+                  # hands it (intents.ovos-teacher-pipeline)
+                  "opm.pipeline": "intents"}
 #: A media provider's entry point group
 PROVIDER_GROUP = "opm.media.provider"
 #: The OCP pipeline's own media_providers, which it reads instead of the
