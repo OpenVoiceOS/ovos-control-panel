@@ -251,6 +251,12 @@ id or group. A page whose `routes` function fails, or that adds a route the
 panel or an earlier page already has, is left out entirely, because its HTML
 would not work without its routes.
 
+A page described in a `controlpanel.json` adds no routes: all of them share
+one set, `/api/cp/{id}/...` (see [For other user interfaces](for-other-uis.md#asking-and-acting)),
+which finds the page by its id on each request. So the panel has the same
+routes with forty such pages as with one, and a Python page cannot take an
+address under `/api/cp/`.
+
 ## What the shell gives a page
 
 The shell's own files are the public API for pages. Everything else in them is

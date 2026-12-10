@@ -652,7 +652,8 @@ def parse_described(found: Any, package: str, version: str) -> tuple[Page, list]
                 heading=english.get(heading["key"]) or heading.get("en") or label,
                 fragment=True, strings=strings, module=found.module, assets=pictures,
                 described=page_data, refs=refs, by_panel=bool(getattr(found, "by_panel", False)),
-                routes=described.routes_for(pid, refs, page_data, strings),
+                # its routes are the ones every described page shares
+                # (described.mount_shared), under /api/cp/<id>/
                 # an upload's body may be as large as its block says
                 uploads={f"/api/cp/{pid}/upload": max(b["max_mb"] for b in page_data["blocks"]
                                                       if b["type"] == "upload") * 1024 * 1024 + 64 * 1024}

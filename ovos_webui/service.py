@@ -858,10 +858,33 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
                                  dependencies=[Depends(guard), Depends(guard_privileged), on]),
             need_bus=_need_bus, config=configio, bus=lambda: state["bus"])
 
+    # The pages described in a controlpanel.json share one set of routes,
+    # /api/cp/{pid}/..., which finds the page by its id on each request.
+    def _described_page(pid: str):
+        page = registry.by_id().get(pid)
+        if page is None or page.described is None:
+            raise HTTPException(404, "no such page")
+        if pid in _prefs().disabled:
+            raise HTTPException(404, "this page is turned off on this device")
+        return page
+
+    def _described_on(pid: str) -> None:
+        _described_page(pid)
+
+    on_described = Depends(_described_on)
+    described_routes = page_registry.Routes(
+        api=APIRouter(prefix="/api", dependencies=[Depends(guard), on_described]),
+        privileged=APIRouter(prefix="/api", dependencies=[Depends(guard), Depends(guard_privileged),
+                                                          on_described]),
+        need_bus=_need_bus, config=configio, bus=lambda: state["bus"])
+    described.mount_shared(described_routes, _described_page)
+
     page_routers: list[page_registry.Routes] = []
-    taken = {(m, r.path) for router in (public, pages, api, privileged)
+    taken = {(m, r.path) for router in (public, pages, api, privileged,
+                                        described_routes.api, described_routes.privileged)
              for r in router.routes for m in (getattr(r, "methods", None) or ())}
     page_registry.mount_routes(registry, _make_page_routes, taken, page_routers.append)
+    page_routers.append(described_routes)
     app.state.page_routers = page_routers
 
     # Each page is served with the menu in its head, so the menu is there as

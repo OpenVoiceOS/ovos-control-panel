@@ -52,6 +52,10 @@ filled in for you, because a label can hold values from an answer: see
 
 ### Asking and acting
 
+Every described page answers on the same routes, with its id in the path. An
+id that is no page, or a page turned off in `webui.pages.disabled`, answers
+404.
+
 | Request | Body | Does |
 | --- | --- | --- |
 | `POST /api/cp/<id>/query` | `{"ref": "b1", "params": {"period": "week"}}` | Asks a status's or a list's `query`, and returns the answer. `params` are the page's `choice` values. A list that listens returns `{"items": [...]}`. |
