@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a111](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a111) (2026-12-10)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a110...0.0.1a111)
+
+**Merged pull requests:**
+
+- feat: pages for pipeline plugins, saving in their intents section [\#208](https://github.com/OpenVoiceOS/ovos-control-panel/pull/208) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a110](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a110) (2026-12-10)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a109...0.0.1a110)
@@ -539,10 +547,6 @@
 ## [0.0.1a43](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a43) (2026-09-18)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a42...0.0.1a43)
-
-**Merged pull requests:**
-
-- fix: demo device lists the date-time intents under their current names [\#79](https://github.com/OpenVoiceOS/ovos-control-panel/pull/79) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.1a42](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a42) (2026-09-14)
 
