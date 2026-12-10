@@ -72,7 +72,7 @@
 <script src="/static/described.js"></script>
 <script>
 OvosWebUI.ready(function () {
-  var api = OvosWebUI.api, el = OvosWebUI.el, esc = OvosWebUI.esc, t = OvosWebUI.t;
+  var api = OvosWebUI.api, el = OvosWebUI.el, esc = OvosWebUI.esc, t = OvosWebUI.t, byName = OvosWebUI.byName;
   var poll = null;
 
   // ── the guide: the panel's own steps, or the ones the distribution chose ──
@@ -253,6 +253,7 @@ OvosWebUI.ready(function () {
 
   function loadRecommended() {
     api("/api/plugins/recommended").then(function (r) {
+      byName("setup.step2.hint", r.by);
       if (!r.plugins.length) {
         el("recommended").textContent = t("plugins.noRecommendation", "There is no recommendation for") + " " + r.lang + ".";
         return;

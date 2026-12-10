@@ -8,6 +8,7 @@
  "setup.lang.saved": "Gemt. Anbefalingerne nedenfor følger det nye sprog.",
  "setup.step2.title": "3. Ører og stemme til det sprog",
  "setup.step2.hint": "Det er de plugins, OpenVoiceOS anbefaler til dit sprog. Installér et til at høre (tale til tekst) og et til at tale (stemme).",
+ "setup.step2.hint.by": "Det er de plugins, {name} anbefaler til dit sprog. Installér et til at høre (tale til tekst) og et til at tale (stemme).",
  "setup.loading": "Indlæser…",
  "setup.confirm.install": "Installér",
  "setup.job.failed": "Det virkede ikke. Læs output ovenfor.",

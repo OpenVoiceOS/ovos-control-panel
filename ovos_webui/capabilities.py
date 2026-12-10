@@ -72,9 +72,18 @@ def list_capabilities() -> dict[str, Any]:
 
     # Skills that have a settings directory carry a full skill_id.
     try:
-        for entry in skillsio.list_skills():
-            sid = entry.get("skill_id") if isinstance(entry, dict) else str(entry)
+        entries = [e if isinstance(e, dict) else {"skill_id": str(e)} for e in skillsio.list_skills()]
+        # A skill that moved to another author leaves its old settings
+        # directory behind (ovos-skill-x.olduser beside ovos-skill-x.newuser).
+        # Where a package has a directory of a skill that is installed, the
+        # others for it are leftovers, not a second skill.
+        live = {e["skill_id"].split(".")[0].replace("_", "-").lower()
+                for e in entries if e.get("skill_id") and e.get("loaded")}
+        for entry in entries:
+            sid = entry.get("skill_id")
             if not sid or sid in seen:
+                continue
+            if entry.get("loaded") is False and sid.split(".")[0].replace("_", "-").lower() in live:
                 continue
             seen.add(sid)
             dist = sid.split(".")[0].replace("_", "-").lower()

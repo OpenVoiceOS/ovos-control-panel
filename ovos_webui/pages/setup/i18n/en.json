@@ -8,6 +8,7 @@
  "setup.lang.saved": "Saved. The recommendations below follow the new language.",
  "setup.step2.title": "3. Ears and voice for that language",
  "setup.step2.hint": "These are the plugins OpenVoiceOS recommends for your language. Install one for hearing (speech to text) and one for speaking (voice).",
+ "setup.step2.hint.by": "These are the plugins {name} recommends for your language. Install one for hearing (speech to text) and one for speaking (voice).",
  "setup.loading": "Loading…",
  "setup.confirm.install": "Install",
  "setup.job.failed": "That did not work. Read the output above.",

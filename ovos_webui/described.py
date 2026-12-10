@@ -88,6 +88,21 @@ class Found:
 
 
 # ── finding the files ────────────────────────────────────────────────────────
+def _listed_files(dist: metadata.Distribution) -> list[str]:
+    """The files a distribution says it installed, from its RECORD (or an
+    egg's SOURCES.txt), read as text. ``dist.files`` would look up every one
+    of them on the disk first, tens of thousands for a device's packages and
+    slow on a slow disk; only the names are needed here."""
+    for name in ("RECORD", "SOURCES.txt"):
+        try:
+            text = dist.read_text(name)
+        except Exception:  # noqa: BLE001
+            text = None
+        if text:
+            return [line.split(",", 1)[0].strip().strip('"') for line in text.splitlines() if line.strip()]
+    return []
+
+
 def _tops(dist: metadata.Distribution) -> list[str]:
     """The top-level packages a distribution installs, without importing them."""
     tops: list[str] = []
@@ -102,8 +117,8 @@ def _tops(dist: metadata.Distribution) -> list[str]:
                 tops.append(ep.value.split(":", 1)[0].split(".", 1)[0].strip())
     except Exception:  # noqa: BLE001
         pass
-    for f in dist.files or ():
-        parts = str(f).split("/")
+    for f in _listed_files(dist):
+        parts = f.split("/")
         if len(parts) == 2 and parts[1] == FILE:
             tops.append(parts[0])
     seen, out = set(), []

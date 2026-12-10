@@ -43,8 +43,9 @@ _CHANNEL_FILE_RE = re.compile(
     r"^https://raw\.githubusercontent\.com/OpenVoiceOS/ovos-releases/"
     r"(?:refs/heads/)?main/constraints-(stable|alpha)\.txt$")
 
-#: How long a fetched latest-version answer stays fresh, in seconds.
-CACHE_TTL = 6 * 3600
+#: How long a fetched latest-version answer stays fresh, in seconds. A day:
+#: an update can wait that long, and "Check now" asks at once.
+CACHE_TTL = 24 * 3600
 
 #: pip check is quick; anything longer than this means something is wrong.
 PIP_CHECK_TIMEOUT = 60
@@ -107,29 +108,63 @@ def _version_key(version: str):
         return tuple(int(p) if p.isdigit() else 0 for p in re.split(r"[.+-]", version))
 
 
-def latest_versions(name: str) -> dict[str, str | None]:
-    """Return the newest stable and newest overall release of ``name``."""
+#: PyPI's simple index for one project, as JSON (PEP 691): the versions and
+#: their files and nothing else, so much smaller than the project's JSON page
+SIMPLE_JSON = "https://pypi.org/simple/{name}/"
+_SIMPLE_JSON_TYPE = "application/vnd.pypi.simple.v1+json"
+
+
+def _released(body: dict[str, Any]) -> list[str]:
+    """The versions in a simple-index answer that have a file not yanked."""
+    from packaging.utils import InvalidSdistFilename, InvalidWheelFilename
+    from packaging.utils import parse_sdist_filename, parse_wheel_filename
+    out = set()
+    for f in body.get("files") or ():
+        name = str(f.get("filename") or "")
+        if f.get("yanked"):
+            continue
+        try:
+            version = (parse_wheel_filename(name)[1] if name.endswith(".whl")
+                       else parse_sdist_filename(name)[1])
+        except (InvalidWheelFilename, InvalidSdistFilename, ValueError):
+            continue
+        out.add(str(version))
+    return list(out)
+
+
+def latest_versions(name: str, etag: str | None = None) -> dict[str, str | None] | None:
+    """Return the newest stable and newest overall release of ``name``, and
+    the answer's ``etag``. Asked with the ``etag`` of an earlier answer, it
+    returns None when PyPI says nothing has changed since."""
     from ovos_webui.installer import validate_package_name
-    from ovos_webui.pypi import PROJECT_JSON, _open
+    from ovos_webui.pypi import _open
 
     validate_package_name(name)
-    url = PROJECT_JSON.format(name=urllib.parse.quote(name, safe=""))
-    with _open(url) as response:
-        raw = response.read(_MAX_PROJECT_JSON + 1)
+    headers = {"Accept": _SIMPLE_JSON_TYPE}
+    if etag:
+        headers["If-None-Match"] = etag
+    url = SIMPLE_JSON.format(name=urllib.parse.quote(name.lower(), safe=""))
+    try:
+        with _open(url, headers) as response:
+            raw = response.read(_MAX_PROJECT_JSON + 1)
+            new_etag = getattr(response, "headers", {}).get("ETag")
+    except urllib.error.HTTPError as err:
+        if err.code == 304:
+            return None
+        raise
     if len(raw) > _MAX_PROJECT_JSON:
         raise OSError("the PyPI response is larger than expected")
-    body = json.loads(raw.decode("utf-8"))
-    releases = [v for v, files in (body.get("releases") or {}).items() if files]
-    if not releases:
-        info_version = (body.get("info") or {}).get("version")
-        return {"stable": info_version, "alpha": info_version}
+    releases = _released(json.loads(raw.decode("utf-8")))
     releases.sort(key=_version_key)
     stable = [v for v in releases if not _PRE.search(v)]
-    return {"stable": stable[-1] if stable else None, "alpha": releases[-1]}
+    return {"stable": stable[-1] if stable else None,
+            "alpha": releases[-1] if releases else None, "etag": new_etag}
 
 
-def check_updates(refresh: bool = False) -> dict[str, Any]:
-    """Compare the installed OVOS packages with PyPI.
+def check_updates(refresh: bool = False, kind: str = "") -> dict[str, Any]:
+    """Compare the installed OVOS packages with PyPI; with ``kind`` (``skill``,
+    ``plugin`` …) only those of that kind, so a page about skills asks PyPI
+    about skills only.
 
     Never raises for a single unreachable package — an unreachable PyPI just
     yields ``latest: null`` for the names that could not be checked.
@@ -144,11 +179,11 @@ def check_updates(refresh: bool = False) -> dict[str, Any]:
     if not _CHECK_LOCK.acquire(blocking=False):
         # A sweep is already running; report from the cache with no network.
         return _check_updates_locked(False, classify, installed_versions,
-                                     cache_only=True)
+                                     cache_only=True, kind=kind)
     try:
         if refresh and time.time() - _LAST_SWEEP < _MIN_SWEEP_GAP:
             refresh = False
-        result = _check_updates_locked(refresh, classify, installed_versions)
+        result = _check_updates_locked(refresh, classify, installed_versions, kind=kind)
         if refresh:
             _LAST_SWEEP = time.time()
         return result
@@ -157,7 +192,7 @@ def check_updates(refresh: bool = False) -> dict[str, Any]:
 
 
 def _check_updates_locked(refresh, classify, installed_versions,
-                          cache_only=False) -> dict[str, Any]:
+                          cache_only=False, kind="") -> dict[str, Any]:
     channel = release_channel()
     cache = _read_cache()
     now = time.time()
@@ -165,12 +200,17 @@ def _check_updates_locked(refresh, classify, installed_versions,
     offline = False
     dirty = False
     for name, installed in sorted(installed_versions().items()):
-        if not classify(name):
+        found_kind = classify(name)
+        if not found_kind or (kind and found_kind != kind):
             continue
         entry = cache.get(name) or {}
         if not cache_only and (refresh or now - entry.get("fetched", 0) > CACHE_TTL):
             try:
-                entry = {"fetched": now, **latest_versions(name)}
+                # asked with the last answer's ETag: when nothing changed,
+                # PyPI answers 304 with no body and the cached answer stands
+                etag = entry.get("etag") if entry.get("alpha") else None
+                found = latest_versions(name, etag) if etag else latest_versions(name)
+                entry = dict(entry, fetched=now) if found is None else {"fetched": now, **found}
                 cache[name] = entry
                 dirty = True
             except (OSError, ValueError, urllib.error.URLError, LookupError):

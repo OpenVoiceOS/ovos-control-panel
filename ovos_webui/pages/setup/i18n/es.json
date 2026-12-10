@@ -8,6 +8,7 @@
  "setup.lang.saved": "Guardado. Las recomendaciones de abajo siguen el nuevo idioma.",
  "setup.step2.title": "3. Oídos y voz para ese idioma",
  "setup.step2.hint": "Estos son los complementos que OpenVoiceOS recomienda para su idioma. Instale uno para oír (voz a texto) y otro para hablar (voz).",
+ "setup.step2.hint.by": "Estos son los complementos que {name} recomienda para su idioma. Instale uno para oír (voz a texto) y otro para hablar (voz).",
  "setup.loading": "Cargando…",
  "setup.confirm.install": "Instalar",
  "setup.job.failed": "Eso no ha funcionado. Lea el resultado de arriba.",

@@ -1,6 +1,7 @@
 {
  "plugins.recommended.title": "Anbefalet til dit sprog",
  "plugins.recommended.hint": "De kommer fra den liste, OpenVoiceOS leverer til dit sprog.",
+ "plugins.recommended.hint.by": "De kommer fra den liste, {name} leverer til dit sprog.",
  "plugins.loading": "Indlæser…",
  "plugins.find.title": "Find et plugin",
  "plugins.search.label": "Søg",

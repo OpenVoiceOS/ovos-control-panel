@@ -294,7 +294,8 @@ OvosWebUI.ready(function () {
   }
 
   function loadUpdates() {
-    return api("/api/updates").then(function (r) {
+    // only the skills: this page has no use for the plugins' versions
+    return api("/api/updates?kind=skill").then(function (r) {
       outdated = {};
       (r.packages || []).forEach(function (p) { if (p.outdated) { outdated[p.name] = p.latest; } });
       renderList();

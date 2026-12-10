@@ -346,7 +346,7 @@ def test_project_json_is_size_capped(monkeypatch):
         def __exit__(self, *a): return False
         def read(self, n=-1): return b"x" * (5 * 1024 * 1024)
 
-    monkeypatch.setattr("ovos_webui.pypi._open", lambda url: Huge())
+    monkeypatch.setattr("ovos_webui.pypi._open", lambda url, headers=None: Huge())
     with pytest.raises(OSError):
         updates.latest_versions("ovos-tts-plugin-piper")
 

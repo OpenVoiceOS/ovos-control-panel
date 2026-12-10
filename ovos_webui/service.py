@@ -609,7 +609,9 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
         plugins = [dict(p, installed=p["module"].lower() in have,
                         in_use=recommends.in_use(merged, p["section"], p["module"]))
                    for p in recommends.recommended_plugins(lang, data)]
-        return {"lang": lang, "profiles": data, "plugins": plugins}
+        # a distribution's own list says whose it is, so the pages can say so
+        by = branding.read().get("name") if data.get("from") == "distribution" else None
+        return {"lang": lang, "profiles": data, "plugins": plugins, "by": by}
 
     @privileged.post("/plugins/check")
     def api_install_check(body: PackageBody) -> dict[str, Any]:
@@ -663,9 +665,11 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
 
     # ── updates: what can be upgraded ────────────────────────────────────────
     @api.get("/updates")
-    def api_updates(refresh: bool = False) -> dict[str, Any]:
+    def api_updates(refresh: bool = False, kind: str = "") -> dict[str, Any]:
         from ovos_webui import updates
-        return updates.check_updates(refresh=refresh)
+        if kind and not re.fullmatch(r"[a-z_]{1,32}", kind):
+            raise HTTPException(400, "that is not a kind of package")
+        return updates.check_updates(refresh=refresh, kind=kind)
 
 
     @privileged.post("/tryit/speak")
