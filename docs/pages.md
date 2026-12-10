@@ -310,7 +310,8 @@ the user can change them in their own layer, as with the rest of OVOS.
 - `pages.packages` names a distribution's own packages that bring a
   `controlpanel.json`, though they are not named like an OVOS skill or plugin
   (`["mydistro-house"]`). The panel otherwise only looks in packages named the
-  OVOS way.
+  OVOS way, and in packages that bring a pipeline plugin (an `opm.pipeline`
+  entry point) whatever their name – ovos-teacher-core's teacher pipeline.
 - `groups.order` lists advanced groups to show first, in that order; the rest
   follow in their usual order. `groups.rename` gives a group another `label`,
   shown as written in every language (add a `key` to translate it).

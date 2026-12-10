@@ -834,6 +834,45 @@ def test_discover_makes_that_page_only_when_nobody_describes_the_plugin(tmp_path
     assert found["ovos-tts-plugin-new"].data["id"] == "new-tts"
 
 
+def test_a_package_that_brings_a_pipeline_plugin_is_found_whatever_its_name(tmp_path, monkeypatch):
+    """ovos-teacher-core is named like neither a skill nor a plugin, but brings
+    the teacher pipeline: its page is found, and a library without an OVOS
+    entry point still isn't looked at."""
+    from importlib import metadata
+    from types import SimpleNamespace as NS
+    pkg = tmp_path / "teacherlib"
+    pkg.mkdir()
+    page = {"controlpanel": 1, "id": "teachers", "bus": "ovos.teachers.", "title": "t.title", "blocks": []}
+    (pkg / described.FILE).write_text(json.dumps(page), encoding="utf-8")
+    (tmp_path / "otherlib").mkdir()
+    (tmp_path / "otherlib" / described.FILE).write_text(json.dumps(page), encoding="utf-8")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    teachers, other = _Dist("teacher-lib"), _Dist("other-lib")
+    teachers.entry_points = [NS(group="opm.pipeline", name="teacher-pipeline", value="teacherlib.p:P")]
+    other.entry_points = [NS(group="console_scripts", name="x", value="otherlib:main")]
+    monkeypatch.setattr(metadata, "distributions", lambda: [teachers, other])
+    found = {f.package: f for f in described.discover()}
+    assert found["teacher-lib"].data["id"] == "teachers"
+    assert "other-lib" not in found
+
+
+def test_a_pipeline_plugin_saves_in_its_intents_section(monkeypatch):
+    from types import SimpleNamespace as NS
+    name = "ovos-teacher-core"
+    eps = [NS(group="opm.pipeline", name="ovos-teacher-pipeline")]
+    monkeypatch.setattr(described.metadata, "distribution", lambda n: NS(entry_points=eps))
+    roots = described.config_roots(name)
+    assert roots == ["PHAL." + name, "intents.ovos-teacher-pipeline"]
+    page = {"controlpanel": 1, "id": "t", "bus": "ovos.t.", "blocks": [
+        {"type": "form", "save": {"config": "intents.ovos-teacher-pipeline"},
+         "fields": [{"name": "suggest", "label": "t.on", "type": "checkbox"}]}]}
+    described.check(page, name, config_roots=roots)
+    for bad in ("intents", "intents.pipeline", "intents.ovos-padatious-pipeline-plugin"):
+        page["blocks"][0]["save"]["config"] = bad
+        with pytest.raises(described.DescribedError, match="own place"):
+            described.check(page, name, config_roots=roots)
+
+
 def test_the_plugin_page_strings_are_the_same_in_every_language():
     found = described.strings(described.PLUGIN_PAGE)
     keys = set(found["en"])
