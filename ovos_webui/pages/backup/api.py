@@ -29,11 +29,21 @@ async def _read_upload(request: Request) -> bytes:
 def routes(r) -> None:
     # ── backup and restore ───────────────────────────────────────────────────
     @r.api.get("/backup")
-    def api_backup() -> Response:
-        blob = backupio.make_archive()
-        name = backupio.archive_name()
+    def api_backup(what: str = "settings") -> Response:
+        everything = what == "everything"
+        blob = backupio.make_archive(everything=everything)
+        name = backupio.archive_name(everything)
         return Response(content=blob, media_type="application/gzip",
                         headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+    @r.api.post("/restore/peek")
+    async def api_restore_peek(request: Request) -> dict[str, Any]:
+        """What a file holds, shown before anything is restored."""
+        blob = await _read_upload(request)
+        try:
+            return await run_in_threadpool(backupio.peek_archive, blob)
+        except (backupio.RestoreError, UnsafeIdentifier) as err:
+            raise HTTPException(400, str(err)) from None
 
     @r.api.post("/restore")
     async def api_restore(request: Request) -> dict[str, Any]:

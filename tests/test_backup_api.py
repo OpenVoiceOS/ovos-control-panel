@@ -39,7 +39,7 @@ def test_download_backup(client, make_skill):
     assert "attachment" in r.headers["content-disposition"]
     with tarfile.open(fileobj=io.BytesIO(r.content), mode="r:gz") as tar:
         names = sorted(tar.getnames())
-    assert names == ["config/mycroft.conf", "skills/skill-a/settings.json"]
+    assert names == ["backup.json", "config/mycroft.conf", "skills/skill-a/settings.json"]
 
 
 def test_backup_restore_round_trip(client, make_skill):

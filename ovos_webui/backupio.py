@@ -1,16 +1,33 @@
 """Make and restore a backup of the user configuration and skill settings.
 
-The archive holds two things: the user layer of ``mycroft.conf`` and every
-``settings.json`` under the skill settings directory. Restore refuses any
-archive member that would write outside those two places, so a crafted
-archive cannot reach the rest of the file system.
+Two kinds (#209):
+
+* **Settings** – the user layer of ``mycroft.conf`` and every skill's
+  ``settings.json``. The kind the panel always made.
+* **Everything** – also the other text files in the user configuration
+  folder, OpenVoiceOS' own data (the folders under the user's data folder whose
+  names start with mycroft, ovos, openvoiceos or emkay: a skill's data, the
+  teachers' learners, a sync group), and which skills and plugins are
+  installed, so a restore can offer to install the missing ones. Never the
+  downloads, models or caches: they are fetched or made again.
+
+The archive names them ``config/…``, ``skills/<id>/settings.json`` and
+``data/…``, with ``backup.json`` (what kind, when) and ``installed.json`` (the
+packages). Restore refuses any member that would write outside those places,
+so a crafted archive cannot reach the rest of the file system.
+
+A passphrase is the page's business: it locks the archive with WebCrypto
+before it is saved and unlocks it before it is sent back, so the file is the
+same on every OpenVoiceOS and the device never sees the passphrase.
 """
 from __future__ import annotations
 
 import io
 import json
+import os
 import tarfile
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +48,20 @@ from ovos_webui.skillsio import SkillSettingsError, settings_path, skills_root
 _RESTORE_LOCK = threading.Lock()
 
 CONFIG_MEMBER = "config/mycroft.conf"
+CONFIG_PREFIX = "config/"
 SKILLS_PREFIX = "skills/"
+DATA_PREFIX = "data/"
+ABOUT_MEMBER = "backup.json"
+INSTALLED_MEMBER = "installed.json"
+FORMAT_VERSION = 1
+
+#: Under the user's data folder, only OpenVoiceOS' own folders (and its
+#: distributions'): names starting with these, in any case.
+DATA_DIRS = ("mycroft", "ovos", "openvoiceos", "emkay")
+
+#: Folders that are fetched or made again, never in a backup.
+SKIP_DIRS = frozenset({"intent_cache", "models", "model", "cache", "caches", "downloads",
+                       "emkay-mobile", "__pycache__", ".ovos-webui-backups"})
 
 #: Refuse an archive that unpacks to more than this. It guards against a
 #: small archive that expands to fill the disk.
@@ -52,18 +82,101 @@ class RestoreError(ValueError):
     """Raised when an uploaded archive is refused."""
 
 
-def archive_name() -> str:
+def archive_name(everything: bool = False) -> str:
     """Return the file name to offer for download."""
-    return f"ovos-webui-backup-{timestamp()}.tar.gz"
+    kind = "everything" if everything else "settings"
+    return f"ovos-backup-{kind}-{timestamp()}.tar.gz"
 
 
-def make_archive() -> bytes:
-    """Return a gzip tar archive of the user config and the skill settings."""
+def data_root() -> Path:
+    """The user's data folder (``$XDG_DATA_HOME``, else ``~/.local/share``)."""
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+
+
+def _is_ovos_data_dir(name: str) -> bool:
+    return name.lower().startswith(DATA_DIRS)
+
+
+def _text_or_none(path: Path) -> bytes | None:
+    """The bytes of a small text file, else None (a model, a database, a link)."""
+    try:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_MEMBER_BYTES:
+            return None
+        raw = path.read_bytes()
+        raw.decode("utf-8")
+        return raw
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _walk_text(top: Path, skip: Path | None = None):
+    """(path, path relative to ``top``) for every small text file under ``top``."""
+    for dirpath, dirnames, filenames in os.walk(top):
+        here = Path(dirpath)
+        dirnames[:] = sorted(d for d in dirnames
+                             if d.lower() not in SKIP_DIRS and not (here / d).is_symlink()
+                             and (skip is None or (here / d) != skip))
+        for name in sorted(filenames):
+            path = here / name
+            if _text_or_none(path) is not None:
+                yield path, path.relative_to(top).as_posix()
+
+
+def installed_packages() -> list[str]:
+    """The skills and plugins installed here, by their package names."""
+    try:
+        from importlib import metadata
+    except ImportError:  # pragma: no cover
+        return []
+    out = set()
+    for dist in metadata.distributions():
+        name = (dist.metadata.get("Name") or "").strip().lower().replace("_", "-")
+        if name.startswith(("ovos-skill-", "skill-")) or "-plugin" in name:
+            out.add(name)
+    return sorted(out)
+
+
+def _add_bytes(tar: tarfile.TarFile, name: str, data: bytes) -> None:
+    info = tarfile.TarInfo(name)
+    info.size = len(data)
+    info.mtime = int(time.time())
+    tar.addfile(info, io.BytesIO(data))
+
+
+def make_archive(everything: bool = False) -> bytes:
+    """Return a gzip tar archive: the settings, or everything (see the module)."""
     buf = io.BytesIO()
+    total = 0
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        _add_bytes(tar, ABOUT_MEMBER, json.dumps({
+            "what": "everything" if everything else "settings",
+            "version": FORMAT_VERSION, "made": int(time.time())}).encode())
         conf = user_config_path()
         if conf.is_file():
             tar.add(str(conf), arcname=CONFIG_MEMBER)
+        if everything:
+            # the other text files beside mycroft.conf (the skills' settings
+            # have their own members below)
+            if conf.parent.is_dir():
+                for path, rel in _walk_text(conf.parent, skip=skills_root()):
+                    if path == conf:
+                        continue
+                    total += path.stat().st_size
+                    if total > MAX_UNPACKED_BYTES // 2:
+                        break
+                    tar.add(str(path), arcname=CONFIG_PREFIX + rel)
+            data = data_root()
+            if data.is_dir():
+                for top in sorted(data.iterdir()):
+                    if not top.is_dir() or top.is_symlink() or not _is_ovos_data_dir(top.name) \
+                            or top.name.lower() in SKIP_DIRS:
+                        continue
+                    for path, rel in _walk_text(top):
+                        total += path.stat().st_size
+                        if total > MAX_UNPACKED_BYTES // 2:
+                            break
+                        tar.add(str(path), arcname=f"{DATA_PREFIX}{top.name}/{rel}")
+            _add_bytes(tar, INSTALLED_MEMBER, json.dumps(installed_packages()).encode())
         root = skills_root()
         if root.is_dir():
             for child in sorted(root.iterdir()):
@@ -79,8 +192,12 @@ def make_archive() -> bytes:
     return buf.getvalue()
 
 
-def _check_member(member: tarfile.TarInfo) -> None:
-    """Raise when a member is not a plain file in an allowed place."""
+def _check_member(member: tarfile.TarInfo, everything: bool = False) -> None:
+    """Raise when a member is not a plain file in an allowed place.
+
+    The other files beside mycroft.conf and OpenVoiceOS' data are allowed only
+    in an archive that says first (``backup.json``) that it holds everything.
+    """
     name = member.name
     if member.issym() or member.islnk():
         raise RestoreError(f"the archive holds a link: {name}")
@@ -93,10 +210,17 @@ def _check_member(member: tarfile.TarInfo) -> None:
     parts = Path(name).parts
     if ".." in parts or any(p.endswith(":") for p in parts[:1] if ":" in p):
         raise RestoreError(f"the archive holds a parent reference: {name}")
-    if name == CONFIG_MEMBER:
+    if name in (CONFIG_MEMBER, ABOUT_MEMBER, INSTALLED_MEMBER):
         return
     if len(parts) == 3 and parts[0] == "skills" and parts[2] == "settings.json":
         validate_skill_id(parts[1])
+        return
+    if any(p.startswith(".") or p.lower() in SKIP_DIRS for p in parts):
+        raise RestoreError(f"the archive holds an unexpected file: {name}")
+    # everything: the other files beside mycroft.conf, and OpenVoiceOS' own data
+    if everything and len(parts) >= 2 and parts[0] == "config":
+        return
+    if everything and len(parts) >= 3 and parts[0] == "data" and _is_ovos_data_dir(parts[1]):
         return
     raise RestoreError(f"the archive holds an unexpected file: {name}")
 
@@ -123,6 +247,14 @@ def _iter_members(tar: tarfile.TarFile):
         yield member
 
 
+def _validate_text(name: str, raw: bytes) -> str:
+    """The text of a member that only has to be text (a data file, a skill's own file)."""
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as err:
+        raise RestoreError(f"{name} is not valid UTF-8 text") from err
+
+
 def _validate_payload(name: str, raw: bytes) -> str:
     """Return the text of a member, after checking it is what it claims to be.
 
@@ -141,6 +273,63 @@ def _validate_payload(name: str, raw: bytes) -> str:
     if not isinstance(parsed, dict):
         raise RestoreError(f"{name} must hold a mapping")
     return text
+
+
+def _everything(info: dict[str, Any]) -> bool:
+    about = info.get(ABOUT_MEMBER)
+    return isinstance(about, dict) and about.get("what") == "everything"
+
+
+def _read_json(name: str, raw: bytes) -> Any:
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as err:
+        raise RestoreError(f"{name} is not valid JSON: {err}") from err
+
+
+def _about(info: dict[str, Any]) -> dict[str, Any]:
+    """What kind of backup it was, and the packages it had that this one lacks."""
+    about = info.get(ABOUT_MEMBER) if isinstance(info.get(ABOUT_MEMBER), dict) else {}
+    had = info.get(INSTALLED_MEMBER)
+    had = sorted({str(p) for p in had if isinstance(p, str)}) if isinstance(had, list) else []
+    here = set(installed_packages()) if had else set()
+    return {"what": about.get("what") or "settings", "made": about.get("made"),
+            "missing": [p for p in had if p not in here]}
+
+
+def peek_archive(blob: bytes) -> dict[str, Any]:
+    """What an archive holds, checked like a restore but writing nothing."""
+    if len(blob) > MAX_UPLOAD_BYTES:
+        raise RestoreError("the upload is too large")
+    try:
+        tar = tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz")  # noqa: SIM115 - closed below
+    except tarfile.TarError as err:
+        raise RestoreError(f"this is not a gzip tar archive: {err}") from err
+    info: dict[str, Any] = {}
+    config, skills, data, other = False, [], 0, 0
+    try:
+        with tar:
+            for member in _iter_members(tar):
+                _check_member(member, _everything(info))
+                if not member.isfile():
+                    continue
+                name = member.name
+                if name in (ABOUT_MEMBER, INSTALLED_MEMBER):
+                    handle = tar.extractfile(member)
+                    info[name] = _read_json(name, handle.read(MAX_MEMBER_BYTES + 1) if handle else b"")
+                elif name == CONFIG_MEMBER:
+                    config = True
+                elif name.startswith(SKILLS_PREFIX):
+                    skills.append(Path(name).parts[1])
+                elif name.startswith(DATA_PREFIX):
+                    data += 1
+                else:
+                    other += 1
+    except tarfile.TarError as err:
+        raise RestoreError(f"the archive could not be read: {err}") from err
+    had = info.get(INSTALLED_MEMBER)
+    return {**_about(info), "config": config, "skills": sorted(skills), "data_files": data,
+            "config_files": other, "installed": had if isinstance(had, list) else []}
 
 
 def restore_archive(blob: bytes, bus=None) -> dict[str, Any]:
@@ -198,10 +387,11 @@ def _restore_archive(blob: bytes) -> dict[str, Any]:
     # ── stage 1: read and check everything ───────────────────────────────────
     staged: list[tuple[Path, str, Path]] = []
     unchanged: list[str] = []
+    info: dict[str, Any] = {}
     try:
         with tar:
             for member in _iter_members(tar):
-                _check_member(member)
+                _check_member(member, _everything(info))
                 if not member.isfile():
                     continue
                 handle = tar.extractfile(member)
@@ -214,11 +404,23 @@ def _restore_archive(blob: bytes) -> dict[str, Any]:
                 if len(raw) > MAX_MEMBER_BYTES:
                     raise RestoreError(f"{member.name} is too large to be a "
                                        "settings file")
-                text = _validate_payload(member.name, raw)
+                if member.name in (ABOUT_MEMBER, INSTALLED_MEMBER):
+                    info[member.name] = _read_json(member.name, raw)
+                    continue
                 if member.name == CONFIG_MEMBER:
+                    text = _validate_payload(member.name, raw)
                     target = user_config_path()
                     root = user_config_path().parent
+                elif member.name.startswith(CONFIG_PREFIX):
+                    text = _validate_text(member.name, raw)
+                    root = user_config_path().parent
+                    target = root / member.name[len(CONFIG_PREFIX):]
+                elif member.name.startswith(DATA_PREFIX):
+                    text = _validate_text(member.name, raw)
+                    root = data_root()
+                    target = root / member.name[len(DATA_PREFIX):]
                 else:
+                    text = _validate_payload(member.name, raw)
                     # Build the path with the same function the skill settings
                     # page uses. It validates the id and checks that the result
                     # really sits inside the skills directory, so a skill
@@ -243,8 +445,9 @@ def _restore_archive(blob: bytes) -> dict[str, Any]:
 
     if not staged and not unchanged:
         raise RestoreError("the archive holds nothing to restore")
+    extra = _about(info)
     if not staged:
-        return {"restored": [], "backups": [], "unchanged": unchanged}
+        return {"restored": [], "backups": [], "unchanged": unchanged, **extra}
 
     # ── stage 2: write every new file beside its target ──────────────────────
     temporaries: list[tuple[Path, Path, Path]] = []
@@ -280,4 +483,4 @@ def _restore_archive(blob: bytes) -> dict[str, Any]:
             f"the restore stopped part way: {err}. "
             f"These files were replaced: {', '.join(written) or 'none'}. "
             f"The files they replaced are in the backup directories.") from err
-    return {"restored": written, "backups": backups, "unchanged": unchanged}
+    return {"restored": written, "backups": backups, "unchanged": unchanged, **extra}
