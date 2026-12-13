@@ -48,8 +48,5 @@
  "backup.peek_config_files": "{n} outros ficheiros junto à configuração",
  "backup.peek_data": "{n} ficheiros com dados próprios dos skills",
  "backup.peek_missing": "Instalados lá, não aqui:",
- "backup.missing": "Estes estavam instalados lá e não aqui; instale-os em Plugins:",
- "backup.pass_cant": "Trancar com uma frase-passe precisa do painel por https ou aberto no próprio dispositivo. Aqui o ficheiro é guardado sem tranca.",
- "backup.unlocked_warn": "Guardar tudo sem tranca? O ficheiro inclui o código do painel e as chaves dos skills: guarde-o onde mais ninguém o possa ler.",
- "backup.cant_unlock": "Este ficheiro está trancado. Para o abrir, abra o painel por https ou no próprio dispositivo."
+ "backup.missing": "Estes estavam instalados lá e não aqui; instale-os em Plugins:"
 }

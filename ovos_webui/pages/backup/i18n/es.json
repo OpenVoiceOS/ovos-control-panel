@@ -48,8 +48,5 @@
  "backup.peek_config_files": "{n} archivos más junto a la configuración",
  "backup.peek_data": "{n} archivos con datos propios de los skills",
  "backup.peek_missing": "Instalados allí, no aquí:",
- "backup.missing": "Estos estaban instalados allí y no aquí; instálalos en Plugins:",
- "backup.pass_cant": "Bloquear con una frase necesita el panel por https o abierto en el propio dispositivo. Aquí el archivo se guarda sin bloquear.",
- "backup.unlocked_warn": "¿Guardar todo sin bloquear? El archivo incluye el código del panel y las claves de los skills: guárdalo donde nadie más pueda leerlo.",
- "backup.cant_unlock": "Este archivo está bloqueado. Para desbloquearlo, abre el panel por https o en el propio dispositivo."
+ "backup.missing": "Estos estaban instalados allí y no aquí; instálalos en Plugins:"
 }

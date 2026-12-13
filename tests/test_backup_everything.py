@@ -59,6 +59,17 @@ def test_everything_holds_ovos_data_only(client, make_skill, ovos_data):
     assert not any("intent_cache" in n for n in names), "a cache is made again"
     assert not any(n.endswith("model.bin") for n in names), "binary files are fetched again"
     assert not any("someone-else" in n for n in names), "only OpenVoiceOS' own folders"
+    assert not any("/." in n for n in names), "never a hidden file (the panel's sessions)"
+
+
+def test_everything_restores_what_it_saved(client, make_skill, ovos_data):
+    """A file it made is one it takes back, with the panel's hidden files beside mycroft.conf."""
+    conf = configio.user_config_path()
+    conf.parent.mkdir(parents=True, exist_ok=True)
+    (conf.parent / ".ovos-webui-sessions.json").write_text("{}", encoding="utf-8")
+    blob = client.get("/api/backup?what=everything").content
+    peek = client.post("/api/restore/peek", files={"file": ("b.tar.gz", blob, "application/gzip")})
+    assert peek.status_code == 200, peek.text
 
 
 def test_everything_round_trip(client, make_skill, ovos_data):

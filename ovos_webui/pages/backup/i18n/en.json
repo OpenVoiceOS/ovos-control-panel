@@ -48,8 +48,5 @@
  "backup.peek_config_files": "{n} other files beside the configuration",
  "backup.peek_data": "{n} files of the skills' own data",
  "backup.peek_missing": "Installed there, not here:",
- "backup.missing": "These were installed there and are not here – install them under Plugins:",
- "backup.pass_cant": "Locking with a passphrase needs the panel over https, or opened on the device itself. Here the file is saved unlocked.",
- "backup.unlocked_warn": "Save everything unlocked? The file holds the panel's own code and the skills' keys: keep it where nobody else can read it.",
- "backup.cant_unlock": "This file is locked. Unlocking it needs the panel over https, or opened on the device itself."
+ "backup.missing": "These were installed there and are not here – install them under Plugins:"
 }

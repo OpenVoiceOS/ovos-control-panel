@@ -48,8 +48,5 @@
  "backup.peek_config_files": "{n} andre filer ved siden af konfigurationen",
  "backup.peek_data": "{n} filer med skills' egne data",
  "backup.peek_missing": "Installeret der, ikke her:",
- "backup.missing": "Disse var installeret der og er ikke her – installér dem under Plugins:",
- "backup.pass_cant": "Låsning med adgangsfrase kræver panelet over https eller åbnet på selve enheden. Her gemmes filen ulåst.",
- "backup.unlocked_warn": "Gem det hele ulåst? Filen indeholder panelets egen kode og skills' nøgler: opbevar den, hvor ingen andre kan læse den.",
- "backup.cant_unlock": "Filen er låst. For at låse den op skal panelet åbnes over https eller på selve enheden."
+ "backup.missing": "Disse var installeret der og er ikke her – installér dem under Plugins:"
 }

@@ -145,26 +145,58 @@ OvosWebUI.ready(function () {
     return btoa(out);
   }
   function unb64(str) { return Uint8Array.from(atob(str), function (c) { return c.charCodeAt(0); }); }
-  function keyFor(pass, salt, iter) {
-    return crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"])
-      .then(function (base) {
-        return crypto.subtle.deriveKey({name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: iter}, base,
-          {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+  // WebCrypto is only there on https or on the device itself (localhost). A
+  // panel reached as http://<address> locks the same way with a small library
+  // of its own (static/vendor/noble: @noble/ciphers and @noble/hashes, MIT),
+  // loaded only then – the same file either way, a little slower to make.
+  var subtle = window.isSecureContext && window.crypto && window.crypto.subtle;
+  function noble() {
+    if (window.OvosNobleCrypto) { return Promise.resolve(window.OvosNobleCrypto); }
+    if (!noble.loading) {
+      noble.loading = new Promise(function (ok, fail) {
+        var sc = document.createElement("script");
+        sc.src = "/static/vendor/noble/noble-crypto.js";
+        sc.onload = function () { window.OvosNobleCrypto ? ok(window.OvosNobleCrypto) : fail(new Error("no crypto library")); };
+        sc.onerror = function () { fail(new Error("no crypto library")); };
+        document.head.appendChild(sc);
       });
+    }
+    return noble.loading;
+  }
+  /** AES-GCM with a key from the passphrase: {encrypt(bytes), decrypt(bytes)} → Promise<Uint8Array>. */
+  function cipherFor(pass, salt, iter, iv) {
+    var text = new TextEncoder().encode(pass);
+    if (subtle) {
+      return subtle.importKey("raw", text, "PBKDF2", false, ["deriveKey"]).then(function (base) {
+        return subtle.deriveKey({name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: iter}, base,
+          {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+      }).then(function (key) {
+        return {
+          encrypt: function (b) { return subtle.encrypt({name: "AES-GCM", iv: iv}, key, b).then(function (x) { return new Uint8Array(x); }); },
+          decrypt: function (b) { return subtle.decrypt({name: "AES-GCM", iv: iv}, key, b).then(function (x) { return new Uint8Array(x); }); }
+        };
+      });
+    }
+    return noble().then(function (n) {
+      return n.pbkdf2Async(n.sha256, text, salt, {c: iter, dkLen: 32}).then(function (key) {
+        return {
+          encrypt: function (b) { return Promise.resolve(n.gcm(key, iv).encrypt(new Uint8Array(b))); },
+          decrypt: function (b) { return Promise.resolve().then(function () { return n.gcm(key, iv).decrypt(b); }); }
+        };
+      });
+    });
   }
   function lock(bytes, pass, what) {
     var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-    return keyFor(pass, salt, ROUNDS).then(function (key) {
-      return crypto.subtle.encrypt({name: "AES-GCM", iv: iv}, key, bytes);
-    }).then(function (data) {
+    return cipherFor(pass, salt, ROUNDS, iv).then(function (c) { return c.encrypt(bytes); }).then(function (data) {
       return JSON.stringify({ovos: "backup", v: 1, what: what, iter: ROUNDS, salt: b64(salt), iv: b64(iv), data: b64(data)});
     });
   }
   function unlock(f, pass) {
-    return keyFor(pass, unb64(f.salt), Number(f.iter) || ROUNDS).then(function (key) {
-      return crypto.subtle.decrypt({name: "AES-GCM", iv: unb64(f.iv)}, key, unb64(f.data));
-    }).then(function (plain) { return new Blob([plain], {type: "application/gzip"}); },
-      function () { throw new Error(t("backup.pass_wrong", "That passphrase does not open this file.")); });
+    return cipherFor(pass, unb64(f.salt), Number(f.iter) || ROUNDS, unb64(f.iv)).then(function (c) {
+      return c.decrypt(unb64(f.data)).then(function (plain) { return new Blob([plain], {type: "application/gzip"}); },
+        function () { throw new Error(t("backup.pass_wrong", "That passphrase does not open this file.")); });
+    });
   }
   function what() { return document.querySelector('input[name="what"]:checked').value; }
   var passHint = function () {
@@ -183,23 +215,9 @@ OvosWebUI.ready(function () {
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
 
-  // WebCrypto is only there on https or on the device itself (localhost): a
-  // panel reached as http://<address> can't lock. Then the passphrase is off,
-  // and everything is saved unlocked only after a plain warning.
-  var canLock = !!(window.crypto && window.crypto.subtle && window.isSecureContext);
-  if (!canLock) {
-    el("pass").disabled = true;
-    passHint = function () {
-      el("pass-hint").textContent = t("backup.pass_cant", "Locking with a passphrase needs the panel over https, or opened on the device itself. Here the file is saved unlocked.");
-    };
-    passHint();
-  }
-
   el("download").addEventListener("click", function () {
     var kind = what(), pass = el("pass").value;
-    if (!canLock && kind === "everything" && !OvosWebUI.confirmed(t("backup.unlocked_warn",
-        "Save everything unlocked? The file holds the panel's own code and the skills' keys: keep it where nobody else can read it."))) { return; }
-    if (canLock && kind === "everything" && !pass) {
+    if (kind === "everything" && !pass) {
       OvosWebUI.say("msg", t("backup.pass_needed", "Everything needs a passphrase."), true);
       el("pass").focus();
       return;
@@ -233,7 +251,6 @@ OvosWebUI.ready(function () {
           throw new Error(t("backup.emkay_file", "This is a file from Emkay's \"Save my whole Emkay\": restore it in Emkay (⚙ → Backup & share)."));
         }
         if (!f || f.ovos !== "backup" || !f.data) { throw new Error(t("backup.not_file", "This is not a backup file.")); }
-        if (!canLock) { throw new Error(t("backup.cant_unlock", "This file is locked. Unlocking it needs the panel over https, or opened on the device itself.")); }
         var pass = window.prompt(t("backup.pass_ask", "This file is locked. Its passphrase:"), "");
         if (!pass) { throw new Error(t("backup.pass_none", "Nothing restored: the file is locked.")); }
         return unlock(f, pass);

@@ -113,10 +113,15 @@ def _walk_text(top: Path, skip: Path | None = None):
     """(path, path relative to ``top``) for every small text file under ``top``."""
     for dirpath, dirnames, filenames in os.walk(top):
         here = Path(dirpath)
+        # hidden ones are the panel's own (its sessions, its backups) or a
+        # program's state: never in a backup
         dirnames[:] = sorted(d for d in dirnames
-                             if d.lower() not in SKIP_DIRS and not (here / d).is_symlink()
+                             if d.lower() not in SKIP_DIRS and not d.startswith(".")
+                             and not (here / d).is_symlink()
                              and (skip is None or (here / d) != skip))
         for name in sorted(filenames):
+            if name.startswith("."):
+                continue
             path = here / name
             if _text_or_none(path) is not None:
                 yield path, path.relative_to(top).as_posix()
