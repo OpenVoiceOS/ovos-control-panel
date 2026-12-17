@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.1a112](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a112) (2026-12-17)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a111...0.0.1a112)
+
+**Merged pull requests:**
+
+- A time field for described pages [\#212](https://github.com/OpenVoiceOS/ovos-control-panel/pull/212) ([andlo](https://github.com/andlo))
+- feat: backup everything, with a passphrase locked in the page [\#210](https://github.com/OpenVoiceOS/ovos-control-panel/pull/210) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a111](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a111) (2026-12-10)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a110...0.0.1a111)
@@ -522,7 +531,6 @@
 **Merged pull requests:**
 
 - docs: add a manual test run issue template [\#88](https://github.com/OpenVoiceOS/ovos-control-panel/pull/88) ([andlo](https://github.com/andlo))
-- fix\(packaging\): ship the i18n files in the wheel [\#82](https://github.com/OpenVoiceOS/ovos-control-panel/pull/82) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.1a46](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a46) (2026-10-01)
 
@@ -539,10 +547,6 @@
 ## [0.0.1a44](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a44) (2026-09-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a43...0.0.1a44)
-
-**Merged pull requests:**
-
-- fix\(test\): derive registered intent names from the installed skills instead of a hardcoded list [\#80](https://github.com/OpenVoiceOS/ovos-control-panel/pull/80) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.1a43](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a43) (2026-09-18)
 
