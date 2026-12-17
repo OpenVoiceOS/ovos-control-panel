@@ -293,7 +293,7 @@ The media types a download may have: `audio/midi`, `audio/mpeg`, `audio/ogg`,
 | --- | --- |
 | `name` | The setting's name: `a-z0-9_-`, starting with a letter or `_`. |
 | `label` | A label. |
-| `type` | `text`, `password`, `url` (http:// or https://), `number`, `slider`, `checkbox`, `select` or `lines` (one value per line, saved as a list). Default `text`. |
+| `type` | `text`, `password`, `url` (http:// or https://), `number`, `slider`, `checkbox`, `select`, `lines` (one value per line, saved as a list) or `time` (a time of day, 24-hour: `22:00`). Default `text`. |
 | `hint` | A label under it. |
 | `required` | It must have a value to save. |
 | `min`, `max`, `step` | For `number` and `slider`. |

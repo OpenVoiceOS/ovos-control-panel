@@ -94,6 +94,20 @@ def test_form_values_are_checked_by_their_field():
             described.form_values(form, bad)
 
 
+def test_a_time_field_takes_a_time_of_day():
+    raw = {"type": "form", "fields": [{"name": "sleep_from", "label": "x.from", "type": "time"}],
+           "save": {"send": "ovos.demo.save"}}
+    page = json.loads(json.dumps(PAGE))
+    page["blocks"].append(raw)
+    _, refs = checked(page)
+    form = refs[f"b{len(page['blocks']) - 1}.form"]
+    assert described.form_values(form, {"sleep_from": " 22:00 "}) == {"sleep_from": "22:00"}
+    assert described.form_values(form, {"sleep_from": ""}) == {"sleep_from": ""}
+    for bad in ("24:00", "7:00", "22:60", "22:00:00", "noon"):
+        with pytest.raises(described.DescribedError, match="time of day"):
+            described.form_values(form, {"sleep_from": bad})
+
+
 @pytest.fixture
 def app(bus, monkeypatch, tmp_path):
     root = tmp_path / "ovos_phal_plugin_demo"

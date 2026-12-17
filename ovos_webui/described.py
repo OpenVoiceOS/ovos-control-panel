@@ -34,8 +34,10 @@ MAX_ICON = 16 * 1024
 #: The blocks this panel draws. A block of another type is drawn as "this
 #: needs a newer control panel", and the rest of the page still works.
 BLOCKS = frozenset({"text", "status", "list", "actions", "form", "choice", "upload", "module", "provider", "qr"})
-FIELD_TYPES = frozenset({"text", "password", "url", "number", "slider", "checkbox", "select", "lines"})
+FIELD_TYPES = frozenset({"text", "password", "url", "number", "slider", "checkbox", "select", "lines", "time"})
 _URL_RE = re.compile(r"^https?://[^\s/]+\S*$")
+#: a time of day for a "time" field, 24-hour: 00:00 to 23:59
+_TIME_RE = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 #: A page's messages start with its own prefix, never with one of these.
 RESERVED_BUS = ("mycroft.", "ovos.skills.", "ovos.skill.", "ovos.common_play.", "ovos.phal.",
                 "ovos.PHAL.", "ovos.intent", "ovos.utterance", "ovos.webui.", "system.",
@@ -1124,6 +1126,11 @@ def form_values(decl: dict, given: Any) -> dict[str, Any]:
                 raise DescribedError(f"{name} is a list")
             value = [_text(v, f["max_length"]).strip() for v in value]
             value = [v for v in value if v]
+        elif kind == "time":
+            # a time of day, 24-hour: "22:00", "06:30" ("" for none, unless it is required)
+            value = _text(value, 20).strip()
+            if value and not _TIME_RE.match(value):
+                raise DescribedError(f"{name} is a time of day, as 22:00")
         elif kind == "select":
             value = _text(value, 200)
             fixed = {o["value"] for o in f.get("options") or ()}
