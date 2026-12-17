@@ -750,7 +750,7 @@
               input.rows = 4; input.spellcheck = false;
             } else {
               input = document.createElement("input");
-              input.type = {password: "password", number: "number", slider: "range", url: "url"}[f.type] || "text";
+              input.type = {password: "password", number: "number", slider: "range", url: "url", time: "time"}[f.type] || "text";
               if (f.type === "password") { input.autocomplete = "new-password"; }
               ["min", "max", "step"].forEach(function (k) { if (f[k] !== undefined) { input[k] = f[k]; } });
               if (f.type === "text" || f.type === "password" || f.type === "url") { input.maxLength = f.max_length; }
