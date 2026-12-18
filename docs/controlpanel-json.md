@@ -255,6 +255,32 @@ when that exists, and from the top-level `media_providers` when not. A page
 always says `media_providers.<name>`; the panel reads and writes it where the
 pipeline will look.
 
+### job
+
+A long task – an install, an update, a model being downloaded – and how far
+it is. The page asks `query` every second while the task runs and every five
+seconds otherwise, so a task started elsewhere (another page, the voice) shows
+up too.
+
+| Key | Meaning |
+|---|---|
+| `query` | The message asked for the task's state. |
+| `empty` | A label shown when nothing runs. Without one the block stays away then. |
+
+The answer:
+
+| Field | Meaning |
+|---|---|
+| `state` | `idle`, `running`, `done` or `failed`. |
+| `text` | A label (a key in your locale file, or the panel's `job.install.running` …) or plain text; it may carry the answer's fields, `{package}`. |
+| `progress` | 0 to 100, or `null` when it can't be told: the bar then just moves. |
+| `lines` | The last lines of output, shown folded under *What it did*. |
+
+When a task finishes, the page's other blocks are asked again, so a list of
+installed things shows the new one. A plugin that installs nothing has no use
+for this block; one that downloads a model does. The panel's own pages answer
+it with `described.job_answer(job)` for the installer's current job.
+
 ## Actions
 
 ```json
@@ -368,7 +394,7 @@ it.
 A TTS, STT or wake word plugin that nobody describes still gets a page, in the Voice
 group: a line saying what it is, and the [module](#module) block for its kind.
 So does a media provider, in the Library group, with the
-[provider](#provider) block (`ovos-media-provider-youtube` is "Youtube" at
+[provider](#provider), [job](#job) block (`ovos-media-provider-youtube` is "Youtube" at
 `/media-youtube`).
 Nothing on it needs to know the plugin's settings, so it is right for every
 version. The page's id and title come from the package's name

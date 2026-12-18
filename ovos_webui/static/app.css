@@ -1012,3 +1012,8 @@ details.cp-advanced > summary::-webkit-details-marker { display: none; }
 details.cp-advanced > summary::before { content: "▸"; transition: transform .15s; }
 details.cp-advanced[open] > summary::before { transform: rotate(90deg); }
 details.cp-advanced[open] > summary { margin-bottom: 1rem; }
+/* a job block (controlpanel.json "job"): how far a long task is */
+#cp-page .cp-job progress { width: 100%; height: 8px; }
+#cp-page .cp-job p.ok { color: var(--ok, #3ccf7a); }
+#cp-page .cp-job p.bad { color: var(--bad, #ff6b5e); }
+#cp-page .cp-job pre { white-space: pre-wrap; font-size: .85em; max-height: 12em; overflow: auto; }

@@ -236,5 +236,15 @@
  "common.lock.locked": "Guardado y cerrado con tu frase de paso. Sin ella, el archivo no se puede abrir, ni siquiera nosotros.",
  "common.lock.ask": "Este archivo está cerrado. Su frase de paso:",
  "common.lock.wrong": "Esa frase de paso no abre este archivo.",
- "common.lock.open": "Abrir"
+ "common.lock.open": "Abrir",
+ "common.job.details": "Lo que hizo",
+ "job.install.running": "Instalando {package} …",
+ "job.install.done": "{package} está instalado.",
+ "job.install.failed": "No se pudo instalar {package}.",
+ "job.upgrade.running": "Actualizando {package} …",
+ "job.upgrade.done": "{package} está al día.",
+ "job.upgrade.failed": "No se pudo actualizar {package}.",
+ "job.uninstall.running": "Quitando {package} …",
+ "job.uninstall.done": "{package} se ha quitado.",
+ "job.uninstall.failed": "No se pudo quitar {package}."
 }

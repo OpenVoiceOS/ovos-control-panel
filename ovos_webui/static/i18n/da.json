@@ -236,5 +236,15 @@
  "common.lock.locked": "Gemt, låst med din adgangssætning. Uden den kan filen ikke åbnes – heller ikke af os.",
  "common.lock.ask": "Filen er låst. Dens adgangssætning:",
  "common.lock.wrong": "Den adgangssætning åbner ikke filen.",
- "common.lock.open": "Åbn"
+ "common.lock.open": "Åbn",
+ "common.job.details": "Hvad den gjorde",
+ "job.install.running": "Installerer {package} …",
+ "job.install.done": "{package} er installeret.",
+ "job.install.failed": "{package} kunne ikke installeres.",
+ "job.upgrade.running": "Opdaterer {package} …",
+ "job.upgrade.done": "{package} er opdateret.",
+ "job.upgrade.failed": "{package} kunne ikke opdateres.",
+ "job.uninstall.running": "Fjerner {package} …",
+ "job.uninstall.done": "{package} er fjernet.",
+ "job.uninstall.failed": "{package} kunne ikke fjernes."
 }

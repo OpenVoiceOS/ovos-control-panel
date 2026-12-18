@@ -236,5 +236,15 @@
  "common.lock.locked": "Guardado, trancado com a tua frase-passe. Sem ela, o ficheiro não abre – nem para nós.",
  "common.lock.ask": "Este ficheiro está trancado. A sua frase-passe:",
  "common.lock.wrong": "Essa frase-passe não abre este ficheiro.",
- "common.lock.open": "Abrir"
+ "common.lock.open": "Abrir",
+ "common.job.details": "O que fez",
+ "job.install.running": "A instalar {package} …",
+ "job.install.done": "{package} está instalado.",
+ "job.install.failed": "Não foi possível instalar {package}.",
+ "job.upgrade.running": "A atualizar {package} …",
+ "job.upgrade.done": "{package} está atualizado.",
+ "job.upgrade.failed": "Não foi possível atualizar {package}.",
+ "job.uninstall.running": "A remover {package} …",
+ "job.uninstall.done": "{package} foi removido.",
+ "job.uninstall.failed": "Não foi possível remover {package}."
 }

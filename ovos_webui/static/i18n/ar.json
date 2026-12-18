@@ -236,5 +236,15 @@
  "common.lock.locked": "حُفظ ومقفل بعبارة مرورك. بدونها لا يمكن فتح الملف – ولا حتى من قبلنا.",
  "common.lock.ask": "هذا الملف مقفل. عبارة مروره:",
  "common.lock.wrong": "عبارة المرور هذه لا تفتح هذا الملف.",
- "common.lock.open": "فتح"
+ "common.lock.open": "فتح",
+ "common.job.details": "ما الذي فعله",
+ "job.install.running": "جارٍ تثبيت {package} …",
+ "job.install.done": "تم تثبيت {package}.",
+ "job.install.failed": "تعذّر تثبيت {package}.",
+ "job.upgrade.running": "جارٍ تحديث {package} …",
+ "job.upgrade.done": "{package} محدّث.",
+ "job.upgrade.failed": "تعذّر تحديث {package}.",
+ "job.uninstall.running": "جارٍ إزالة {package} …",
+ "job.uninstall.done": "تمت إزالة {package}.",
+ "job.uninstall.failed": "تعذّرت إزالة {package}."
 }

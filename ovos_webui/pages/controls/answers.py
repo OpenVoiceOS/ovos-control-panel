@@ -84,6 +84,13 @@ def install(data: dict, r=None) -> dict[str, Any]:
     return {}
 
 
+def job(_data: dict, r=None) -> dict[str, Any]:
+    """How the installer's job is going: a companion being installed, here or
+    from another page (the job block)."""
+    from ovos_webui import described, installer
+    return described.job_answer(installer.INSTALLER.latest())
+
+
 ANSWERS = {
     "ovos.webui.device.get": get,
     "ovos.webui.device.volume": volume,
@@ -92,4 +99,5 @@ ANSWERS = {
     "ovos.webui.device.power": power,
     "ovos.webui.device.companions": companions,
     "ovos.webui.device.install": install,
+    "ovos.webui.device.job": job,
 }

@@ -276,6 +276,18 @@ class Installer:
         job = self._current
         return job if job is not None and job.state == "running" else None
 
+    def latest(self, within: float = 600.0) -> Job | None:
+        """The running job, or the last one if it finished less than
+        ``within`` seconds ago: what a page's job block shows."""
+        if self._current is not None and self._current.state == "running":
+            return self._current
+        if not self._order:
+            return None
+        job = self._jobs.get(self._order[-1])
+        if job is None or job.finished is None or time.time() - job.finished > within:
+            return None
+        return job
+
     def recent(self) -> list[dict[str, Any]]:
         return [self._jobs[j].as_dict(since=10 ** 9) for j in reversed(self._order)]
 
