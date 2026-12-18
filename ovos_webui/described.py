@@ -696,6 +696,13 @@ class _Checker:
                 out["steps"] = [_label(x, f"{where}.steps") for x in steps]
             if raw.get("text") is not None or "steps" not in out:
                 out["text"] = _label(raw.get("text"), where)
+            if raw.get("link") is not None:
+                # a link under the text: more to read, the source, the release notes – http(s) only
+                link = raw["link"]
+                if not isinstance(link, dict) or not isinstance(link.get("url"), str) \
+                        or len(link["url"]) > 500 or not _URL_RE.match(link["url"]):
+                    raise DescribedError(f"{where}: link is {{\"url\": \"https://…\", \"label\": …}}")
+                out["link"] = {"url": link["url"], "label": _label(link.get("label", "common.more"), f"{where}.link")}
         if kind == "list" and raw.get("listen") is not None and raw.get("query") is None:
             # a plugin that only broadcasts (a sensor's reading): the panel
             # listens and keeps the latest message of each row's key

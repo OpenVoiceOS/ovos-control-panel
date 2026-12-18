@@ -94,6 +94,19 @@ def test_form_values_are_checked_by_their_field():
             described.form_values(form, bad)
 
 
+def test_a_text_can_have_a_link_and_only_to_http_or_https():
+    page = json.loads(json.dumps(PAGE))
+    page["blocks"].append({"type": "text", "text": "x.more", "link": {"url": "https://example.org/notes", "label": "x.notes"}})
+    checked_page, _ = checked(page)
+    assert checked_page["blocks"][-1]["link"] == {"url": "https://example.org/notes", "label": {"key": "x.notes"}}
+    page["blocks"][-1]["link"] = {"url": "https://example.org"}
+    assert checked(page)[0]["blocks"][-1]["link"]["label"] == {"key": "common.more"}
+    for bad in ({"url": "javascript:alert(1)"}, {"url": "file:///etc/passwd"}, "https://example.org", {"label": "x"}):
+        page["blocks"][-1]["link"] = bad
+        with pytest.raises(described.DescribedError, match="link"):
+            checked(page)
+
+
 def test_a_time_field_takes_a_time_of_day():
     raw = {"type": "form", "fields": [{"name": "sleep_from", "label": "x.from", "type": "time"}],
            "save": {"send": "ovos.demo.save"}}

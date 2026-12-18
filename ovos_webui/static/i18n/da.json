@@ -226,5 +226,6 @@
  "module.ww.none": "Intet wake ord bruger dette plugin endnu. Et wake ord tilføjes under hotwords i konfigurationen, på siden Indstillinger.",
  "module.ww.inUse": "i brug",
  "module.ww.use": "Brug som wake ord",
- "common.advanced": "Avanceret"
+ "common.advanced": "Avanceret",
+ "common.more": "Mere"
 }
