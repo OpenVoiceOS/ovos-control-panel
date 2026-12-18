@@ -101,6 +101,12 @@ def test_hard_to_read_colours_are_named():
     assert branding.contrast("#000000", "#ffffff") == pytest.approx(21.0)
 
 
+def test_the_branding_as_data_for_a_screen(client):
+    _set_webui({"branding": {"name": "My Distro", "colors_dark": {"accent": "#ff8800", "bg": "url(x)"}}})
+    got = client.get("/static/branding.json").json()
+    assert got == {"name": "My Distro", "logo": None, "colors": {}, "colors_dark": {"accent": "#ff8800"}}
+
+
 def test_the_panel_wears_the_name_and_colours(client):
     _set_webui({"branding": {"name": "My Distro", "colors": {"accent": "#1f6feb"}}})
     page = client.get("/about").text

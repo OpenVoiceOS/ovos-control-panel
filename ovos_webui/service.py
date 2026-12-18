@@ -379,6 +379,16 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
         return Response(branding.css(branding.read()), media_type="text/css",
                         headers={"Cache-Control": "no-cache"})
 
+    @public.get("/static/branding.json", include_in_schema=False)
+    def branding_json() -> dict[str, Any]:
+        """The distribution's name, logo and colours (webui.branding) as data,
+        for a screen that draws the panel's pages in its own look
+        (ovos-gui-web): only what branding.css and the logo already show."""
+        brand = branding.read()
+        return {"name": brand["name"],
+                "logo": "/static/branding/logo" if branding.logo_file(brand) else None,
+                "colors": brand["colors"], "colors_dark": brand["colors_dark"]}
+
     @public.get("/static/branding/logo", include_in_schema=False)
     def branding_logo() -> FileResponse:
         found = branding.logo_file(branding.read())

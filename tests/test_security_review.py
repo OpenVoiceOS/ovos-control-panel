@@ -327,7 +327,10 @@ UNAUTHENTICATED_ALLOWED = {"/api/status", "/api/login", "/api/logout",
                            # the distribution's colours and logo
                            # (webui.branding): the sign in page wears them,
                            # and they are what the device shows anyway
-                           "/static/branding.css", "/static/branding/logo"}
+                           "/static/branding.css", "/static/branding/logo",
+                           # the same as data, for a device's own screen
+                           # (ovos-gui-web) to wear them
+                           "/static/branding.json"}
 
 
 def test_s8_every_route_needs_a_sign_in_except_the_known_few(bus):

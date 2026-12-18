@@ -430,6 +430,10 @@ The logo is the browser tab's icon too.
 The panel turns this into a small `branding.css` and loads it after `app.css`.
 The name, the logo and the colours are public, like `app.css`, because the
 sign in page wears them too.
+The same is at `/static/branding.json` as data – `{"name", "logo", "colors",
+"colors_dark"}`, the logo as its address or `null` – for a screen that draws the
+panel's pages in its own look (ovos-gui-web wears the distribution's dark
+colours).
 A theme plugin can come later if a distribution needs more than this.
 
 ### Stores
