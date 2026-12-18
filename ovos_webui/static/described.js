@@ -18,6 +18,7 @@
     var COMMON = {
       "common.save": "Save", "common.delete": "Delete", "common.play": "Play", "common.stop": "Stop",
       "common.download": "Download", "common.upload": "Upload", "common.refresh": "Refresh",
+      "common.job.details": "What it did",
       "common.cancel": "Cancel", "common.rename": "Save name", "common.sure": "Are you sure?",
       "common.saved": "Saved.", "common.done": "Done.", "common.nomatch": "That did not match, so nothing was sent.", "common.loading": "Loading …",
       "common.newer": "This part of the page needs a newer control panel.",
@@ -381,6 +382,51 @@
         refreshers.push(load);
         load();
         if (block.refresh) { setInterval(load, block.refresh * 1000); }
+        return card;
+      },
+      job: function (block) {
+        // a long task and how far it is: running, with a bar and its last
+        // lines; then how it went. Asked every second while it runs, and
+        // every few seconds otherwise, so one started elsewhere shows too
+        var card = section(block);
+        card.classList.add("cp-job");
+        var line = document.createElement("p");
+        var bar = document.createElement("progress");
+        bar.max = 100;
+        var log = document.createElement("details");
+        var summary = document.createElement("summary");
+        summary.textContent = t("common.job.details");
+        var pre = document.createElement("pre");
+        log.appendChild(summary);
+        log.appendChild(pre);
+        card.appendChild(line);
+        card.appendChild(bar);
+        card.appendChild(log);
+        card.hidden = true;
+        var timer = null;
+        function load() {
+          clearTimeout(timer);
+          return post("/query", {ref: block.ref, params: params}).then(function (data) {
+            var state = (data && data.state) || "idle";
+            var idle = state === "idle";
+            card.hidden = idle && !block.empty;
+            line.className = state === "failed" ? "bad" : (state === "done" ? "ok" : "");
+            line.textContent = idle ? t(block.empty) : fill(t(data.text || ""), data);
+            bar.hidden = state !== "running";
+            if (typeof data.progress === "number") { bar.value = data.progress; } else { bar.removeAttribute("value"); }
+            var lines = (data && data.lines) || [];
+            log.hidden = !lines.length;
+            pre.textContent = lines.join("\n");
+            timer = setTimeout(load, state === "running" ? 1000 : 5000);
+            if (state !== "running" && card.dataset.state === "running") { reloadAll(); }
+            card.dataset.state = state;
+          }).catch(function () {
+            card.hidden = true;
+            timer = setTimeout(load, 5000);
+          });
+        }
+        refreshers.push(function () { if (card.dataset.state !== "running") { load(); } });
+        load();
         return card;
       },
       qr: function (block) {

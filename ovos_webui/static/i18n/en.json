@@ -236,5 +236,15 @@
  "common.lock.locked": "Saved, locked with your passphrase. Without it, the file cannot be opened – not even by us.",
  "common.lock.ask": "This file is locked. Its passphrase:",
  "common.lock.wrong": "That passphrase does not open this file.",
- "common.lock.open": "Open"
+ "common.lock.open": "Open",
+ "common.job.details": "What it did",
+ "job.install.running": "Installing {package} …",
+ "job.install.done": "{package} is installed.",
+ "job.install.failed": "{package} could not be installed.",
+ "job.upgrade.running": "Updating {package} …",
+ "job.upgrade.done": "{package} is up to date.",
+ "job.upgrade.failed": "{package} could not be updated.",
+ "job.uninstall.running": "Removing {package} …",
+ "job.uninstall.done": "{package} is removed.",
+ "job.uninstall.failed": "{package} could not be removed."
 }

@@ -4,47 +4,167 @@
   "heading": "hdr.controls",
   "bus": "ovos.webui.device.",
   "blocks": [
-    {"type": "text", "text": "controls.intro"},
-    {"type": "status", "heading": "controls.volume.title", "query": "ovos.webui.device.get", "refresh": 5,
-     "rows": [
-       {"label": "controls.volume.label", "value": "{volume} %", "when": "known"},
-       {"text": "controls.volume.unknown", "when": "!known"},
-       {"text": "controls.volume.mutedMsg", "when": "muted"},
-       {"text": "controls.needsPlugin", "when": "need_volume"}
-     ],
-     "actions": [
-       {"label": "controls.volume.mute", "send": "ovos.webui.device.mute", "data": {"muted": true}, "when": "!muted"},
-       {"label": "controls.volume.unmute", "send": "ovos.webui.device.mute", "data": {"muted": false}, "when": "muted"}
-     ]},
-    {"type": "form", "query": "ovos.webui.device.get", "show": "can_volume", "save": {"send": "ovos.webui.device.volume"},
-     "fields": [{"name": "volume", "label": "controls.volume.label", "type": "slider", "min": 0, "max": 100, "step": 1}]},
-    {"type": "status", "heading": "controls.mic.title", "query": "ovos.webui.device.get", "refresh": 5,
-     "rows": [
-       {"text": "controls.mic.on", "when": "!mic_muted"},
-       {"text": "controls.mic.off", "when": "mic_muted"},
-       {"text": "controls.mic.hint"}
-     ],
-     "actions": [
-       {"label": "controls.mic.turnOff", "send": "ovos.webui.device.mic", "data": {"muted": true}, "when": "!mic_muted"},
-       {"label": "controls.mic.turnOn", "send": "ovos.webui.device.mic", "data": {"muted": false}, "when": "mic_muted"}
-     ]},
-    {"type": "status", "heading": "controls.power.title", "query": "ovos.webui.device.get",
-     "rows": [
-       {"text": "about.power_lead"},
-       {"text": "controls.needsPlugin", "when": "need_power"}
-     ],
-     "actions": [
-       {"label": "about.power_restart", "send": "ovos.webui.device.power", "data": {"action": "restart_services"},
-        "confirm": "about.power_confirm_restart", "done": "about.power_sent"},
-       {"label": "about.power_reboot", "send": "ovos.webui.device.power", "data": {"action": "reboot"},
-        "confirm": "about.power_confirm_reboot", "done": "about.power_sent"}
-     ]},
-    {"type": "text", "heading": "controls.plugins.title", "text": "controls.plugins.hint"},
-    {"type": "list", "query": "ovos.webui.device.companions", "key": "id",
-     "title": "{label_key@controls.cap}", "text": "{hint_key@controls.cap}", "meta": "controls.cap.meta",
-     "actions": [
-       {"label": "controls.button.install", "send": "ovos.webui.device.install", "when": "!installed",
-        "confirm": "controls.cap.confirm", "done": "controls.installing"}
-     ]}
+    {
+      "type": "text",
+      "text": "controls.intro"
+    },
+    {
+      "type": "status",
+      "heading": "controls.volume.title",
+      "query": "ovos.webui.device.get",
+      "refresh": 5,
+      "rows": [
+        {
+          "label": "controls.volume.label",
+          "value": "{volume} %",
+          "when": "known"
+        },
+        {
+          "text": "controls.volume.unknown",
+          "when": "!known"
+        },
+        {
+          "text": "controls.volume.mutedMsg",
+          "when": "muted"
+        },
+        {
+          "text": "controls.needsPlugin",
+          "when": "need_volume"
+        }
+      ],
+      "actions": [
+        {
+          "label": "controls.volume.mute",
+          "send": "ovos.webui.device.mute",
+          "data": {
+            "muted": true
+          },
+          "when": "!muted"
+        },
+        {
+          "label": "controls.volume.unmute",
+          "send": "ovos.webui.device.mute",
+          "data": {
+            "muted": false
+          },
+          "when": "muted"
+        }
+      ]
+    },
+    {
+      "type": "form",
+      "query": "ovos.webui.device.get",
+      "show": "can_volume",
+      "save": {
+        "send": "ovos.webui.device.volume"
+      },
+      "fields": [
+        {
+          "name": "volume",
+          "label": "controls.volume.label",
+          "type": "slider",
+          "min": 0,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "type": "status",
+      "heading": "controls.mic.title",
+      "query": "ovos.webui.device.get",
+      "refresh": 5,
+      "rows": [
+        {
+          "text": "controls.mic.on",
+          "when": "!mic_muted"
+        },
+        {
+          "text": "controls.mic.off",
+          "when": "mic_muted"
+        },
+        {
+          "text": "controls.mic.hint"
+        }
+      ],
+      "actions": [
+        {
+          "label": "controls.mic.turnOff",
+          "send": "ovos.webui.device.mic",
+          "data": {
+            "muted": true
+          },
+          "when": "!mic_muted"
+        },
+        {
+          "label": "controls.mic.turnOn",
+          "send": "ovos.webui.device.mic",
+          "data": {
+            "muted": false
+          },
+          "when": "mic_muted"
+        }
+      ]
+    },
+    {
+      "type": "status",
+      "heading": "controls.power.title",
+      "query": "ovos.webui.device.get",
+      "rows": [
+        {
+          "text": "about.power_lead"
+        },
+        {
+          "text": "controls.needsPlugin",
+          "when": "need_power"
+        }
+      ],
+      "actions": [
+        {
+          "label": "about.power_restart",
+          "send": "ovos.webui.device.power",
+          "data": {
+            "action": "restart_services"
+          },
+          "confirm": "about.power_confirm_restart",
+          "done": "about.power_sent"
+        },
+        {
+          "label": "about.power_reboot",
+          "send": "ovos.webui.device.power",
+          "data": {
+            "action": "reboot"
+          },
+          "confirm": "about.power_confirm_reboot",
+          "done": "about.power_sent"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "heading": "controls.plugins.title",
+      "text": "controls.plugins.hint"
+    },
+    {
+      "type": "list",
+      "query": "ovos.webui.device.companions",
+      "key": "id",
+      "title": "{label_key@controls.cap}",
+      "text": "{hint_key@controls.cap}",
+      "meta": "controls.cap.meta",
+      "actions": [
+        {
+          "label": "controls.button.install",
+          "send": "ovos.webui.device.install",
+          "when": "!installed",
+          "confirm": "controls.cap.confirm",
+          "done": "controls.installing"
+        }
+      ]
+    },
+    {
+      "type": "job",
+      "query": "ovos.webui.device.job"
+    }
   ]
 }

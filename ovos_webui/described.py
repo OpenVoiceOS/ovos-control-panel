@@ -33,7 +33,7 @@ MAX_STRINGS = 256 * 1024
 MAX_ICON = 16 * 1024
 #: The blocks this panel draws. A block of another type is drawn as "this
 #: needs a newer control panel", and the rest of the page still works.
-BLOCKS = frozenset({"text", "status", "list", "actions", "form", "choice", "upload", "module", "provider", "qr"})
+BLOCKS = frozenset({"text", "status", "list", "actions", "form", "choice", "upload", "module", "provider", "qr", "job"})
 FIELD_TYPES = frozenset({"text", "password", "url", "number", "slider", "checkbox", "select", "lines", "time"})
 _URL_RE = re.compile(r"^https?://[^\s/]+\S*$")
 #: a time of day for a "time" field, 24-hour: 00:00 to 23:59
@@ -896,8 +896,14 @@ class _Checker:
                 raise DescribedError(f"{where}: listen is a list of up to 5 messages")
             out["listen"] = [self.message(m, where) for m in heard]
             out["refresh"] = 5
-        elif kind in ("status", "list"):
+        elif kind in ("status", "list", "job"):
             out["query"] = self.message(raw.get("query"), where)
+        if kind == "job":
+            # a long task (an install, a download) and how far it is: the
+            # answer's state, text, progress and last lines (JOB_STATES); the
+            # page asks again every second or two while it runs
+            if raw.get("empty") is not None:
+                out["empty"] = _label(raw["empty"], where)
         if kind in ("status", "list"):
             if raw.get("refresh") is not None:
                 out["refresh"] = max(2, min(int(raw["refresh"]), 3600))
@@ -1097,13 +1103,38 @@ class _Checker:
                               for o in options if isinstance(o, dict)]
             if not out["options"]:
                 raise DescribedError(f"{where}: a choice needs options")
-        if kind in ("status", "list", "form") and ("query" in out or "listen" in out):
+        if kind in ("status", "list", "form", "job") and ("query" in out or "listen" in out):
             self.refs[ref] = {"kind": "query", "block": out}
         # a heading over the block ("title" for a list is its rows' title)
         heading = raw.get("heading", raw.get("title") if kind != "list" else None)
         if heading is not None:
             out["heading"] = _label(heading, where)
         return out
+
+
+#: A job block's query answers with one of these states: nothing running
+#: (``idle``, the block stays away unless it has an ``empty`` text), running,
+#: or finished – ``done`` or ``failed`` – with a text saying how it went.
+JOB_STATES = ("idle", "running", "done", "failed")
+
+
+def job_answer(job: Any = None) -> dict[str, Any]:
+    """The answer a ``job`` block reads, for one of the installer's jobs
+    (installer.Job) or none: ``{"state", "text", "progress", "lines"}``.
+    ``text`` is a string key the page knows or plain text; ``progress`` a
+    number from 0 to 100, or None when it can't be told."""
+    if job is None:
+        return {"state": "idle"}
+    d = job.as_dict() if hasattr(job, "as_dict") else dict(job)
+    running = d.get("state") == "running"
+    ok = d.get("returncode") == 0
+    state = "running" if running else ("done" if ok else "failed")
+    text = {"running": f"job.{d.get('action', 'install')}.running",
+            "done": f"job.{d.get('action', 'install')}.done",
+            "failed": f"job.{d.get('action', 'install')}.failed"}[state]
+    return {"state": state, "text": text, "package": d.get("package", ""), "progress": None,
+            "lines": [str(x)[:300] for x in (d.get("lines") or [])[-8:]],
+            "restart": bool(d.get("restart_hint"))}
 
 
 def check(data: Any, package: str, skill_id: str | None = None,
