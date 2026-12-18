@@ -628,7 +628,7 @@ def parse_described(found: Any, package: str, version: str, own: bool = False,
     if isinstance(needs, str) or not all(isinstance(n, str) and n for n in needs):
         raise PageError("needs must be a list of package names")
     if strings is None:
-        strings = described.strings(found.root)
+        strings = getattr(found, "strings", None) or described.strings(found.root)
     english = described.english(page_data, strings)
     groups = []
     for raw in data.get("groups") or ():

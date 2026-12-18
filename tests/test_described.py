@@ -903,7 +903,8 @@ def test_a_pipeline_plugin_saves_in_its_intents_section(monkeypatch):
 def test_the_plugin_page_strings_are_the_same_in_every_language():
     found = described.strings(described.PLUGIN_PAGE)
     keys = set(found["en"])
-    assert keys == {"plugin.tts.intro", "plugin.stt.intro", "plugin.ww.intro", "plugin.provider.intro"}
+    assert keys == {"plugin.tts.intro", "plugin.stt.intro", "plugin.ww.intro", "plugin.provider.intro",
+                    "skill.settings.group", "skill.settings.intro", "skill.settings.more"}
     assert all(set(t) == keys for t in found.values()) and len(found) >= 5
 
 

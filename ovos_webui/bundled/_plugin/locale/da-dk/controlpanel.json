@@ -2,5 +2,8 @@
  "plugin.tts.intro": "Denne stemme har ingen side selv, så panelet viser det, alle stemmer har. Har den andre indstillinger, hører de til i dens egen del af mycroft.conf, på siden Indstillinger.",
  "plugin.stt.intro": "Denne lytter har ingen side selv, så panelet viser det, alle lyttere har. Har den andre indstillinger, hører de til i dens egen del af mycroft.conf, på siden Indstillinger.",
  "plugin.provider.intro": "En medieudbyder: et sted, assistenten søger, når du beder den afspille noget. Den har ingen side selv, så panelet viser, om den er slået til. Har den indstillinger, hører de til i media_providers i mycroft.conf, på siden Indstillinger.",
- "plugin.ww.intro": "Dette wake word-plugin har ingen side selv, så panelet viser de wake ord, der bruger det, og hvilket der er i brug."
+ "plugin.ww.intro": "Dette wake word-plugin har ingen side selv, så panelet viser de wake ord, der bruger det, og hvilket der er i brug.",
+ "skill.settings.group": "Indstillinger for skills",
+ "skill.settings.intro": "Skillens indstillinger, som den selv beskriver dem. En ændring gemmes i dens settings.json, og skillen bruger den med det samme.",
+ "skill.settings.more": "Nogle af dens indstillinger kan kun ændres på siden Skills."
 }

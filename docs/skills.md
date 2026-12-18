@@ -184,6 +184,11 @@ settingsmeta, so settingsmeta stays the plain OVOS standard. The form, with the
 texts chosen, is also in `GET /api/skills/<skill_id>?lang=<lang>` as `form`, so
 another user interface can draw the same.
 
+A skill with settingsmeta and no page of its own also gets a settings page
+from the panel, under **Skill settings** in the menu: the same form as a
+[described page](controlpanel-json.md#pages-the-panel-brings), so a device's own
+screen (ovos-gui-web, ovos-gui-tui) can show it too.
+
 A skill with a [page of its own](guide-pages.md) can describe its settings there
 instead, with a `form` that saves `{"settings": true}`: the same
 `settings.json`, with what that format adds (web addresses, required fields,
