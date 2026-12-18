@@ -11,6 +11,10 @@ from ovos_webui import pages
 from ovos_webui.service import STATIC_DIR
 
 REG = pages.load()
+#: the panel's own pages: what these rules are about. A test machine with skills
+#: installed also gets their settings pages (described.skill_page), which wear
+#: the panel's skill icon and the Skill settings group
+OWN = [p for p in REG.pages if p.builtin]
 
 
 def _en():
@@ -21,13 +25,13 @@ def _en():
 
 def test_the_panels_own_pages_all_load():
     assert REG.problems == []
-    assert len(REG.pages) == len(pages.BUILTIN)
-    assert all(p.builtin and p.package == pages.OWN_DIST for p in REG.pages)
+    assert len(OWN) == len(pages.BUILTIN)
+    assert all(p.package == pages.OWN_DIST for p in OWN)
 
 
 def test_every_page_is_in_a_known_group():
     known = {g["id"] for g in pages.GROUPS}
-    for page in REG.pages:
+    for page in OWN:
         assert page.group in known, page.id
 
 
@@ -38,7 +42,7 @@ def test_each_page_is_listed_once():
 
 def test_titles_and_group_names_match_the_english_locale():
     en = _en()
-    for page in REG.pages:
+    for page in OWN:
         assert en.get(page.key) == page.label, page.id
     for group in pages.GROUPS:
         if group["level"] == "advanced":
@@ -46,8 +50,8 @@ def test_titles_and_group_names_match_the_english_locale():
 
 
 def test_every_page_has_its_own_icon():
-    icons = [p.icon for p in REG.pages]
-    assert all(icons), [p.id for p in REG.pages if not p.icon]
+    icons = [p.icon for p in OWN]
+    assert all(icons), [p.id for p in OWN if not p.icon]
     assert len(set(icons)) == len(icons), "two pages share an icon"
 
 
