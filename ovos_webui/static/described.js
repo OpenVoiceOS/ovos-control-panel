@@ -18,7 +18,7 @@
     var COMMON = {
       "common.save": "Save", "common.delete": "Delete", "common.play": "Play", "common.stop": "Stop",
       "common.download": "Download", "common.upload": "Upload", "common.refresh": "Refresh",
-      "common.job.details": "What it did",
+      "common.job.details": "What it did", "common.search": "Search",
       "common.cancel": "Cancel", "common.rename": "Save name", "common.sure": "Are you sure?",
       "common.saved": "Saved.", "common.done": "Done.", "common.nomatch": "That did not match, so nothing was sent.", "common.loading": "Loading …",
       "common.newer": "This part of the page needs a newer control panel.",
@@ -623,8 +623,29 @@
           });
         }
         var lastItems = [];
+        // a search box over the list ("search": true): the text goes with the
+        // list's query as "search", and the rows are matched here as well
+        var searched = "", searchBox = null, searchTimer = null;
+        if (block.search) {
+          searchBox = document.createElement("input");
+          searchBox.type = "search";
+          searchBox.className = "cp-search";
+          searchBox.maxLength = 100;
+          var hint = t((block.search && block.search.placeholder) || "common.search");
+          searchBox.placeholder = hint;
+          searchBox.setAttribute("aria-label", hint);
+          searchBox.addEventListener("input", function () {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function () { searched = searchBox.value.trim(); load(); }, 300);
+          });
+        }
+        function matches(item) {
+          if (!searched) { return true; }
+          var q = searched.toLowerCase();
+          return [fill(block.title, item), block.text ? fill(block.text, item) : ""].join(" ").toLowerCase().indexOf(q) >= 0;
+        }
         function draw(all) {
-          var items = chosen ? all.filter(function (i) { return String(i[block.filter.by]) === chosen; }) : all;
+          var items = (chosen ? all.filter(function (i) { return String(i[block.filter.by]) === chosen; }) : all).filter(matches);
           holder.innerHTML = "";
           holder.hidden = !!block.hide_empty && !all.length;
           if (chooser) { holder.appendChild(chooser); }
@@ -639,7 +660,9 @@
           holder.appendChild(msgCard);
         }
         function load() {
-          return post("/query", {ref: block.ref, params: params}).then(function (data) {
+          var asked = params;
+          if (searched) { asked = Object.assign({}, params, {search: searched}); }
+          return post("/query", {ref: block.ref, params: asked}).then(function (data) {
             // a list of text is rows with that text as their key
             lastItems = (get(data, block.items) || []).map(function (i) {
               if (typeof i !== "string") { return i; }
@@ -664,7 +687,13 @@
         refreshers.push(load);
         load();
         if (block.refresh) { setInterval(load, block.refresh * 1000); }
-        return holder;
+        if (!searchBox) { return holder; }
+        // the box stays put while the rows under it are drawn again, so typing goes on
+        var wrap = document.createElement("div");
+        wrap.className = "cp-searched";
+        wrap.appendChild(searchBox);
+        wrap.appendChild(holder);
+        return wrap;
       },
       module: function (block) {
         // whether this plugin is the one in use, to make it so, and to hear it

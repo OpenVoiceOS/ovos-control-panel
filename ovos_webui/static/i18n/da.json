@@ -144,6 +144,7 @@
  "nav.needs.install": "Installér det på siden Plugins",
  "skills.badge.off": "slået fra",
  "nav.voiceAll": "Alle stemmeindstillinger",
+ "nav.skillsAll": "Alt om skills",
  "install.checking": "Tjekker, hvad installation af {name} vil ændre…",
  "install.downgrades": "Dette vil skifte disse installerede pakker til ældre versioner:",
  "install.anyway": "Det kan få dele af OpenVoiceOS til at holde op med at virke. Installér alligevel?",
@@ -246,5 +247,6 @@
  "job.upgrade.failed": "{package} kunne ikke opdateres.",
  "job.uninstall.running": "Fjerner {package} …",
  "job.uninstall.done": "{package} er fjernet.",
- "job.uninstall.failed": "{package} kunne ikke fjernes."
+ "job.uninstall.failed": "{package} kunne ikke fjernes.",
+ "common.search": "Søg"
 }

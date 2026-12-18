@@ -931,6 +931,12 @@ class _Checker:
                 out["rows"].append(row)
             if "text" not in out and not out["rows"]:
                 raise DescribedError(f"{where}: a status has a text or rows")
+        if kind == "list" and raw.get("search"):
+            # a search box over the rows: what is typed goes with the query
+            # as "search", and the rows are matched in the page as well
+            search = raw["search"]
+            out["search"] = {"placeholder": _label(search["placeholder"], where)} \
+                if isinstance(search, dict) and search.get("placeholder") is not None else True
         if kind == "list":
             # a listening list's rows are what the panel heard
             out["items"] = "items" if "listen" in out else _path(raw.get("items", "items"), where)
@@ -1299,6 +1305,12 @@ def _text(value: Any, limit: int) -> str:
 def _params(decl: dict, given: Any) -> dict[str, str]:
     out = {}
     for name, value in (given or {}).items() if isinstance(given, dict) else ():
+        if name == "search" and decl.get("kind") == "query" and decl["block"].get("search"):
+            # what was typed in a list's search box: any text, kept short
+            if not isinstance(value, str) or len(value) > 100:
+                raise DescribedError("a search is a text of up to 100 characters")
+            out[name] = value
+            continue
         allowed = decl.get("params", {}).get(name)
         if allowed is None or str(value) not in allowed:
             raise DescribedError(f"{name} is not one of the page's choices")

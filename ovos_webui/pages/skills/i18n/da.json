@@ -66,5 +66,19 @@
  "skills.by": "Af",
  "skills.version": "version",
  "skills.released": "udgivet",
- "skills.ownPage": "Den har sin egen side i menuen:"
+ "skills.ownPage": "Den har sin egen side i menuen:",
+ "skills.d.intro": "Hvad din enhed kan, og de skills der gør det. Slå en fra, opdater eller fjern den her; en skills indstillinger ligger under Indstillinger for skills i menuen.",
+ "skills.d.state.on": "Slået til",
+ "skills.d.state.off": "Slået fra",
+ "skills.d.state.on_new": "Slået til · opdatering til {latest}",
+ "skills.d.state.off_new": "Slået fra · opdatering til {latest}",
+ "skills.d.confirmUpdate": "Opdater denne skill?",
+ "skills.d.confirmRemove": "Fjern denne skill fra enheden? Dens indstillinger gemmes, så de er der igen, hvis du installerer den igen.",
+ "skills.d.confirmInstall": "Installer denne skill på enheden? Den virker, når OVOS-tjenesterne er genstartet.",
+ "skills.d.where.release": "I OVOS-udgivelsen",
+ "skills.d.where.pypi": "På PyPI",
+ "skills.d.nothing": "Intet at tilføje her. Søg efter et navn for at lede på hele PyPI.",
+ "skills.d.more": "Uden søgning viser Find flere de skills i OVOS-udgivelsen, der ikke er installeret; en søgning leder på hele PyPI. Alt om skills har en skills detaljer og dens indstillinger som JSON.",
+ "skills.d.meta": "{state@skills.d.state}",
+ "skills.d.findmeta": "{where@skills.d.where}"
 }

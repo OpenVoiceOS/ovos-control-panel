@@ -144,6 +144,7 @@
  "nav.needs.install": "Install it on the Plugins page",
  "skills.badge.off": "off",
  "nav.voiceAll": "All voice settings",
+ "nav.skillsAll": "All about skills",
  "install.checking": "Checking what installing {name} would change…",
  "install.downgrades": "This would change these installed packages to older versions:",
  "install.anyway": "That can stop parts of OpenVoiceOS from working. Install anyway?",
@@ -246,5 +247,6 @@
  "job.upgrade.failed": "{package} could not be updated.",
  "job.uninstall.running": "Removing {package} …",
  "job.uninstall.done": "{package} is removed.",
- "job.uninstall.failed": "{package} could not be removed."
+ "job.uninstall.failed": "{package} could not be removed.",
+ "common.search": "Search"
 }

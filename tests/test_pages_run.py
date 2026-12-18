@@ -492,7 +492,7 @@ def test_the_menu_groups_start_folded_and_open_one_at_a_time(signed_in_page):
     # voice, understanding, maintenance: the device and screen groups' pages
     # come with their plugins, and the test device has none
     # (and Skill settings, when the test machine has skills with settingsmeta)
-    skill_settings = any(not p.builtin for p in pages_load().pages)
+    skill_settings = any(p.group == "skill-settings" for p in pages_load().pages)
     assert page.locator("nav .nav-advanced .nav-sub button.nav-fold").count() == 3 + skill_settings
     assert not _fold(page, "understanding").is_visible(), "Advanced folds its groups away"
     folded = _visible_nav(page)
@@ -680,7 +680,7 @@ def test_the_skills_page_lists_opens_and_goes_back(signed_in_page):
         {"name": "ovos-skill-hello-world", "installed": "0.0.1", "latest": "0.1.0", "outdated": True}],
         "outdated": 1})
     try:
-        page.goto(f"{url}/skills")
+        page.goto(f"{url}/skills-all")
         page.wait_for_selector("#skilllist button.pick")
         names = [n.splitlines()[0] for n in page.locator("#skilllist button.pick").all_inner_texts()]
         assert "Hello World" in names and "Date Time" in names
@@ -720,7 +720,7 @@ def test_find_more_searches_skills_only(signed_in_page):
     page.route("**/api/plugins/search*", search)
     try:
         page.goto(f"{url}/")
-        page.goto(f"{url}/skills#find")
+        page.goto(f"{url}/skills-all#find")
         page.wait_for_selector("#find:not([hidden])")
         assert page.locator("#tab-find").get_attribute("aria-current") == "true"
         page.fill("#q", "home")
@@ -737,7 +737,8 @@ def test_find_more_searches_skills_only(signed_in_page):
 def test_the_old_abilities_address_lands_on_skills(signed_in_page):
     page, url = signed_in_page
     page.goto(f"{url}/abilities")
-    page.wait_for_selector("#skilllist button.pick")
+    # the described Skills page (#373): its list of the installed skills
+    page.wait_for_selector("#cp-page .cp-list li")
     assert page.url.rstrip("/").endswith("/skills")
     assert page.locator('nav a[aria-current="page"]').get_attribute("href") == "/skills"
 
@@ -750,7 +751,7 @@ def test_a_skill_with_settings_opens_its_settings_and_switch(signed_in_page, mak
                    {"name": "mood", "type": "select", "label": "Mood", "options": "Sad|sad;Glad|glad"},
                    {"name": "key", "type": "password", "label": "Key"}]}]}})
     page.goto(f"{url}/")
-    page.goto(f"{url}/skills#ovos-skill-hello-world.openvoiceos")
+    page.goto(f"{url}/skills-all#ovos-skill-hello-world.openvoiceos")
     page.wait_for_selector("#detail:not([hidden])")
     assert page.locator("#detail-slug").inner_text() == "ovos-skill-hello-world"
     page.wait_for_selector("#editor:not([hidden])")
@@ -809,7 +810,7 @@ def test_a_skill_from_find_more_can_be_looked_at_before_installing(signed_in_pag
         "pypi": "https://pypi.org/project/ovos-skill-tales/", "is_ovos_skill": True, "has_icon": False})
     try:
         page.goto(f"{url}/")
-        page.goto(f"{url}/skills#find")
+        page.goto(f"{url}/skills-all#find")
         page.wait_for_selector("#find:not([hidden])")
         page.fill("#q", "tales")
         page.click("#go")
@@ -849,7 +850,7 @@ def test_installing_says_what_it_would_downgrade_and_can_be_called_off(signed_in
     page.on("dialog", answer)
     try:
         page.goto(f"{url}/")
-        page.goto(f"{url}/skills#find")
+        page.goto(f"{url}/skills-all#find")
         page.wait_for_selector("#find:not([hidden])")
         page.fill("#q", "tales")
         page.click("#go")
@@ -946,7 +947,7 @@ def test_a_store_comes_first_and_is_chosen(signed_in_page):
     page, url = signed_in_page
     _json_route(page, "**/api/stores", {"stores": [{"name": "Mydistro"}]})
     try:
-        for path in ("/skills#find", "/plugins"):
+        for path in ("/skills-all#find", "/plugins"):
             page.goto(url + path)
             page.wait_for_function("() => document.querySelector('#from option[value=\"store:0\"]')")
             values = page.eval_on_selector_all("#from option", "os => os.map(o => o.value)")
@@ -954,3 +955,26 @@ def test_a_store_comes_first_and_is_chosen(signed_in_page):
             assert page.eval_on_selector("#from", "s => s.value") == "store:0", path
     finally:
         page.unroute("**/api/stores")
+
+
+def test_the_skills_page_is_described_with_a_search_over_the_skills(signed_in_page):
+    """Skills (#373): the installed skills as a described list a device's own
+    screen draws too, with a search box that narrows it as you type."""
+    page, url = signed_in_page
+    page.goto(f"{url}/skills")
+    page.wait_for_selector("#cp-page .cp-searched input.cp-search")
+    mine = page.locator("#cp-page .cp-searched").first
+    rows = mine.locator(".cp-list li .cp-title")
+    rows.first.wait_for()
+    names = rows.all_inner_texts()
+    assert len(names) >= 2, names
+    word = names[0].split()[0].lower()
+    mine.locator("input.cp-search").fill(word)
+    page.wait_for_function(
+        """([n]) => [...document.querySelectorAll('#cp-page .cp-searched')][0]
+            .querySelectorAll('.cp-list li .cp-title').length === n""",
+        arg=[sum(word in n.lower() for n in names)])
+    assert all(word in n.lower() for n in rows.all_inner_texts())
+    # All about skills keeps the page as it was
+    page.goto(f"{url}/skills-all")
+    page.wait_for_selector("#skilllist")

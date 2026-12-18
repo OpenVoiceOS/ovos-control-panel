@@ -66,5 +66,19 @@
  "skills.by": "De",
  "skills.version": "versão",
  "skills.released": "publicada a",
- "skills.ownPage": "Tem uma página própria no menu:"
+ "skills.ownPage": "Tem uma página própria no menu:",
+ "skills.d.intro": "O que o teu dispositivo sabe fazer, e as skills que o fazem. Desliga uma, atualiza-a ou remove-a aqui; as definições de uma skill estão em Definições das skills, no menu.",
+ "skills.d.state.on": "Ligada",
+ "skills.d.state.off": "Desligada",
+ "skills.d.state.on_new": "Ligada · atualização para {latest}",
+ "skills.d.state.off_new": "Desligada · atualização para {latest}",
+ "skills.d.confirmUpdate": "Atualizar esta skill?",
+ "skills.d.confirmRemove": "Remover esta skill do dispositivo? As definições ficam guardadas e voltam se a instalares de novo.",
+ "skills.d.confirmInstall": "Instalar esta skill no dispositivo? Funciona depois de os serviços do OVOS reiniciarem.",
+ "skills.d.where.release": "Na versão do OVOS",
+ "skills.d.where.pypi": "No PyPI",
+ "skills.d.nothing": "Nada a acrescentar aqui. Pesquisa um nome para procurar em todo o PyPI.",
+ "skills.d.more": "Sem pesquisa, Encontrar mais mostra as skills da versão do OVOS que não estão instaladas; uma pesquisa procura em todo o PyPI. Tudo sobre as skills tem os detalhes de uma skill e as definições em JSON.",
+ "skills.d.meta": "{state@skills.d.state}",
+ "skills.d.findmeta": "{where@skills.d.where}"
 }

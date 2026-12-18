@@ -144,6 +144,7 @@
  "nav.needs.install": "ثبّته من صفحة الإضافات",
  "skills.badge.off": "متوقفة",
  "nav.voiceAll": "كل إعدادات الصوت",
+ "nav.skillsAll": "كل شيء عن المهارات",
  "install.checking": "جارٍ التحقق مما سيغيّره تثبيت {name}…",
  "install.downgrades": "سيؤدي هذا إلى تغيير هذه الحزم المثبتة إلى إصدارات أقدم:",
  "install.anyway": "قد يؤدي ذلك إلى توقف أجزاء من OpenVoiceOS عن العمل. هل تريد التثبيت رغم ذلك؟",
@@ -246,5 +247,6 @@
  "job.upgrade.failed": "تعذّر تحديث {package}.",
  "job.uninstall.running": "جارٍ إزالة {package} …",
  "job.uninstall.done": "تمت إزالة {package}.",
- "job.uninstall.failed": "تعذّرت إزالة {package}."
+ "job.uninstall.failed": "تعذّرت إزالة {package}.",
+ "common.search": "بحث"
 }
