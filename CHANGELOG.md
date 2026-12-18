@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a115](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a115) (2026-12-18)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a114...0.0.1a115)
+
+**Merged pull requests:**
+
+- Setup's own steps described, for a device's own screen [\#222](https://github.com/OpenVoiceOS/ovos-control-panel/pull/222) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a114](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a114) (2026-12-18)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a113...0.0.1a114)
@@ -519,7 +527,6 @@
 **Merged pull requests:**
 
 - fix: find recommends files by closest language tag [\#96](https://github.com/OpenVoiceOS/ovos-control-panel/pull/96) ([JarbasAl](https://github.com/JarbasAl))
-- feat: add a Danish translation [\#95](https://github.com/OpenVoiceOS/ovos-control-panel/pull/95) ([andlo](https://github.com/andlo))
 
 ## [0.0.1a51](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a51) (2026-10-04)
 
