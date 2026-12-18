@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.1a113](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a113) (2026-12-18)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a112...0.0.1a113)
+
+**Merged pull requests:**
+
+- Device as a described page, so a device's own screen can draw it [\#217](https://github.com/OpenVoiceOS/ovos-control-panel/pull/217) ([andlo](https://github.com/andlo))
+- Voice and language as a described page, so a device's own screen can draw it [\#216](https://github.com/OpenVoiceOS/ovos-control-panel/pull/216) ([andlo](https://github.com/andlo))
+- The branding as data at /static/branding.json, for a screen that draws the panel's pages [\#215](https://github.com/OpenVoiceOS/ovos-control-panel/pull/215) ([andlo](https://github.com/andlo))
+- Backup as a described page, with a download that can be locked and an upload that can unlock [\#214](https://github.com/OpenVoiceOS/ovos-control-panel/pull/214) ([andlo](https://github.com/andlo))
+- A link under a described page's text [\#213](https://github.com/OpenVoiceOS/ovos-control-panel/pull/213) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a112](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a112) (2026-12-17)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a111...0.0.1a112)
@@ -501,8 +513,6 @@
 - fix: a restore leaves files that already match alone [\#93](https://github.com/OpenVoiceOS/ovos-control-panel/pull/93) ([andlo](https://github.com/andlo))
 - fix: say how the device is online when it is not on Wi-Fi [\#92](https://github.com/OpenVoiceOS/ovos-control-panel/pull/92) ([andlo](https://github.com/andlo))
 - fix: no page scrolls sideways on a narrow phone [\#91](https://github.com/OpenVoiceOS/ovos-control-panel/pull/91) ([andlo](https://github.com/andlo))
-- fix: fold the page menu behind one button on a phone \(\#86\) [\#90](https://github.com/OpenVoiceOS/ovos-control-panel/pull/90) ([andlo](https://github.com/andlo))
-- docs: say the panel needs the alpha channel [\#89](https://github.com/OpenVoiceOS/ovos-control-panel/pull/89) ([andlo](https://github.com/andlo))
 
 ## [0.0.1a51](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a51) (2026-10-04)
 
@@ -520,25 +530,13 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a47...0.0.1a48)
 
-**Merged pull requests:**
-
-- fix: stub PyPI calls in the /plugins page browser test [\#84](https://github.com/OpenVoiceOS/ovos-control-panel/pull/84) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.1a47](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a47) (2026-10-04)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a46...0.0.1a47)
 
-**Merged pull requests:**
-
-- docs: add a manual test run issue template [\#88](https://github.com/OpenVoiceOS/ovos-control-panel/pull/88) ([andlo](https://github.com/andlo))
-
 ## [0.0.1a46](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a46) (2026-10-01)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a45...0.0.1a46)
-
-**Merged pull requests:**
-
-- ci: reference gh-automations shared workflows at @dev [\#83](https://github.com/OpenVoiceOS/ovos-control-panel/pull/83) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.1a45](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a45) (2026-09-24)
 
