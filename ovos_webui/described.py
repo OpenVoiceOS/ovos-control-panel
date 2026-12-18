@@ -106,6 +106,9 @@ class Found:
     data: dict
     #: described by the panel, for a package that has no description of its own
     by_panel: bool = False
+    #: the page's strings, when the panel made them (a skill's settings page);
+    #: otherwise they are read from ``root/locale``
+    strings: dict | None = None
 
 
 # ── finding the files ────────────────────────────────────────────────────────
@@ -232,7 +235,8 @@ def discover() -> list[Found]:
             break
         else:
             found = _bundled(name, dist.version or "", _tops(dist)) \
-                or plugin_page(name, dist.version or "", _tops(dist))
+                or plugin_page(name, dist.version or "", _tops(dist)) \
+                or skill_page(name, dist.version or "", _tops(dist), dist)
             if found is not None:
                 out.append(found)
     return out
@@ -307,6 +311,161 @@ def plugin_page(name: str, version: str, tops: list[str]) -> Found | None:
             "title": {"key": f"plugin.{pid}.title", "en": label},
             "group": "voice", "order": 90, "bus": f"ovos.{pid}.", "blocks": blocks}
     return Found(name, version or "?", tops[0] if tops else "", PLUGIN_PAGE, data, by_panel=True)
+
+
+#: The group the settings pages the panel makes for skills go in, folded with
+#: the advanced groups so a device with many skills keeps a short menu
+SKILL_GROUP = {"id": "skill-settings", "title": {"key": "skill.settings.group", "label": "Skill settings"},
+               "order": 45, "level": "advanced"}
+#: settingsmeta's field types as the format's
+_META_TYPES = {"text": "text", "email": "text", "password": "password", "checkbox": "checkbox",
+               "number": "number", "select": "select"}
+
+
+def _skill_id_of(dist: metadata.Distribution) -> str | None:
+    """The skill a package registers, if exactly one: its entry point's name."""
+    from ovos_webui.skillinfo import SKILL_GROUPS
+    try:
+        names = {ep.name for ep in dist.entry_points if ep.group in SKILL_GROUPS}
+    except Exception:  # noqa: BLE001
+        return None
+    return names.pop() if len(names) == 1 else None
+
+
+def _settingsmeta(skill_id: str, tops: list[str]) -> dict | None:
+    """The skill's settingsmeta, from its settings folder or its package,
+    read without importing the skill."""
+    import yaml
+
+    from ovos_webui import skillsio
+    places: list[Path] = []
+    try:
+        places.append(skillsio.skills_root() / skillsio.validate_skill_id(skill_id))
+    except ValueError:
+        return None
+    places += [d for d in (_package_dir(t) for t in tops) if d is not None]
+    for folder in places:
+        for leaf in ("settingsmeta.json", "settingsmeta.yaml", "settingsmeta.yml"):
+            path = folder / leaf
+            if not path.is_file():
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+                data = json.loads(text) if leaf.endswith(".json") else yaml.safe_load(text)
+            except (OSError, ValueError, yaml.YAMLError):
+                continue
+            if isinstance(data, dict) and isinstance(data.get("skillMetadata"), dict):
+                return data
+    return None
+
+
+def skill_page(name: str, version: str, tops: list[str], dist: metadata.Distribution) -> Found | None:
+    """A settings page for a skill that describes its settings in
+    settingsmeta and has no page of its own: one form per section, saved in
+    its ``settings.json`` – the form the Skills page shows, as a described
+    page, so a device's own screen draws it too.
+
+    The texts are the skill's own, as the Skills page reads them: its
+    ``locale/<lang>/controlpanel.json`` by the field's name
+    (``settings.<field>``, ``.hint``, ``.option.<value>``,
+    ``settings.section.<name>``), then settingsmeta's. Keys are global, so
+    they become the page's own (``<page>.f1``…) and two skills never share
+    one. A field whose name the format cannot carry stays on the Skills page."""
+    from ovos_webui.skillsio import _options
+    skill_id = _skill_id_of(dist)
+    if not skill_id:
+        return None
+    meta = _settingsmeta(skill_id, tops)
+    if meta is None:
+        return None
+    slug = name
+    for p in _PREFIXES:
+        slug = slug.removeprefix(p)
+    slug = slug.removeprefix("skill-")
+    pid = re.sub(r"[^a-z0-9-]", "-", ("skill-" + slug).lower()).strip("-")[:40].strip("-")
+    root = next((d for d in (_package_dir(t) for t in tops) if d is not None), None)
+    theirs = strings(root) if root is not None else {}
+    rename: dict[str, str] = {}    # the skill's key: the page's
+    blocks: list[dict] = [{"type": "text", "text": "skill.settings.intro"}]
+    left_out = False
+    n = 0
+    for k, section in enumerate((meta["skillMetadata"].get("sections") or [])[:20]):
+        if not isinstance(section, dict):
+            continue
+        sname = str(section.get("name") or "")
+        head: dict | None = None
+        if sname:
+            rename["settings.section." + sname] = f"{pid}.s{k}"
+            head = {"key": f"{pid}.s{k}", "en": sname[:500]}
+        fields: list[dict] = []
+
+        def put(block: dict) -> None:
+            # the section's heading goes on its first block
+            nonlocal head
+            if head is not None:
+                block["heading"], head = head, None
+            blocks.append(block)
+
+        for f in section.get("fields") or []:
+            if not isinstance(f, dict):
+                continue
+            fname = str(f.get("name") or "")
+            kind = str(f.get("type") or "text")
+            n += 1
+            key = f"{pid}.f{n}"
+            if kind == "label":
+                # a note between the fields: a text block of its own
+                if fields:
+                    put({"type": "form", "save": {"settings": True}, "fields": fields})
+                    fields = []
+                if fname:
+                    rename["settings." + fname] = key
+                # settingsmeta's notes were written for Mycroft's web page and
+                # may hold markup; a described page shows text
+                note = re.sub(r"<[^>]*>", "", str(f.get("label") or "")).strip()
+                if note:
+                    put({"type": "text", "text": {"key": key, "en": note[:500]}})
+                continue
+            if kind not in _META_TYPES or not _FIELD_RE.match(fname):
+                left_out = True
+                continue
+            rename["settings." + fname] = key
+            rename[f"settings.{fname}.hint"] = key + ".hint"
+            field: dict[str, Any] = {"name": fname, "type": _META_TYPES[kind],
+                                     "label": {"key": key, "en": str(f.get("label") or fname)[:500]}}
+            if any(f"settings.{fname}.hint" in t for t in theirs.values()):
+                field["hint"] = key + ".hint"
+            if f.get("value") not in (None, ""):
+                field["default"] = f["value"]
+            if kind == "select":
+                options = []
+                for j, (label, value) in enumerate(_options(f.get("options"))[:100]):
+                    rename[f"settings.{fname}.option.{value}"] = f"{key}.o{j}"
+                    options.append({"value": value, "label": {"key": f"{key}.o{j}", "en": str(label)[:500]}})
+                if not options:
+                    left_out = True
+                    continue
+                field["options"] = options
+            fields.append(field)
+        if fields:
+            put({"type": "form", "save": {"settings": True}, "fields": fields})
+    if not any(b["type"] == "form" for b in blocks):
+        return None
+    if left_out:
+        blocks.append({"type": "text", "text": "skill.settings.more"})
+    title = _label_for(slug) or name
+    data = {"controlpanel": 1, "id": pid, "path": "/" + pid,
+            "title": {"key": f"{pid}.title", "en": title},
+            "group": SKILL_GROUP["id"], "groups": [SKILL_GROUP], "bus": f"ovos.{pid}.", "blocks": blocks}
+    # the panel's words for every such page, then the skill's own under the page's keys
+    page_strings: dict[str, dict[str, str]] = {lang: dict(t) for lang, t in strings(PLUGIN_PAGE).items()}
+    for lang, table in theirs.items():
+        mine = page_strings.setdefault(lang, {})
+        for old, new in rename.items():
+            if table.get(old):
+                mine[new] = table[old]
+    return Found(name, version or "?", tops[0] if tops else "", root or PLUGIN_PAGE, data,
+                 by_panel=True, strings=page_strings)
 
 
 def _label_for(slug: str) -> str:

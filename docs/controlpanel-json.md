@@ -376,6 +376,18 @@ version. The page's id and title come from the package's name
 brings more than one voice or more than one listener gets none, since the
 block is for one.
 
+A skill with a `settingsmeta.json` or `settingsmeta.yaml` and no page of its
+own gets a settings page too, under **Skill settings** (an advanced group, so
+a device with many skills keeps a short menu): one `form` per settingsmeta
+section, saving `{"settings": true}`, with settingsmeta's values as defaults and
+its `label` fields as text between them. The texts are the skill's own, read as
+the Skills page reads them ([Settings in your language](skills.md#settings-in-your-language)),
+under keys of the page's own, so two skills never share one. A field whose name
+or type this format cannot carry (`useCelsius`) is left out, and the page says
+that the rest is on the Skills page. The page is `skill-<name>`
+(`ovos-skill-radio` is at `/skill-radio`), so a device's own screen can draw a
+skill's settings like any other described page.
+
 A plugin that has answered bus messages for years did not pick them under a
 prefix of the page's own, and many are under the reserved ones. So such a
 page, and only such a page, may name the exact messages it uses, under any

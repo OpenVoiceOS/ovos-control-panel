@@ -50,6 +50,12 @@ except ImportError:  # pragma: no cover - depends on the environment
     pytest.skip("playwright is not installed", allow_module_level=True)
 
 
+def pages_load():
+    from ovos_webui import pages
+
+    return pages.load()
+
+
 def _pages():
     from ovos_webui import pages
 
@@ -206,7 +212,11 @@ def test_every_page_in_the_nav_has_its_own_icon(signed_in_page):
     # rail than none, because the reader trusts it to tell them apart.
     seen: dict[str, str] = {}
     shared = []
+    own = {p.path for p in pages_load().pages if p.builtin}
     for href, _, mask in found:
+        # a skill's settings page (described.skill_page) wears the skill icon
+        if href not in own:
+            continue
         if mask in seen:
             shared.append((seen[mask], href))
         seen[mask] = href
@@ -481,7 +491,9 @@ def test_the_menu_groups_start_folded_and_open_one_at_a_time(signed_in_page):
     assert advanced.is_visible() and advanced.get_attribute("aria-expanded") == "false"
     # voice, understanding, maintenance: the device and screen groups' pages
     # come with their plugins, and the test device has none
-    assert page.locator("nav .nav-advanced .nav-sub button.nav-fold").count() == 3
+    # (and Skill settings, when the test machine has skills with settingsmeta)
+    skill_settings = any(not p.builtin for p in pages_load().pages)
+    assert page.locator("nav .nav-advanced .nav-sub button.nav-fold").count() == 3 + skill_settings
     assert not _fold(page, "understanding").is_visible(), "Advanced folds its groups away"
     folded = _visible_nav(page)
     assert "/about" in folded and "/backup" in folded
