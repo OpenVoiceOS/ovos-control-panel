@@ -45,5 +45,7 @@
  "controls.cap.network.label": "Configuración Wi-Fi",
  "controls.cap.network.hint": "Busca redes Wi-Fi y conéctate a ellas con la extensión ovos-control-panel-network. Necesita este complemento, que funciona con el servicio de administración.",
  "controls.cap.ggwave.label": "Escucha de Enviar por sonido",
- "controls.cap.ggwave.hint": "Permite que el dispositivo oiga datos enviados por sonido desde la página Enviar por sonido."
+ "controls.cap.ggwave.hint": "Permite que el dispositivo oiga datos enviados por sonido desde la página Enviar por sonido.",
+ "controls.cap.meta": "{package} · {state@controls}",
+ "controls.cap.confirm": "¿Instalar {package}?"
 }

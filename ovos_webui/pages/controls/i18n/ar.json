@@ -45,5 +45,7 @@
  "controls.cap.network.label": "إعداد Wi-Fi",
  "controls.cap.network.hint": "ابحث عن شبكات Wi-Fi واتصل بها عبر الامتداد ovos-control-panel-network. يحتاج هذه الإضافة التي تعمل مع خدمة الإدارة.",
  "controls.cap.ggwave.label": "مستمع الإرسال عبر الصوت",
- "controls.cap.ggwave.hint": "يتيح للجهاز سماع البيانات المرسلة صوتيًا من صفحة الإرسال عبر الصوت."
+ "controls.cap.ggwave.hint": "يتيح للجهاز سماع البيانات المرسلة صوتيًا من صفحة الإرسال عبر الصوت.",
+ "controls.cap.meta": "{package} · {state@controls}",
+ "controls.cap.confirm": "تثبيت {package}؟"
 }

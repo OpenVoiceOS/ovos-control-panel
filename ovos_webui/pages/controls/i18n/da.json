@@ -45,5 +45,7 @@
  "controls.cap.network.label": "Wi-Fi-opsætning",
  "controls.cap.network.hint": "Søg efter og tilslut Wi-Fi-netværk med udvidelsen ovos-control-panel-network. Kræver dette plugin, som kører med admin-tjenesten.",
  "controls.cap.ggwave.label": "Lytter til Send med lyd",
- "controls.cap.ggwave.hint": "Lader enheden høre data, der sendes med lyd fra siden Send med lyd."
+ "controls.cap.ggwave.hint": "Lader enheden høre data, der sendes med lyd fra siden Send med lyd.",
+ "controls.cap.meta": "{package} · {state@controls}",
+ "controls.cap.confirm": "Installér {package}?"
 }
