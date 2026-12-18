@@ -755,17 +755,14 @@ def test_a_skill_with_settings_opens_its_settings_and_switch(signed_in_page, mak
 
 
 def test_voice_and_language_shows_the_everyday_settings(signed_in_page):
+    """A described page now (#373): the wake word, the voice and the language as forms, drawn by described.js."""
     page, url = signed_in_page
     page.goto(f"{url}/voice")
     page.wait_for_load_state("networkidle")
     assert page.locator("h1").inner_text() == "Voice and language"
-    page.wait_for_selector("#voice-body:not([hidden])")
-    assert page.locator("#wake_word-select").is_visible()
-    assert page.locator("#tts_module-select").is_visible()
-    assert page.locator("#lang-input").is_visible()
-    for n in page.locator(".voice-advanced").all():
-        assert n.is_hidden()
-    assert page.locator('#more-everyday a[href="/voice-all"]').is_visible()
+    page.wait_for_selector("#cp-page form, #cp-page select")
+    assert page.locator("#cp-page select").count() >= 3
+    assert page.get_by_text("Main language").first.is_visible()
 
 
 def test_all_voice_settings_shows_everything(signed_in_page):
@@ -785,7 +782,7 @@ def test_the_location_is_detected_on_the_voice_page(signed_in_page):
     page, url = signed_in_page
     page.goto(f"{url}/voice")
     page.wait_for_load_state("networkidle")
-    assert page.locator("#location-card").is_visible()
+    assert page.get_by_role("button", name="Detect my location").is_visible()
 
 
 def test_a_skill_from_find_more_can_be_looked_at_before_installing(signed_in_page):

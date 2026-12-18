@@ -1,0 +1,124 @@
+{
+ "controlpanel": 1,
+ "title": "nav.voice",
+ "heading": "voice.title",
+ "bus": "ovos.webui.voice.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "voice.intro"
+  },
+  {
+   "type": "text",
+   "heading": "voice.ww.title",
+   "text": "voice.ww.hint"
+  },
+  {
+   "type": "form",
+   "query": "ovos.webui.voice.get",
+   "save": {
+    "send": "ovos.webui.voice.set"
+   },
+   "fields": [
+    {
+     "name": "wake_word",
+     "label": "voice.ww.label",
+     "type": "select",
+     "options_from": {
+      "query": "ovos.webui.voice.get",
+      "items": "wake_words",
+      "value": "value",
+      "label": "label"
+     }
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "heading": "voice.tts.title",
+   "text": "voice.tts.hint"
+  },
+  {
+   "type": "form",
+   "query": "ovos.webui.voice.get",
+   "save": {
+    "send": "ovos.webui.voice.set"
+   },
+   "fields": [
+    {
+     "name": "tts_module",
+     "label": "voice.tts.primary",
+     "type": "select",
+     "options_from": {
+      "query": "ovos.webui.voice.get",
+      "items": "tts_modules",
+      "value": "value",
+      "label": "label"
+     }
+    },
+    {
+     "name": "tts_fallback",
+     "label": "voice.tts.fallback",
+     "type": "select",
+     "options_from": {
+      "query": "ovos.webui.voice.get",
+      "items": "tts_fallbacks",
+      "value": "value",
+      "label": "label"
+     }
+    }
+   ]
+  },
+  {
+   "type": "actions",
+   "actions": [
+    {
+     "label": "voice.tts.preview",
+     "send": "ovos.webui.voice.hear",
+     "done": "voice.tts.previewNote"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "heading": "voice.lang.title",
+   "text": "voice.lang.hint"
+  },
+  {
+   "type": "form",
+   "query": "ovos.webui.voice.get",
+   "save": {
+    "send": "ovos.webui.voice.set"
+   },
+   "fields": [
+    {
+     "name": "lang",
+     "label": "voice.lang.label",
+     "required": true,
+     "max_length": 20
+    },
+    {
+     "name": "secondary_langs",
+     "label": "voice.lang.secondary",
+     "max_length": 200
+    }
+   ]
+  },
+  {
+   "type": "actions",
+   "heading": "voice.location.title",
+   "actions": [
+    {
+     "label": "voice.location.button",
+     "send": "ovos.webui.voice.locate",
+     "done": "voice.location.hint"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "voice.restart",
+   "advanced": true
+  }
+ ]
+}
