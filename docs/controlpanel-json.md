@@ -155,6 +155,14 @@ Asks once, and shows the answer.
 | `refresh` | Ask again every so many seconds. |
 | `listen` | Instead of `query`: up to five of the page's messages that a plugin broadcasts and never answers (a sensor's readings). The panel keeps the latest message of each `key`, with `heard`, when it came, up to 200 rows, from the first time the page is read, and the list reads them every five seconds. |
 
+
+A list may say `"search": true`, or `"search": {"placeholder": label}`: a
+search box over its rows. What is typed goes with the list's query as
+`params.search` (up to 100 characters), so a plugin can search more than it
+lists – an index, a store – and the rows are matched in the page as well, by
+their title and text. A query that ignores it still works: the page narrows
+the rows itself.
+
 ### actions
 
 | Key | |

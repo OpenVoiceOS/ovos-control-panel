@@ -678,6 +678,23 @@
     "hide_empty": {
      "type": "boolean",
      "description": "Not shown while the list has no rows"
+    },
+    "search": {
+     "description": "A search box over the rows. What is typed goes with the query as params.search (up to 100 characters), and the rows are matched in the page as well. true, or {\"placeholder\": label}.",
+     "oneOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "placeholder": {
+         "$ref": "#/$defs/label"
+        }
+       },
+       "additionalProperties": false
+      }
+     ]
     }
    },
    "additionalProperties": false,

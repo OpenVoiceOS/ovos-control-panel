@@ -1017,3 +1017,5 @@ details.cp-advanced[open] > summary { margin-bottom: 1rem; }
 #cp-page .cp-job p.ok { color: var(--ok, #3ccf7a); }
 #cp-page .cp-job p.bad { color: var(--bad, #ff6b5e); }
 #cp-page .cp-job pre { white-space: pre-wrap; font-size: .85em; max-height: 12em; overflow: auto; }
+/* a list's search box (controlpanel.json "search") */
+#cp-page .cp-searched > input.cp-search { width: 100%; margin: 0 0 0.6rem; }

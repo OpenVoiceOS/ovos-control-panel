@@ -1,0 +1,91 @@
+{
+ "controlpanel": 1,
+ "title": "nav.skills",
+ "heading": "hdr.skills",
+ "bus": "ovos.webui.skills.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "skills.d.intro"
+  },
+  {
+   "type": "job",
+   "query": "ovos.webui.skills.job"
+  },
+  {
+   "type": "list",
+   "heading": "skills.tab.mine",
+   "query": "ovos.webui.skills.mine",
+   "items": "skills",
+   "key": "id",
+   "title": "{name}",
+   "text": "{description}",
+   "meta": "skills.d.meta",
+   "search": {
+    "placeholder": "skills.filter.placeholder"
+   },
+   "empty": "skills.none",
+   "actions": [
+    {
+     "label": "skills.enable.turnOff",
+     "send": "ovos.webui.skills.enable",
+     "data": {
+      "enabled": false
+     },
+     "when": "enabled",
+     "confirm": "skills.enable.confirmOff",
+     "secondary": true
+    },
+    {
+     "label": "skills.enable.turnOn",
+     "send": "ovos.webui.skills.enable",
+     "data": {
+      "enabled": true
+     },
+     "when": "!enabled"
+    },
+    {
+     "label": "skills.action.update",
+     "send": "ovos.webui.skills.update",
+     "when": "latest",
+     "confirm": "skills.d.confirmUpdate"
+    },
+    {
+     "label": "skills.action.remove",
+     "send": "ovos.webui.skills.remove",
+     "when": "package",
+     "confirm": "skills.d.confirmRemove"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "heading": "skills.tab.find",
+   "query": "ovos.webui.skills.find",
+   "items": "results",
+   "key": "name",
+   "title": "{name}",
+   "meta": "skills.d.findmeta",
+   "search": {
+    "placeholder": "skills.find.placeholder"
+   },
+   "empty": "skills.d.nothing",
+   "actions": [
+    {
+     "label": "plugins.button.install",
+     "send": "ovos.webui.skills.install",
+     "confirm": "skills.d.confirmInstall"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "skills.d.more",
+   "advanced": true,
+   "link": {
+    "url": "https://openvoiceos.github.io/beta-technical-manual/skill-settings/",
+    "label": "foot.manual"
+   }
+  }
+ ]
+}

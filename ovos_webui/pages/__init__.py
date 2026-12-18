@@ -84,7 +84,7 @@ MAX_STRINGS = 256 * 1024
 #: source tree that was never installed, so its entry points are not known.
 BUILTIN = (
     "dashboard", "setup", "tryit", "controls", "voice", "skills", "backup",
-    "about", "voice_all", "servers", "translate", "intents", "transformers", "personas",
+    "about", "voice_all", "skills_all", "servers", "translate", "intents", "transformers", "personas",
     "plugins", "settings", "panel",
     "sound",
 )

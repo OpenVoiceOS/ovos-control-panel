@@ -66,5 +66,19 @@
  "skills.by": "من",
  "skills.version": "الإصدار",
  "skills.released": "صدرت في",
- "skills.ownPage": "لها صفحة خاصة بها في القائمة:"
+ "skills.ownPage": "لها صفحة خاصة بها في القائمة:",
+ "skills.d.intro": "ما يستطيع جهازك فعله، والمهارات التي تفعله. أوقف مهارة أو حدّثها أو أزلها من هنا؛ إعدادات المهارة موجودة في إعدادات المهارات في القائمة.",
+ "skills.d.state.on": "مفعّلة",
+ "skills.d.state.off": "متوقفة",
+ "skills.d.state.on_new": "مفعّلة · تحديث إلى {latest}",
+ "skills.d.state.off_new": "متوقفة · تحديث إلى {latest}",
+ "skills.d.confirmUpdate": "تحديث هذه المهارة؟",
+ "skills.d.confirmRemove": "إزالة هذه المهارة من الجهاز؟ تُحفظ إعداداتها وتعود إذا ثبّتها مرة أخرى.",
+ "skills.d.confirmInstall": "تثبيت هذه المهارة على الجهاز؟ تعمل بعد إعادة تشغيل خدمات OVOS.",
+ "skills.d.where.release": "ضمن إصدار OVOS",
+ "skills.d.where.pypi": "على PyPI",
+ "skills.d.nothing": "لا شيء لإضافته هنا. ابحث عن اسم للبحث في كل PyPI.",
+ "skills.d.more": "بدون بحث، يعرض «اعثر على المزيد» مهارات إصدار OVOS غير المثبتة؛ والبحث يشمل كل PyPI. «كل شيء عن المهارات» فيه تفاصيل المهارة وإعداداتها بصيغة JSON.",
+ "skills.d.meta": "{state@skills.d.state}",
+ "skills.d.findmeta": "{where@skills.d.where}"
 }

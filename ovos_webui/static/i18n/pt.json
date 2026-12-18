@@ -144,6 +144,7 @@
  "nav.needs.install": "Instale-o na página Plugins",
  "skills.badge.off": "desligada",
  "nav.voiceAll": "Todas as definições de voz",
+ "nav.skillsAll": "Tudo sobre as skills",
  "install.checking": "A verificar o que instalar {name} mudaria…",
  "install.downgrades": "Isto mudaria estes pacotes instalados para versões anteriores:",
  "install.anyway": "Isso pode fazer com que partes do OpenVoiceOS deixem de funcionar. Instalar mesmo assim?",
@@ -246,5 +247,6 @@
  "job.upgrade.failed": "Não foi possível atualizar {package}.",
  "job.uninstall.running": "A remover {package} …",
  "job.uninstall.done": "{package} foi removido.",
- "job.uninstall.failed": "Não foi possível remover {package}."
+ "job.uninstall.failed": "Não foi possível remover {package}.",
+ "common.search": "Pesquisar"
 }
