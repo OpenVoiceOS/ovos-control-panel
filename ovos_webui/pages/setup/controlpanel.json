@@ -1,0 +1,113 @@
+{
+ "controlpanel": 1,
+ "title": "nav.setup",
+ "heading": "hdr.setup",
+ "bus": "ovos.webui.setup.",
+ "blocks": [
+  {
+   "type": "status",
+   "heading": "setup.d.token",
+   "query": "ovos.webui.setup.get",
+   "rows": [
+    {
+     "text": "setup.token.intro"
+    },
+    {
+     "text": "setup.d.token.set",
+     "when": "has_token"
+    },
+    {
+     "text": "setup.d.token.none",
+     "when": "no_token"
+    }
+   ]
+  },
+  {
+   "type": "form",
+   "heading": "setup.d.language",
+   "query": "ovos.webui.setup.get",
+   "save": {
+    "send": "ovos.webui.setup.language",
+    "label": "setup.save"
+   },
+   "fields": [
+    {
+     "name": "lang",
+     "label": "setup.lang.label",
+     "type": "select",
+     "options_from": {
+      "query": "ovos.webui.setup.get",
+      "items": "langs",
+      "value": "value",
+      "label": "label"
+     }
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "heading": "setup.d.voice",
+   "query": "ovos.webui.setup.recommended",
+   "items": "plugins",
+   "key": "module",
+   "title": "{module}",
+   "text": "{section}",
+   "meta": "setup.d.recState",
+   "empty": "setup.d.noRecommended",
+   "actions": [
+    {
+     "label": "setup.d.install",
+     "send": "ovos.webui.setup.install",
+     "when": "!installed",
+     "confirm": "setup.d.confirmInstall"
+    }
+   ]
+  },
+  {
+   "type": "job",
+   "heading": "setup.d.voice.job",
+   "query": "ovos.webui.setup.job"
+  },
+  {
+   "type": "form",
+   "heading": "setup.d.speak",
+   "save": {
+    "send": "ovos.webui.setup.speak",
+    "label": "setup.speak.button"
+   },
+   "fields": [
+    {
+     "name": "text",
+     "label": "setup.speak.label",
+     "max_length": 500,
+     "required": true,
+     "default": "hello, I am your assistant"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "heading": "setup.d.tryit",
+   "text": "setup.d.tryit.text"
+  },
+  {
+   "type": "status",
+   "heading": "setup.d.wake",
+   "query": "ovos.webui.setup.wake",
+   "refresh": 3,
+   "rows": [
+    {
+     "text": "setup.d.wake.say"
+    },
+    {
+     "text": "setup.d.wake.heard",
+     "when": "heard"
+    },
+    {
+     "text": "setup.d.wake.not",
+     "when": "not_heard"
+    }
+   ]
+  }
+ ]
+}

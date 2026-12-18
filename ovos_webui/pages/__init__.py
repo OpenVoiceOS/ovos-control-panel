@@ -694,6 +694,14 @@ def _parse_own_described(desc: dict, module: str, version: str) -> tuple[Page, l
     page.needs = tuple(desc.get("needs") or ())
     # the page's own API stays as it was (scripts, older screens): /api/backup, /api/restore …
     page.routes = desc.get("routes")
+    if desc.get("html"):
+        # a page the browser shows as it always has (the Setup guide, which puts its own
+        # steps and a distribution's together), while a device's screen draws the description
+        raw_html = _resource(module, desc["html"]).read_bytes()
+        if len(raw_html) > MAX_HTML:
+            raise PageError("the page's HTML is too large")
+        page.html = raw_html.decode("utf-8")
+        page.fragment = not page.html.lstrip()[:15].lower().startswith("<!doctype")
     page.group = desc.get("group", page.group)
     page.order = desc.get("order", page.order)
     page.icon = _icon(module, desc.get("icon"))
