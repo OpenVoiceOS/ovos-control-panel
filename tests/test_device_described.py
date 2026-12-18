@@ -1,6 +1,5 @@
 """Device as a described page (#373): volume, microphone, power and companion
 plugins, answered in the panel itself."""
-from ovos_bus_client.message import Message
 
 
 def signed(client):
