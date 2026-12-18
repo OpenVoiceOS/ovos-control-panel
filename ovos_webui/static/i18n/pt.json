@@ -145,6 +145,7 @@
  "skills.badge.off": "desligada",
  "nav.voiceAll": "Todas as definições de voz",
  "nav.skillsAll": "Tudo sobre as skills",
+ "nav.pluginsAll": "Tudo sobre os plugins",
  "install.checking": "A verificar o que instalar {name} mudaria…",
  "install.downgrades": "Isto mudaria estes pacotes instalados para versões anteriores:",
  "install.anyway": "Isso pode fazer com que partes do OpenVoiceOS deixem de funcionar. Instalar mesmo assim?",

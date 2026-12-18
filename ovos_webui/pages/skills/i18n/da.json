@@ -80,5 +80,6 @@
  "skills.d.nothing": "Intet at tilføje her. Søg efter et navn for at lede på hele PyPI.",
  "skills.d.more": "Uden søgning viser Find flere de skills i OVOS-udgivelsen, der ikke er installeret; en søgning leder på hele PyPI. Alt om skills har en skills detaljer og dens indstillinger som JSON.",
  "skills.d.meta": "{state@skills.d.state}",
- "skills.d.findmeta": "{where@skills.d.where}"
+ "skills.d.findmeta": "{where@skills.d.where}",
+ "skills.d.where.store": "I butikken"
 }

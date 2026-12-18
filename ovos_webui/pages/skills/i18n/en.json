@@ -80,5 +80,6 @@
  "skills.d.nothing": "Nothing to add here. Search for a name to look on all of PyPI.",
  "skills.d.more": "Without a search, Find more shows the skills in the OVOS release that aren't installed; a search looks on all of PyPI. All about skills has a skill's details and its settings as JSON.",
  "skills.d.meta": "{state@skills.d.state}",
- "skills.d.findmeta": "{where@skills.d.where}"
+ "skills.d.findmeta": "{where@skills.d.where}",
+ "skills.d.where.store": "In the store"
 }

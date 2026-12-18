@@ -104,16 +104,19 @@ def remove(data: dict, r=None) -> dict[str, Any]:
 
 
 def find(data: dict, r=None) -> dict[str, Any]:
-    """Skills to add: without a search, those in the OVOS release the device
-    follows; with one, everything on PyPI whose name has it. Installed ones are
-    left out – they are in the list above."""
-    from ovos_webui import pypi
+    """Skills to add: from the distribution's store when one is set, else
+    without a search those in the OVOS release the device follows and with one
+    everything on PyPI whose name has it. Installed ones are left out – they
+    are in the list above."""
+    from ovos_webui.pages.plugins.answers import where
     q = str(data.get("search") or "").strip()[:100]
     try:
-        found = pypi.search(query=q, kind="skill", only_release=not q, limit=60)
+        found = where(q, "skill")
     except LookupError:
         return {"results": []}
-    rows = [{"name": x["name"], "where": "release" if x.get("in_release") else "pypi"}
+    rows = [{"name": x["name"], "title": (x.get("store") or {}).get("name") or x["name"],
+             "description": (x.get("store") or {}).get("description") or "",
+             "where": "store" if x.get("store") else ("release" if x.get("in_release") else "pypi")}
             for x in found.get("results") or [] if not x.get("installed")]
     return {"results": rows[:40], "offline": bool(found.get("offline"))}
 
