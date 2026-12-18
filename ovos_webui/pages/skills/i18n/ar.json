@@ -80,5 +80,6 @@
  "skills.d.nothing": "لا شيء لإضافته هنا. ابحث عن اسم للبحث في كل PyPI.",
  "skills.d.more": "بدون بحث، يعرض «اعثر على المزيد» مهارات إصدار OVOS غير المثبتة؛ والبحث يشمل كل PyPI. «كل شيء عن المهارات» فيه تفاصيل المهارة وإعداداتها بصيغة JSON.",
  "skills.d.meta": "{state@skills.d.state}",
- "skills.d.findmeta": "{where@skills.d.where}"
+ "skills.d.findmeta": "{where@skills.d.where}",
+ "skills.d.where.store": "في المتجر"
 }

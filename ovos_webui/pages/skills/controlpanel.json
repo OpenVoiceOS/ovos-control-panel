@@ -64,7 +64,7 @@
    "query": "ovos.webui.skills.find",
    "items": "results",
    "key": "name",
-   "title": "{name}",
+   "title": "{title}",
    "meta": "skills.d.findmeta",
    "search": {
     "placeholder": "skills.find.placeholder"
@@ -76,7 +76,8 @@
      "send": "ovos.webui.skills.install",
      "confirm": "skills.d.confirmInstall"
     }
-   ]
+   ],
+   "text": "{description}"
   },
   {
    "type": "text",

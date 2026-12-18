@@ -1,0 +1,199 @@
+{
+ "controlpanel": 1,
+ "title": "nav.plugins",
+ "heading": "hdr.plugins",
+ "bus": "ovos.webui.plugins.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "plugins.what"
+  },
+  {
+   "type": "job",
+   "query": "ovos.webui.plugins.job"
+  },
+  {
+   "type": "status",
+   "heading": "plugins.updates.title",
+   "query": "ovos.webui.plugins.updates",
+   "text": "plugins.d.updates",
+   "rows": [
+    {
+     "text": "plugins.updates.offline",
+     "when": "offline"
+    }
+   ],
+   "actions": [
+    {
+     "label": "plugins.updates.recheck",
+     "send": "ovos.webui.plugins.recheck",
+     "secondary": true,
+     "done": "plugins.d.checking"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "query": "ovos.webui.plugins.updates",
+   "items": "packages",
+   "key": "name",
+   "hide_empty": true,
+   "title": "{name}",
+   "meta": "plugins.d.newer",
+   "actions": [
+    {
+     "label": "plugins.button.upgrade",
+     "send": "ovos.webui.plugins.upgrade",
+     "confirm": "plugins.d.confirmUpgrade"
+    }
+   ]
+  },
+  {
+   "type": "status",
+   "heading": "plugins.channel.label",
+   "query": "ovos.webui.plugins.channel",
+   "text": "plugins.d.channelNow",
+   "rows": [
+    {
+     "text": "plugins.channel.hint"
+    },
+    {
+     "text": "plugins.channel.notFollowing",
+     "when": "behind"
+    },
+    {
+     "label": "plugins.channel.custom",
+     "value": "{custom}",
+     "when": "custom"
+    }
+   ],
+   "actions": [
+    {
+     "label": "plugins.channel.makeFollow",
+     "send": "ovos.webui.plugins.channel",
+     "data": {
+      "follow": true
+     },
+     "when": "behind",
+     "done": "plugins.channel.savedRestart"
+    },
+    {
+     "label": "plugins.channel.stable",
+     "send": "ovos.webui.plugins.channel",
+     "data": {
+      "channel": "stable"
+     },
+     "when": "alpha",
+     "secondary": true,
+     "done": "plugins.channel.savedRestart"
+    },
+    {
+     "label": "plugins.channel.alpha",
+     "send": "ovos.webui.plugins.channel",
+     "data": {
+      "channel": "alpha"
+     },
+     "when": "stable",
+     "secondary": true,
+     "done": "plugins.channel.savedRestart"
+    },
+    {
+     "label": "about.power_restart",
+     "send": "ovos.webui.plugins.restart",
+     "secondary": true,
+     "confirm": "about.power_confirm_restart",
+     "done": "about.power_sent"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "heading": "plugins.recommended.title",
+   "query": "ovos.webui.plugins.recommended",
+   "items": "plugins",
+   "key": "module",
+   "title": "{module}",
+   "text": "{section}",
+   "meta": "plugins.d.recState",
+   "empty": "plugins.d.noRecommended",
+   "actions": [
+    {
+     "label": "plugins.d.install",
+     "send": "ovos.webui.plugins.install",
+     "when": "!installed",
+     "confirm": "plugins.d.confirmInstall"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "heading": "plugins.find.title",
+   "query": "ovos.webui.plugins.find",
+   "items": "results",
+   "key": "name",
+   "title": "{title}",
+   "meta": "plugins.d.findMeta",
+   "search": {
+    "placeholder": "plugins.search.placeholder"
+   },
+   "filter": {
+    "by": "kind",
+    "label": "plugins.kind.label",
+    "all": "plugins.kind.any"
+   },
+   "empty": "plugins.d.nothing",
+   "actions": [
+    {
+     "label": "plugins.d.install",
+     "send": "ovos.webui.plugins.install",
+     "when": "!installed",
+     "confirm": "plugins.d.confirmInstall"
+    },
+    {
+     "label": "plugins.button.remove",
+     "send": "ovos.webui.plugins.remove",
+     "when": "installed",
+     "confirm": "plugins.d.confirmRemove"
+    }
+   ],
+   "text": "{description}"
+  },
+  {
+   "type": "status",
+   "heading": "plugins.conflicts.summary",
+   "query": "ovos.webui.plugins.conflicts",
+   "advanced": true,
+   "rows": [
+    {
+     "text": "plugins.conflicts.ok",
+     "when": "ok"
+    },
+    {
+     "text": "plugins.conflicts.bad",
+     "when": "bad"
+    },
+    {
+     "text": "plugins.conflicts.hint",
+     "when": "bad"
+    },
+    {
+     "text": "plugins.conflicts.envCaveat"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "query": "ovos.webui.plugins.conflicts",
+   "items": "lines",
+   "key": "line",
+   "title": "{line}",
+   "hide_empty": true,
+   "advanced": true
+  },
+  {
+   "type": "text",
+   "text": "plugins.d.more",
+   "advanced": true
+  }
+ ]
+}

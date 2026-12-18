@@ -53,7 +53,10 @@ def test_find_more_searches_the_release_without_a_search_and_pypi_with_one(skill
         return {"results": [{"name": "ovos-skill-c", "installed": False, "in_release": True},
                             {"name": "ovos-skill-a", "installed": True, "in_release": True}]}
     monkeypatch.setattr(pypi, "search", search)
-    assert skills.find({})["results"] == [{"name": "ovos-skill-c", "where": "release"}]
+    from ovos_webui import stores
+    monkeypatch.setattr(stores, "configured", lambda: [])
+    assert skills.find({})["results"] == [{"name": "ovos-skill-c", "title": "ovos-skill-c", "description": "",
+                                           "where": "release"}]
     skills.find({"search": " jokes "})
     assert seen == [("", "skill", True), ("jokes", "skill", False)]
 
@@ -77,3 +80,48 @@ def test_the_skills_page_is_described_and_all_about_skills_keeps_the_old_one():
     by = {p.id: p for p in reg.pages}
     assert by["skills"].described and "#skilllist" not in by["skills"].html
     assert "skilllist" in by["skills-all"].html and by["skills-all"].group == "maintenance"
+
+
+# ── Plugins (#373) ────────────────────────────────────────────────────────────
+def test_plugins_find_looks_in_the_distributions_store_first(monkeypatch):
+    from ovos_webui import configio, pypi, stores
+    from ovos_webui.pages.plugins import answers
+    seen = []
+
+    def search(query="", kind="", only_release=False, store=None, lang="", limit=200, **_):
+        seen.append((query, kind, only_release, store))
+        return {"results": [{"name": "ovos-tts-plugin-x", "kind": "tts", "installed": False,
+                             "store": {"name": "X voice", "description": "a voice"}},
+                            {"name": "ovos-skill-y", "kind": "skill", "installed": False}]}
+    monkeypatch.setattr(pypi, "search", search)
+    monkeypatch.setattr(configio, "read_merged_config", lambda: {"lang": "da-dk"})
+    monkeypatch.setattr(stores, "configured", lambda: [{"name": "Emkay Store"}])
+    rows = answers.find({"search": "voice"})["results"]
+    assert [r["name"] for r in rows] == ["ovos-tts-plugin-x"] and rows[0]["title"] == "X voice"
+    assert seen[-1] == ("voice", "", False, 0)
+    monkeypatch.setattr(stores, "configured", lambda: [])
+    answers.find({})
+    assert seen[-1] == ("", "", True, None)
+
+
+def test_plugins_channel_says_when_installs_dont_follow_it(monkeypatch):
+    from ovos_webui import updates
+    from ovos_webui.pages.plugins import answers
+    written = []
+    monkeypatch.setattr(updates, "release_channel", lambda: "alpha")
+    monkeypatch.setattr(updates, "installer_follows", lambda: {"follows": False, "custom": None})
+    monkeypatch.setattr(updates, "set_release_channel", lambda c, bus=None: written.append(c))
+    got = answers.channel({})
+    assert got["alpha"] and got["behind"] and not got["custom"]
+    answers.channel({"follow": True})
+    assert written == ["alpha"]
+    with pytest.raises(ValueError):
+        answers.channel({"channel": "beta"})
+
+
+def test_plugins_install_refuses_a_skill(monkeypatch):
+    from ovos_webui import pypi
+    from ovos_webui.pages.plugins import answers
+    monkeypatch.setattr(pypi, "classify", lambda name: "skill")
+    with pytest.raises(ValueError, match="Skills page"):
+        answers.install({"name": "ovos-skill-y"})

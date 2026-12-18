@@ -648,7 +648,7 @@ def test_the_plugins_page_puts_the_installer_on_the_channel(signed_in_page):
 
     page.route("**/api/updates/channel", channel)
     try:
-        page.goto(f"{url}/plugins")
+        page.goto(f"{url}/plugins-all")
         page.locator("#installer-off").wait_for()
         assert page.locator("#restart-row").is_hidden()
         page.click("#installer-fix")
@@ -666,7 +666,7 @@ def test_the_plugins_page_names_a_constraints_file_chosen_by_hand(signed_in_page
         "channel": "stable", "channels": ["stable", "alpha"],
         "installer": {"follows": False, "custom": "/home/ovos/mine.txt"}})
     try:
-        page.goto(f"{url}/plugins")
+        page.goto(f"{url}/plugins-all")
         page.locator("#installer-custom").wait_for()
         assert page.locator("#installer-custom-file").inner_text() == "/home/ovos/mine.txt"
         assert page.locator("#installer-off").is_hidden()
@@ -947,7 +947,7 @@ def test_a_store_comes_first_and_is_chosen(signed_in_page):
     page, url = signed_in_page
     _json_route(page, "**/api/stores", {"stores": [{"name": "Mydistro"}]})
     try:
-        for path in ("/skills-all#find", "/plugins"):
+        for path in ("/skills-all#find", "/plugins-all"):
             page.goto(url + path)
             page.wait_for_function("() => document.querySelector('#from option[value=\"store:0\"]')")
             values = page.eval_on_selector_all("#from option", "os => os.map(o => o.value)")
@@ -978,3 +978,16 @@ def test_the_skills_page_is_described_with_a_search_over_the_skills(signed_in_pa
     # All about skills keeps the page as it was
     page.goto(f"{url}/skills-all")
     page.wait_for_selector("#skilllist")
+
+
+def test_the_plugins_page_is_described(signed_in_page):
+    """Plugins (#373): updates, the release channel, recommended plugins and
+    a search, described so a device's own screen draws it too; All about
+    plugins keeps the page as it was."""
+    page, url = signed_in_page
+    page.goto(f"{url}/plugins")
+    page.wait_for_selector("#cp-page .cp-searched input.cp-search")
+    headings = page.locator("#cp-page h2").all_inner_texts()
+    assert any("Release channel" in h for h in headings), headings
+    page.goto(f"{url}/plugins-all")
+    page.wait_for_selector("#recommended")
