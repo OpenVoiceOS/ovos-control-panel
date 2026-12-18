@@ -1,0 +1,45 @@
+{
+  "controlpanel": 1,
+  "title": "nav.backup",
+  "heading": "hdr.backup",
+  "bus": "ovos.webui.backup.",
+  "blocks": [
+    {"type": "text", "heading": "backup.save_heading", "text": "backup.cp.save_text"},
+    {"type": "actions", "actions": [
+      {"label": "backup.cp.download_settings", "download": "ovos.webui.backup.settings", "privileged": true,
+       "lock": "optional", "file": {"data": "file", "name": "{name}", "type": "application/gzip"}},
+      {"label": "backup.cp.download_everything", "download": "ovos.webui.backup.everything", "privileged": true,
+       "lock": "required", "file": {"data": "file", "name": "{name}", "type": "application/gzip"}}
+    ]},
+    {"type": "text", "heading": "backup.restore_heading", "text": "backup.cp.restore_text"},
+    {"type": "upload", "send": "ovos.webui.backup.peek", "accept": [".gz", ".tgz"], "max_mb": 16, "unlock": true},
+    {"type": "status", "heading": "backup.cp.in_file", "query": "ovos.webui.backup.pending", "show": "pending",
+     "rows": [
+       {"label": "backup.cp.kind", "value": "{what@backup.cp.what}"},
+       {"label": "backup.cp.made", "value": "{made:time}", "when": "made"},
+       {"label": "backup.cp.file", "value": "{name}", "when": "name"},
+       {"label": "backup.cp.config", "text": "backup.cp.yes", "when": "config"},
+       {"label": "backup.cp.skills", "value": "{skills}", "when": "skills"},
+       {"label": "backup.cp.config_files", "value": "{config_files}", "when": "config_files"},
+       {"label": "backup.cp.data_files", "value": "{data_files}", "when": "data_files"},
+       {"label": "backup.peek_missing", "value": "{missing}", "when": "missing"}
+     ],
+     "actions": [
+       {"label": "backup.restore_button", "send": "ovos.webui.backup.restore", "confirm": "backup.cp.confirm_restore"},
+       {"label": "backup.cp.other_file", "send": "ovos.webui.backup.drop"}
+     ]},
+    {"type": "status", "heading": "backup.cp.restored_heading", "query": "ovos.webui.backup.pending", "show": "done",
+     "text": "backup.cp.restored",
+     "rows": [
+       {"label": "backup.cp.missing", "value": "{missing}", "when": "missing"},
+       {"text": "backup.cp.not_live", "when": "not_live"}
+     ],
+     "actions": [{"label": "backup.cp.close", "send": "ovos.webui.backup.drop"}]},
+    {"type": "list", "heading": "backup.history_heading", "advanced": true, "query": "ovos.webui.backup.history",
+     "key": "id", "title": "{file}", "text": "{target}", "meta": "backup.cp.saved", "empty": "backup.history_empty",
+     "actions": [
+       {"label": "backup.revert_button", "send": "ovos.webui.backup.revert", "confirm": "backup.confirm_revert",
+        "done": "backup.reverted"}
+     ]}
+  ]
+}

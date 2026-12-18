@@ -71,7 +71,8 @@ OWN_DIST = "ovos-control-panel"
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 _PATH_RE = re.compile(r"^/[a-z0-9/_-]*$")
 _KNOWN = {"api_version", "id", "path", "title", "heading", "group", "groups", "order",
-          "needs", "icon", "html", "assets", "i18n", "routes", "uploads", "manual"}
+          "needs", "icon", "html", "assets", "i18n", "routes", "uploads", "manual",
+          "described", "answers"}
 #: The largest upload a page may ask for, per request.
 MAX_PAGE_UPLOAD = 64 * 1024 * 1024
 _LANG_RE = re.compile(r"^[a-z]{2,3}(-[a-z0-9]{2,8})?$")
@@ -425,6 +426,8 @@ def parse(desc: Any, module: str, package: str, version: str, builtin: bool) -> 
     if unknown:
         LOG.info("page %s: ignoring fields this panel does not know: %s",
                  desc.get("id"), ", ".join(sorted(unknown)))
+    if builtin and desc.get("described"):
+        return _parse_own_described(desc, module, version)
     pid = desc.get("id")
     if not isinstance(pid, str) or not _ID_RE.match(pid):
         raise PageError(f"not a page id: {pid!r}")
@@ -583,14 +586,15 @@ def _own_skill_id(package: str) -> str | None:
     return names.pop() if len(names) == 1 else None
 
 
-def parse_described(found: Any, package: str, version: str) -> tuple[Page, list]:
+def parse_described(found: Any, package: str, version: str, own: bool = False,
+                    strings: dict[str, dict[str, str]] | None = None) -> tuple[Page, list]:
     """Check a controlpanel.json and turn it into a :class:`Page`."""
     data = found.data
     try:
         page_data, refs = described.check(data, package, skill_id=_own_skill_id(package),
                                           config_roots=described.config_roots(package),
                                           modules=described.plugin_modules(package),
-                                          by_panel=bool(getattr(found, "by_panel", False)))
+                                          by_panel=bool(getattr(found, "by_panel", False)), own=own)
     except described.DescribedError as e:
         raise PageError(str(e)) from e
     pid = data.get("id")
@@ -623,7 +627,8 @@ def parse_described(found: Any, package: str, version: str) -> tuple[Page, list]
     needs = data.get("needs") or [package]
     if isinstance(needs, str) or not all(isinstance(n, str) and n for n in needs):
         raise PageError("needs must be a list of package names")
-    strings = described.strings(found.root)
+    if strings is None:
+        strings = described.strings(found.root)
     english = described.english(page_data, strings)
     groups = []
     for raw in data.get("groups") or ():
@@ -658,6 +663,45 @@ def parse_described(found: Any, package: str, version: str) -> tuple[Page, list]
                 uploads={f"/api/cp/{pid}/upload": max(b["max_mb"] for b in page_data["blocks"]
                                                       if b["type"] == "upload") * 1024 * 1024 + 64 * 1024}
                 if any(b["type"] == "upload" for b in page_data["blocks"]) else {})
+    return page, groups
+
+
+def _parse_own_described(desc: dict, module: str, version: str) -> tuple[Page, list]:
+    """One of the panel's own pages described in a controlpanel.json, as a
+    skill's page is – so any screen that draws those (ovos-gui-web on a
+    device) draws it too. Its messages (``ovos.webui.<page>.…``) are answered
+    in the panel itself (``answers``), never over the bus."""
+    try:
+        data = json.loads(_resource(module, desc["described"]).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise PageError(f"{desc['described']} is not JSON: {e}") from e
+    if not isinstance(data, dict):
+        raise PageError(f"{desc['described']} is not a page")
+    data = {**data, "id": desc["id"], "path": desc.get("path") or "/" + desc["id"]}
+    data.pop("icon", None)
+    found = described.Found(package=OWN_DIST, version=version, module=module,
+                            root=Path(str(resources.files(module))), data=data)
+    answers = desc.get("answers") or {}
+    if not isinstance(answers, dict) or not all(callable(f) for f in answers.values()):
+        raise PageError("answers map the page's messages to functions")
+    page, groups = parse_described(found, OWN_DIST, version, own=True,
+                                   strings=_strings(_folder(module, desc.get("i18n"))))
+    for msg in answers:
+        if not msg.startswith(page.described["bus"] or "-"):
+            raise PageError(f"{msg} is not one of the page's messages")
+    described.answer_here(answers)
+    page.builtin = True
+    page.needs = tuple(desc.get("needs") or ())
+    # the page's own API stays as it was (scripts, older screens): /api/backup, /api/restore …
+    page.routes = desc.get("routes")
+    page.group = desc.get("group", page.group)
+    page.order = desc.get("order", page.order)
+    page.icon = _icon(module, desc.get("icon"))
+    page.module = module
+    if desc.get("title"):
+        page.key, page.label = _title(desc["title"])
+    if desc.get("heading"):
+        page.heading_key, page.heading = _title(desc["heading"])
     return page, groups
 
 
@@ -981,8 +1025,9 @@ def mount_routes(reg: Registry, make: Callable[[Page], Routes], taken: set[tuple
             for route in router.routes:
                 for method in getattr(route, "methods", None) or ():
                     mine.add((method, route.path))
+        # a described page's upload is the shared routes' (/api/cp/<id>/upload), not its own
         undeclared = sorted(p for p in page.uploads
-                            if not any(path == p for _, path in mine))
+                            if not any(path == p for _, path in mine) and not p.startswith("/api/cp/"))
         if undeclared:
             reg.drop(page, "uploads names routes it does not add: " + ", ".join(undeclared))
             continue

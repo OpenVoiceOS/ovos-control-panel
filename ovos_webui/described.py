@@ -66,7 +66,26 @@ _CONFIG_RE = re.compile(r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_.-]+)*$")
 #: What a download may be.
 DOWNLOAD_TYPES = frozenset({"audio/midi", "audio/mpeg", "audio/ogg", "audio/wav", "audio/flac",
                             "application/pdf", "text/plain", "application/json", "image/png",
-                            "image/jpeg", "image/webp", "application/epub+zip", "text/csv"})
+                            "image/jpeg", "image/webp", "application/epub+zip", "text/csv",
+                            "application/gzip"})
+#: What a locked file is called: name.ovosbackup, as the backup page always named it (#209).
+LOCKED_ENDING = ".ovosbackup"
+#: A download may be locked with a passphrase in the browser before it is saved.
+LOCKS = ("optional", "required")
+#: The prefix of the panel's own described pages, answered in the panel itself (answer_here).
+OWN_BUS = "ovos.webui."
+#: Message type -> the panel's own answer, for its own described pages: no bus, no skill.
+ANSWERED_HERE: dict[str, Any] = {}
+
+
+def answer_here(handlers: dict[str, Any]) -> None:
+    """The panel answers these messages of its own pages itself (``ovos.webui.…``):
+    each a function of the message's data returning the answer's data. One that
+    raises ValueError or LookupError is answered as an error."""
+    for msg, fn in handlers.items():
+        if not msg.startswith(OWN_BUS):
+            raise ValueError(f"only the panel's own messages are answered here, not {msg}")
+        ANSWERED_HERE[msg] = fn
 #: An action whose message says one of these asks before it runs.
 DESTRUCTIVE = ("delete", "remove", "forget", "reset", "wipe", "erase")
 MAX_VALUE = 2000
@@ -528,7 +547,7 @@ def _when(raw: Any, where: str) -> str | None:
 
 
 class _Checker:
-    def __init__(self, data: dict, package: str, by_panel: bool = False):
+    def __init__(self, data: dict, package: str, by_panel: bool = False, own: bool = False):
         self.data = data
         self.package = package
         # a page the panel brings may name the messages a plugin already
@@ -546,8 +565,10 @@ class _Checker:
         self.prefix = data.get("bus")
         if self.prefix is None and self.messages:
             return
+        # the panel's own pages, and only they, use its own prefix: answered in the panel (answer_here)
+        mine = own and isinstance(self.prefix, str) and self.prefix.startswith(OWN_BUS)
         if not isinstance(self.prefix, str) or not _BUS_RE.match(self.prefix) \
-                or self.prefix.startswith(RESERVED_BUS):
+                or (self.prefix.startswith(RESERVED_BUS) and not mine):
             raise DescribedError(f"bus must be the page's own prefix, like 'ovos.jamband.', "
                                  f"not {self.prefix!r}")
 
@@ -575,6 +596,11 @@ class _Checker:
             out["file"] = {"data": _field_name(spec.get("data", "data"), where),
                            "name": str(spec.get("name") or "download")[:200], "type": kind}
             out["privileged"] = bool(raw.get("privileged", False))
+            if raw.get("lock") is not None:
+                # locked with a passphrase in the browser before it is saved; the device never sees it
+                if raw["lock"] not in LOCKS:
+                    raise DescribedError(f"{where}: lock is one of {list(LOCKS)}")
+                out["lock"] = raw["lock"]
         else:
             out["send"] = self.message(raw.get("send"), where)
             out["privileged"] = bool(raw.get("privileged", True))
@@ -895,6 +921,14 @@ class _Checker:
                     raise DescribedError(f"{where}: the field is an object")
                 out["field"] = {"name": _field_name(f.get("name"), where), "label": _label(f.get("label"), where),
                                 "max_length": min(int(f.get("max_length", 200)), 300)}
+            if raw.get("unlock") is not None:
+                # a file locked with a passphrase (a download's lock) is opened in the browser first
+                if not isinstance(raw["unlock"], bool):
+                    raise DescribedError(f"{where}: unlock is true or false")
+                if raw["unlock"]:
+                    out["unlock"] = True
+                    if LOCKED_ENDING not in out["accept"]:
+                        out["accept"] = sorted({*out["accept"], LOCKED_ENDING})
             out["privileged"] = True
             self.refs[ref + ".upload"] = {"kind": "upload", "block": out}
         if kind == "choice":
@@ -916,7 +950,7 @@ class _Checker:
 def check(data: Any, package: str, skill_id: str | None = None,
           config_roots: list[str] | None = None,
           modules: dict[str, list[str]] | None = None,
-          by_panel: bool = False) -> tuple[dict, dict[str, dict]]:
+          by_panel: bool = False, own: bool = False) -> tuple[dict, dict[str, dict]]:
     """Check a file; return the page as the browser gets it, and the
     declarations the bus bridge goes by (ref -> what it may send).
     ``skill_id`` is the skill the package registers, if it is a skill: a
@@ -930,7 +964,7 @@ def check(data: Any, package: str, skill_id: str | None = None,
     if data.get("controlpanel") not in VERSIONS:
         raise DescribedError(f"written for format {data.get('controlpanel')!r}; "
                              f"this panel draws {sorted(VERSIONS)}")
-    checker = _Checker(data, package, by_panel)
+    checker = _Checker(data, package, by_panel, own)
     checker.refs = {}
     checker.skill_id = skill_id
     checker.config_roots = config_roots
@@ -1214,6 +1248,17 @@ def _ask(r, msg_type: str, data: dict) -> dict:
     from fastapi import HTTPException
     from ovos_bus_client.message import Message
 
+    here = ANSWERED_HERE.get(msg_type)
+    if here is not None:
+        # the panel's own page: answered right here
+        try:
+            answer = here(dict(data), r)
+        except (ValueError, LookupError) as e:
+            raise HTTPException(400, str(e)[:300]) from None
+        answer = answer if isinstance(answer, dict) else {}
+        if answer.get("error"):
+            raise HTTPException(400, str(answer["error"])[:300])
+        return answer
     from ovos_webui import buswait
     reply = buswait.wait_for_response(r.need_bus(), Message(msg_type, data), timeout=TIMEOUT)
     if reply is None:
@@ -1712,6 +1757,9 @@ def send_upload(r, msg_type: str, name: str, blob: bytes, extra: dict) -> dict:
     ``data`` (base64), and the upload's field. The answer to the last part is
     the skill's answer."""
     import uuid
+    if msg_type in ANSWERED_HERE:
+        # the panel's own page: the file whole, as bytes
+        return _ask(r, msg_type, {"name": name, "file": blob, **extra})
     upload_id = uuid.uuid4().hex
     parts = max(1, -(-len(blob) // UPLOAD_PART))
     answer: dict = {}

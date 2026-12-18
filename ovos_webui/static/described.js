@@ -33,6 +33,15 @@
       "common.upload.kind": "It can take: {accept}",
       "common.upload.big": "The file is larger than {mb} MB.",
       "common.upload.busy": "Sending …",
+      "common.lock.pass": "Passphrase",
+      "common.lock.optional": "Optional. With one, the file can only be opened with it – it is locked here in your browser, and the device never sees it.",
+      "common.lock.required": "Needed. The file is locked here in your browser, and the device never sees it.",
+      "common.lock.needed": "This needs a passphrase.",
+      "common.lock.locking": "Locking the file …",
+      "common.lock.locked": "Saved, locked with your passphrase. Without it, the file cannot be opened – not even by us.",
+      "common.lock.ask": "This file is locked. Its passphrase:",
+      "common.lock.wrong": "That passphrase does not open this file.",
+      "common.lock.open": "Open",
       "common.all": "All",
       "common.advanced": "Advanced",
       "module.tts.title": "The voice",
@@ -140,11 +149,88 @@
       if (action.download) {
         var url = base + (action.privileged ? "/download-locked" : "/download") + "?ref="
           + encodeURIComponent(action.ref) + "&key=" + encodeURIComponent(key || "");
+        if (action.lock) { lockedDownload(action, url, msg); return; }
         window.location.href = url;
         return;
       }
       post(action.privileged ? "/act" : "/act-open", {ref: action.ref, key: key, params: params})
         .then(function (r) { say(msg, t(action.done || "common.done")); if (after) { after(r); } })
+        .catch(function (e) { say(msg, why(e), true); });
+    }
+
+    // ── a passphrase, asked on the page, under the button (never sent anywhere) ──
+    function askPass(msg, hint, okLabel) {
+      return new Promise(function (done) {
+        var at = document.getElementById(msg);
+        var box = document.createElement("div");
+        box.className = "card cp-ask";
+        var label = document.createElement("label");
+        label.className = "field";
+        var span = document.createElement("span");
+        span.textContent = t("common.lock.pass");
+        var input = document.createElement("input");
+        input.type = "password";
+        input.autocomplete = "new-password";
+        label.appendChild(span); label.appendChild(input);
+        box.appendChild(label);
+        if (hint) { var p = document.createElement("p"); p.className = "hint"; p.textContent = t(hint); box.appendChild(p); }
+        var row = document.createElement("div");
+        row.className = "row";
+        var ok = document.createElement("button");
+        ok.textContent = t(okLabel);
+        var no = document.createElement("button");
+        no.className = "secondary";
+        no.textContent = t("common.cancel");
+        row.appendChild(ok); row.appendChild(no);
+        box.appendChild(row);
+        at.parentNode.insertBefore(box, at);
+        var end = function (v) { box.remove(); done(v); };
+        ok.addEventListener("click", function () { end(input.value); });
+        no.addEventListener("click", function () { end(null); });
+        input.addEventListener("keydown", function (e) { if (e.key === "Enter") { end(input.value); } });
+        input.focus();
+      });
+    }
+    // the locking code (static/locked.js), loaded the first time a page needs it
+    function lockedLib() {
+      if (window.OvosLocked) { return Promise.resolve(window.OvosLocked); }
+      if (!lockedLib.loading) {
+        lockedLib.loading = new Promise(function (ok, fail) {
+          var s = document.createElement("script");
+          s.src = "/static/locked.js";
+          s.onload = function () { window.OvosLocked ? ok(window.OvosLocked) : fail(new Error("no locking code")); };
+          s.onerror = function () { fail(new Error("no locking code")); };
+          document.head.appendChild(s);
+        });
+      }
+      return lockedLib.loading;
+    }
+    /** A download that may be locked: a passphrase first (needed or not), then the file, locked here. */
+    function lockedDownload(action, url, msg) {
+      askPass(msg, action.lock === "required" ? "common.lock.required" : "common.lock.optional", "common.download")
+        .then(function (pass) {
+          if (pass === null) { return; }
+          if (!pass && action.lock === "required") { say(msg, t("common.lock.needed"), true); return; }
+          if (!pass) { window.location.href = url; return; }
+          say(msg, t("common.lock.locking"));
+          return Promise.all([lockedLib(), fetch(url, {credentials: "same-origin"})]).then(function (got) {
+            var L = got[0], r = got[1];
+            if (!r.ok) {
+              return r.json().catch(function () { return {}; }).then(function (b) {
+                throw new Error(b.detail || r.statusText);
+              });
+            }
+            var cd = r.headers.get("content-disposition") || "";
+            var name = decodeURIComponent((/filename\*=UTF-8''([^;]+)/.exec(cd) || [])[1] || "")
+              || (/filename="([^"]+)"/.exec(cd) || [])[1] || "download";
+            var type = r.headers.get("content-type") || "";
+            return r.arrayBuffer().then(function (bytes) { return L.lock(bytes, pass, name, type); })
+              .then(function (text) {
+                L.save(text, L.lockedName(name), "application/json");
+                say(msg, t("common.lock.locked"));
+              });
+          });
+        })
         .catch(function (e) { say(msg, why(e), true); });
     }
 
@@ -680,19 +766,34 @@
             say(msg, t("common.upload.big").replace("{mb}", block.max_mb), true);
             return;
           }
-          var fd = new FormData();
-          fd.append("ref", block.ref + ".upload");
-          fd.append("file", f);
-          if (extra) { fd.append(block.field.name, extra.value.trim()); }
           send.disabled = true;
-          say(msg, t("common.upload.busy"));
-          OvosWebUI.api(base + "/upload", {method: "POST", body: fd})
+          // a locked file is opened here first: the passphrase never leaves the page
+          var opened = !block.unlock || ending !== ".ovosbackup" ? Promise.resolve({file: f, name: f.name})
+            : Promise.all([lockedLib(), f.text()]).then(function (got) {
+              var L = got[0], locked = L.read(got[1]);
+              if (!locked) { throw new Error(t("common.upload.kind").replace("{accept}", block.accept.join(", "))); }
+              return askPass(msg, "common.lock.ask", "common.lock.open").then(function (pass) {
+                if (!pass) { return null; }
+                return L.unlock(locked, pass, f.name).then(function (o) {
+                  return {file: new Blob([o.bytes], {type: o.type}), name: o.name};
+                }, function () { throw new Error(t("common.lock.wrong")); });
+              });
+            });
+          opened.then(function (got) {
+            if (!got) { return; }
+            var fd = new FormData();
+            fd.append("ref", block.ref + ".upload");
+            fd.append("file", got.file, got.name);
+            if (extra) { fd.append(block.field.name, extra.value.trim()); }
+            say(msg, t("common.upload.busy"));
+            return OvosWebUI.api(base + "/upload", {method: "POST", body: fd})
             .then(function () {
               say(msg, t("common.done"));
               file.value = "";
               if (extra) { extra.value = ""; }
               reloadAll();
-            })
+            });
+          })
             .catch(function (e) { say(msg, why(e), true); })
             .then(function () { send.disabled = false; });
         });
