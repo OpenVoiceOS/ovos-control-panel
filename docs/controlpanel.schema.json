@@ -247,7 +247,8 @@
         "image/jpeg",
         "image/webp",
         "application/epub+zip",
-        "text/csv"
+        "text/csv",
+        "application/gzip"
        ]
       }
      },
@@ -282,6 +283,13 @@
     "host": {
      "type": "boolean",
      "description": "Send the name the panel was opened by along, as host."
+    },
+    "lock": {
+     "enum": [
+      "optional",
+      "required"
+     ],
+     "description": "For a download: locked with a passphrase in the browser before it is saved (optional or required); the device never sees it"
     }
    },
    "additionalProperties": false,
@@ -866,6 +874,10 @@
     "advanced": {
      "type": "boolean",
      "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
+    },
+    "unlock": {
+     "type": "boolean",
+     "description": "A file locked with a passphrase (.ovosbackup, a download's lock) is opened in the browser before it is sent"
     }
    },
    "additionalProperties": false,

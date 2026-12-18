@@ -227,5 +227,14 @@
  "module.ww.inUse": "قيد الاستخدام",
  "module.ww.use": "استخدمها ككلمة التنبيه",
  "common.advanced": "متقدم",
- "common.more": "المزيد"
+ "common.more": "المزيد",
+ "common.lock.pass": "عبارة المرور",
+ "common.lock.optional": "اختيارية. معها لا يُفتح الملف إلا بها – يُقفل هنا في متصفحك ولا يراها الجهاز أبدًا.",
+ "common.lock.required": "مطلوبة. يُقفل الملف هنا في متصفحك ولا يرى الجهاز العبارة أبدًا.",
+ "common.lock.needed": "هذا يحتاج إلى عبارة مرور.",
+ "common.lock.locking": "جارٍ قفل الملف …",
+ "common.lock.locked": "حُفظ ومقفل بعبارة مرورك. بدونها لا يمكن فتح الملف – ولا حتى من قبلنا.",
+ "common.lock.ask": "هذا الملف مقفل. عبارة مروره:",
+ "common.lock.wrong": "عبارة المرور هذه لا تفتح هذا الملف.",
+ "common.lock.open": "فتح"
 }

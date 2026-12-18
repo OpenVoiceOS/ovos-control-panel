@@ -227,5 +227,14 @@
  "module.ww.inUse": "in use",
  "module.ww.use": "Use as the wake word",
  "common.advanced": "Advanced",
- "common.more": "More"
+ "common.more": "More",
+ "common.lock.pass": "Passphrase",
+ "common.lock.optional": "Optional. With one, the file can only be opened with it – it is locked here in your browser, and the device never sees it.",
+ "common.lock.required": "Needed. The file is locked here in your browser, and the device never sees it.",
+ "common.lock.needed": "This needs a passphrase.",
+ "common.lock.locking": "Locking the file …",
+ "common.lock.locked": "Saved, locked with your passphrase. Without it, the file cannot be opened – not even by us.",
+ "common.lock.ask": "This file is locked. Its passphrase:",
+ "common.lock.wrong": "That passphrase does not open this file.",
+ "common.lock.open": "Open"
 }

@@ -227,5 +227,14 @@
  "module.ww.inUse": "en uso",
  "module.ww.use": "Usar como palabra de activación",
  "common.advanced": "Avanzado",
- "common.more": "Más"
+ "common.more": "Más",
+ "common.lock.pass": "Frase de paso",
+ "common.lock.optional": "Opcional. Con una, el archivo solo se abre con ella: se cierra aquí en tu navegador y el dispositivo nunca la ve.",
+ "common.lock.required": "Necesaria. El archivo se cierra aquí en tu navegador y el dispositivo nunca ve la frase.",
+ "common.lock.needed": "Esto necesita una frase de paso.",
+ "common.lock.locking": "Cerrando el archivo …",
+ "common.lock.locked": "Guardado y cerrado con tu frase de paso. Sin ella, el archivo no se puede abrir, ni siquiera nosotros.",
+ "common.lock.ask": "Este archivo está cerrado. Su frase de paso:",
+ "common.lock.wrong": "Esa frase de paso no abre este archivo.",
+ "common.lock.open": "Abrir"
 }

@@ -227,5 +227,14 @@
  "module.ww.inUse": "em uso",
  "module.ww.use": "Usar como palavra de ativação",
  "common.advanced": "Avançado",
- "common.more": "Mais"
+ "common.more": "Mais",
+ "common.lock.pass": "Frase-passe",
+ "common.lock.optional": "Opcional. Com uma, o ficheiro só abre com ela – é trancado aqui no teu navegador e o dispositivo nunca a vê.",
+ "common.lock.required": "Necessária. O ficheiro é trancado aqui no teu navegador e o dispositivo nunca vê a frase.",
+ "common.lock.needed": "Isto precisa de uma frase-passe.",
+ "common.lock.locking": "A trancar o ficheiro …",
+ "common.lock.locked": "Guardado, trancado com a tua frase-passe. Sem ela, o ficheiro não abre – nem para nós.",
+ "common.lock.ask": "Este ficheiro está trancado. A sua frase-passe:",
+ "common.lock.wrong": "Essa frase-passe não abre este ficheiro.",
+ "common.lock.open": "Abrir"
 }

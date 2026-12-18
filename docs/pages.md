@@ -66,6 +66,16 @@ exists, and steps aside when it is installed.
 A page whose description is broken is left out and named in the log and on
 the About page. It never stops the panel from starting.
 
+### The panel's own described pages
+
+One of the panel's own pages may be described in a `controlpanel.json` beside
+its module instead of HTML (`"described": "controlpanel.json"`), so every
+screen that draws a skill's page – ovos-gui-web on a device's own screen –
+draws it too. Its messages start with `ovos.webui.<page>.` and are answered
+in the panel itself (`"answers": {message: function}`), never over the bus;
+no other package may use that prefix. The page's `routes`, its API from
+before, stay. Backup is the first such page (#373).
+
 ## The page description
 
 This is the description of a Python page: one of the panel's own, or an

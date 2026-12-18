@@ -193,6 +193,7 @@ A form always needs the access token.
 | `accept` | The file endings it takes: `[".pdf", ".txt"]`. |
 | `max_mb` | 1 to 64, default 10. |
 | `field` | `{"name", "label", "max_length"}`: a text sent along, such as a title. |
+| `unlock` | `true`: a file locked with a passphrase (`.ovosbackup`, see a download's `lock`) is opened in the browser first; the passphrase never leaves it, and the skill gets the file as it was. |
 
 The file reaches the skill in parts of 512 KB, each a message with `upload`
 (one id for all the parts), `name` (a bare file name), `part` (from 0),
@@ -272,12 +273,18 @@ pipeline will look.
 | `confirm_text` | For what cannot be undone: a word in capitals, as `RESET`, the reader must type before it is sent; `confirm` is then the question that asks for it. |
 | `done` | A label said once it is sent, in place of "Done.": "The device is wiping now and will restart." |
 | `privileged` | Default `true`: it needs the token. A download defaults to `false`. |
+| `lock` | For a download: `optional` or `required`. A passphrase is asked under the button, and the file is locked with it in the browser before it is saved, as `<name>.ovosbackup`; the device never sees the passphrase. An upload with `unlock` opens it again. |
 | `host` | `true`: the name the panel was opened by goes along as `host` (`house.local`, `192.168.1.20`), for a link the reader's other devices can open. Only a plain name or address; never more of the request. |
 
 The media types a download may have: `audio/midi`, `audio/mpeg`, `audio/ogg`,
 `audio/wav`, `audio/flac`, `application/pdf`, `text/plain`,
 `application/json`, `text/csv`, `image/png`, `image/jpeg`, `image/webp`,
-`application/epub+zip`. It is always an attachment.
+`application/epub+zip`, `application/gzip`. It is always an attachment.
+
+A locked file is JSON: AES-GCM with a key from the passphrase (PBKDF2-SHA-256,
+600 000 rounds), `{"ovos": "backup", "v": 1, "name", "type", "iter", "salt",
+"iv", "data"}` – the file the Backup page has always made, so a file locked by
+one panel opens on another.
 
 ### Conditions
 

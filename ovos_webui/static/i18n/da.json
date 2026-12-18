@@ -227,5 +227,14 @@
  "module.ww.inUse": "i brug",
  "module.ww.use": "Brug som wake ord",
  "common.advanced": "Avanceret",
- "common.more": "Mere"
+ "common.more": "Mere",
+ "common.lock.pass": "Adgangssætning",
+ "common.lock.optional": "Valgfri. Med en kan filen kun åbnes med den – den låses her i din browser, og enheden ser den aldrig.",
+ "common.lock.required": "Påkrævet. Filen låses her i din browser, og enheden ser aldrig adgangssætningen.",
+ "common.lock.needed": "Det kræver en adgangssætning.",
+ "common.lock.locking": "Låser filen …",
+ "common.lock.locked": "Gemt, låst med din adgangssætning. Uden den kan filen ikke åbnes – heller ikke af os.",
+ "common.lock.ask": "Filen er låst. Dens adgangssætning:",
+ "common.lock.wrong": "Den adgangssætning åbner ikke filen.",
+ "common.lock.open": "Åbn"
 }
