@@ -435,6 +435,24 @@
      "minItems": 1,
      "maxItems": 20
     },
+    "link": {
+     "type": "object",
+     "description": "A link under the text (more to read, the source, release notes); http(s) only",
+     "properties": {
+      "url": {
+       "type": "string",
+       "pattern": "^https?://",
+       "maxLength": 500
+      },
+      "label": {
+       "$ref": "#/$defs/label"
+      }
+     },
+     "required": [
+      "url"
+     ],
+     "additionalProperties": false
+    },
     "advanced": {
      "type": "boolean",
      "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"

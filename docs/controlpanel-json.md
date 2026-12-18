@@ -121,6 +121,7 @@ panel passes both keys by and shows the blocks as usual.
 | --- | --- |
 | `text` | A label. |
 | `steps` | Up to 20 labels, shown as numbered steps. With or without `text`. |
+| `link` | A link under the text: `{"url": "https://…", "label": "about.notes"}` – more to read, the source, release notes. http(s) only; opened beside the panel. `label` defaults to *More*. |
 
 ### status
 

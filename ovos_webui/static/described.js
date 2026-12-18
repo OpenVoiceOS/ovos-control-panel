@@ -200,6 +200,16 @@
         var p = document.createElement("p");
         p.className = "hint";
         if (block.text) { p.textContent = t(block.text); }
+        if (block.link) {
+          // a link under the text, opened beside the panel (checked http(s) by the panel)
+          var a = document.createElement("a");
+          a.href = block.link.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = t(block.link.label);
+          p.appendChild(document.createElement("br"));
+          p.appendChild(a);
+        }
         if (!block.steps && !block.heading) { return p; }
         // with a heading it is a card of its own, like the other blocks
         var wrap = block.heading ? section(block) : document.createElement("div");

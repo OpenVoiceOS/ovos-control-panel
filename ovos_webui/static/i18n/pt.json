@@ -226,5 +226,6 @@
  "module.ww.none": "Nenhuma palavra de ativação usa este plugin ainda. Adiciona-se em hotwords na configuração, na página Definições.",
  "module.ww.inUse": "em uso",
  "module.ww.use": "Usar como palavra de ativação",
- "common.advanced": "Avançado"
+ "common.advanced": "Avançado",
+ "common.more": "Mais"
 }
