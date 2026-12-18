@@ -45,5 +45,7 @@
  "controls.cap.network.label": "Wi-Fi setup",
  "controls.cap.network.hint": "Scan for and join Wi-Fi networks, with the ovos-control-panel-network extension. Needs this plugin, which runs with the admin service.",
  "controls.cap.ggwave.label": "Send over sound listener",
- "controls.cap.ggwave.hint": "Lets this device hear data sent over sound from the Send over sound page."
+ "controls.cap.ggwave.hint": "Lets this device hear data sent over sound from the Send over sound page.",
+ "controls.cap.meta": "{package} · {state@controls}",
+ "controls.cap.confirm": "Install {package}?"
 }
