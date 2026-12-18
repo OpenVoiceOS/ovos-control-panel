@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.0.1a114](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a114) (2026-12-18)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a113...0.0.1a114)
+
+**Merged pull requests:**
+
+- Plugins as a described page [\#221](https://github.com/OpenVoiceOS/ovos-control-panel/pull/221) ([andlo](https://github.com/andlo))
+- Skills as a described page, and a search box for lists [\#220](https://github.com/OpenVoiceOS/ovos-control-panel/pull/220) ([andlo](https://github.com/andlo))
+- A job block for described pages: a long task and how far it is [\#219](https://github.com/OpenVoiceOS/ovos-control-panel/pull/219) ([andlo](https://github.com/andlo))
+- A settings page for every skill that describes its settings in settingsmeta [\#218](https://github.com/OpenVoiceOS/ovos-control-panel/pull/218) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a113](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a113) (2026-12-18)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a112...0.0.1a113)
@@ -509,10 +520,6 @@
 
 - fix: find recommends files by closest language tag [\#96](https://github.com/OpenVoiceOS/ovos-control-panel/pull/96) ([JarbasAl](https://github.com/JarbasAl))
 - feat: add a Danish translation [\#95](https://github.com/OpenVoiceOS/ovos-control-panel/pull/95) ([andlo](https://github.com/andlo))
-- fix: only fetch the locale files that ship [\#94](https://github.com/OpenVoiceOS/ovos-control-panel/pull/94) ([andlo](https://github.com/andlo))
-- fix: a restore leaves files that already match alone [\#93](https://github.com/OpenVoiceOS/ovos-control-panel/pull/93) ([andlo](https://github.com/andlo))
-- fix: say how the device is online when it is not on Wi-Fi [\#92](https://github.com/OpenVoiceOS/ovos-control-panel/pull/92) ([andlo](https://github.com/andlo))
-- fix: no page scrolls sideways on a narrow phone [\#91](https://github.com/OpenVoiceOS/ovos-control-panel/pull/91) ([andlo](https://github.com/andlo))
 
 ## [0.0.1a51](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a51) (2026-10-04)
 
