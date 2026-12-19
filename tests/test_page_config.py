@@ -52,6 +52,23 @@ def test_the_menu_follows_the_settings():
     assert [g for g in nav["groups"] if g["id"] == "maintenance"][0]["label"] == "Upkeep"
 
 
+def test_the_screen_is_told_what_to_do_with_frame_pages():
+    """webui.screen.frame_pages: a distribution's screen lists only the pages it draws, and one row for the rest."""
+    assert REG.nav()["screen"] == {"frame_pages": "list"}, "each one, as before"
+    assert REG.nav(pages.prefs({"screen": {"frame_pages": "one"}}))["screen"] == {"frame_pages": "one"}
+    bad = pages.prefs({"screen": {"frame_pages": "some"}})
+    assert bad.frame_pages == "list"
+    assert any("webui.screen.frame_pages" in x for x in bad.problems)
+
+
+def test_the_menu_says_which_pages_a_screen_can_draw():
+    items = {p["id"]: p for p in REG.nav()["pages"]}
+    described = {p.id for p in REG.pages if p.described is not None}
+    assert described, "the panel describes some of its own pages"
+    for pid, item in items.items():
+        assert item.get("described", False) is (pid in described), pid
+
+
 def test_a_page_turned_off_answers_nothing(client):
     assert client.get("/api/personas").status_code != 404
     _set_webui({"pages": {"disabled": ["personas"]}})

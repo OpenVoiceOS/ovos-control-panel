@@ -305,7 +305,8 @@ the user can change them in their own layer, as with the rest of OVOS.
     "groups": {
       "order": ["voice", "mydistro", "understanding", "device", "screen", "maintenance"],
       "rename": {"device": {"label": "Hardware"}}
-    }
+    },
+    "screen": {"frame_pages": "one"}
   }
 }
 ```
@@ -322,6 +323,14 @@ the user can change them in their own layer, as with the rest of OVOS.
   (`["mydistro-house"]`). The panel otherwise only looks in packages named the
   OVOS way, and in packages that bring a pipeline plugin (an `opm.pipeline`
   entry point) whatever their name – ovos-teacher-core's teacher pipeline.
+- `screen.frame_pages` says what a screen's menu (ovos-gui-web on the
+  device's own screen) does with the pages it can't draw, the ones with no
+  `controlpanel.json`, which open the panel itself in a frame. `"list"`, the
+  default, shows each of them in the menu like any page. `"one"` leaves them
+  out and ends the menu with one row that opens the whole panel, so the
+  screen lists only pages it draws. The browser's menu always shows every
+  page. `/api/nav` gives the setting as `screen.frame_pages`, and marks each
+  described page with `"described": true`.
 - `groups.order` lists advanced groups to show first, in that order; the rest
   follow in their usual order. `groups.rename` gives a group another `label`,
   shown as written in every language (add a `key` to translate it).

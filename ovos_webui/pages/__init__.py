@@ -142,6 +142,9 @@ class Page:
         if not self.builtin and self.package:
             # so the Skills page can point to a skill's own page
             out["package"] = self.package
+        if self.described is not None:
+            # drawn from a controlpanel.json: a screen can draw it (/api/cp/<id>/page), not only the browser
+            out["described"] = True
         return out
 
     def about(self) -> dict[str, Any]:
@@ -232,7 +235,8 @@ class Registry:
         shown_ids = {x[3]["id"] for x in shown}
         return {"groups": ordered, "pages": [x[3] for x in shown], "langs": self.langs(),
                 "strings": self.strings_mark(),
-                "pinned": [pid for pid in prefs.pinned if pid in shown_ids]}
+                "pinned": [pid for pid in prefs.pinned if pid in shown_ids],
+                "screen": {"frame_pages": prefs.frame_pages}}
 
     def strings_mark(self) -> str:
         """A short mark of the pages' strings: the browser keeps the strings
@@ -259,6 +263,10 @@ class Registry:
 
 
 # ── what the configuration says about the menu ───────────────────────────────
+#: webui.screen.frame_pages
+FRAME_PAGES = ("list", "one")
+
+
 @dataclass
 class Prefs:
     """``webui.pages`` and ``webui.groups``, checked."""
@@ -269,6 +277,9 @@ class Prefs:
     rename: dict[str, dict[str, str]] = field(default_factory=dict)
     #: the favourites, starred pages at the top of the menu (webui.pages.pinned)
     pinned: list[str] = field(default_factory=list)
+    #: what a screen's menu does with a page it can't draw (webui.screen.frame_pages): "list" shows each one,
+    #: "one" leaves them out and ends with one row for the whole panel
+    frame_pages: str = "list"
     problems: list[str] = field(default_factory=list)
 
 
@@ -311,6 +322,12 @@ def prefs(webui: dict[str, Any] | None) -> Prefs:
                 out.problems.append(f"webui.pages.pinned: {pid!r} is not a page id")
     else:
         out.problems.append("webui.pages.pinned: not a list")
+    screen_cfg = webui.get("screen") if isinstance(webui.get("screen"), dict) else {}
+    frame = screen_cfg.get("frame_pages", "list")
+    if frame in FRAME_PAGES:
+        out.frame_pages = frame
+    else:
+        out.problems.append(f"webui.screen.frame_pages: {frame!r} is not one of {', '.join(FRAME_PAGES)}")
     order = groups_cfg.get("order") or []
     out.group_order = [g for g in order if isinstance(g, str)] if isinstance(order, list) else []
     for gid, change in (groups_cfg.get("rename") or {}).items():
