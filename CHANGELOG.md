@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a117](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a117) (2026-12-19)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a116...0.0.1a117)
+
+**Merged pull requests:**
+
+- feat\(shell\): ?bare=1 – no header in a frame inside a host's own page [\#224](https://github.com/OpenVoiceOS/ovos-control-panel/pull/224) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a116](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a116) (2026-12-19)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a115...0.0.1a116)
@@ -523,10 +531,6 @@
 ## [0.0.1a53](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a53) (2026-10-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a52...0.0.1a53)
-
-**Merged pull requests:**
-
-- fix: order backups by the stamp and counter in their name \(\#97\) [\#98](https://github.com/OpenVoiceOS/ovos-control-panel/pull/98) ([andlo](https://github.com/andlo))
 
 ## [0.0.1a52](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a52) (2026-10-06)
 
