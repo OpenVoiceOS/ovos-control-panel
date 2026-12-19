@@ -112,6 +112,9 @@ with `locale/<lang>/controlpanel.json` beside it: see
 packages that are skills or plugins; do not import them to find it. Pages the
 panel brings for packages without one are in the panel's
 `ovos_webui/bundled/<package>/`, each with the versions it is for in `for`.
+A package with more than one page names the others in `pages`: files beside
+`controlpanel.json`, as `controlpanel-guardian.json`, each a page of its own
+(see [More than one page](controlpanel-json.md#more-than-one-page)).
 
 Draw a version of the format you know (`"controlpanel": 1`), and draw a block
 you do not know as "needs a newer version", as the panel does.

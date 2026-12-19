@@ -11,6 +11,7 @@ an editor or CI can check.
 
 - [Where the files go](#where-the-files-go)
 - [The page](#the-page)
+- [More than one page](#more-than-one-page)
 - [Labels and strings](#labels-and-strings)
 - [Templates](#templates)
 - [Blocks](#blocks)
@@ -26,6 +27,7 @@ an editor or CI can check.
 | File | Where |
 | --- | --- |
 | `controlpanel.json` | At the root of the package's code, next to `skill.json` and `locale/`. At most 256 KB. |
+| `controlpanel-<name>.json` | A package's other pages, when it has more than one: each a page of its own in the same format, beside `controlpanel.json`, which names them in `pages`. At most 20, 256 KB each. |
 | `locale/<lang>/controlpanel.json` | The page's strings, one file per language: `da-DK`, `da` and `da_DK` all count as `da`. At most 256 KB each. |
 | The icon | An SVG of at most 16 KB, named by `icon`, next to `controlpanel.json`. |
 | Pictures | A folder named by `pictures`, as `gui/images`. |
@@ -68,6 +70,26 @@ runs in the panel.
 | `messages` | no | Only in a page [the panel brings](#pages-the-panel-brings): the exact messages it may use, under any prefix. |
 | `for` | only there | Only in a page the panel brings: the package and the versions it was written for. |
 | `blocks` | yes | The page, top to bottom. At most 50. |
+| `pages` | no | Only in `controlpanel.json`: the package's other pages, as `["controlpanel-guardian.json", "controlpanel-speech.json"]`. See [More than one page](#more-than-one-page). |
+
+### More than one page
+
+A package that has several things to show – a server with a page for each
+part of it – names its other pages in `pages`. Each is a file beside
+`controlpanel.json`, named `controlpanel-<name>.json`, and a whole page in the
+same format: its own `id`, `title`, `group`, `order`, `bus` and blocks. They
+share the package's `locale/<lang>/controlpanel.json`, its pictures and its
+`needs`, so keys are prefixed by each page's id as usual. The pages show in
+the menu in the order of their groups and `order`, not of the list.
+
+- Only `controlpanel.json` names pages; a page in another file that says
+  `pages` is left out.
+- A name that isn't `controlpanel-<name>.json` is skipped and named in the
+  log. A file that is named but missing or broken is left out and named on
+  the About page; the other pages stay.
+- An older panel passes `pages` by and shows the first page only.
+
+Remember the files in the package's data (`"controlpanel-*.json"`).
 
 ## Labels and strings
 

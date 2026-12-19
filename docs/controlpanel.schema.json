@@ -98,6 +98,16 @@
     "minLength": 1
    }
   },
+  "pages": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^controlpanel-[a-z0-9][a-z0-9-]{0,62}\\.json$"
+   },
+   "maxItems": 20,
+   "uniqueItems": true,
+   "description": "Only in controlpanel.json: the package's other pages, files beside it in the same format."
+  },
   "provides": {
    "type": "array",
    "items": {
