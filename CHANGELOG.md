@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.1a118](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a118) (2026-12-19)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a117...0.0.1a118)
+
+**Merged pull requests:**
+
+- feat\(described\): a button whose answer is an address to open \("open"\) [\#226](https://github.com/OpenVoiceOS/ovos-control-panel/pull/226) ([andlo](https://github.com/andlo))
+- feat\(described\): a package may bring more than one page \("pages"\) [\#225](https://github.com/OpenVoiceOS/ovos-control-panel/pull/225) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a117](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a117) (2026-12-19)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a116...0.0.1a117)
@@ -507,10 +516,6 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a55...0.0.1a56)
 
-**Merged pull requests:**
-
-- chore: Configure Renovate [\#100](https://github.com/OpenVoiceOS/ovos-control-panel/pull/100) ([renovate[bot]](https://github.com/apps/renovate))
-
 ## [0.0.1a55](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a55) (2026-11-16)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a54...0.0.1a55)
@@ -526,7 +531,6 @@
 **Merged pull requests:**
 
 - fix: name greetings in the demo device's intent list [\#101](https://github.com/OpenVoiceOS/ovos-control-panel/pull/101) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: add the Danish strings for the media candidates card [\#99](https://github.com/OpenVoiceOS/ovos-control-panel/pull/99) ([andlo](https://github.com/andlo))
 
 ## [0.0.1a53](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a53) (2026-10-06)
 
