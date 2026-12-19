@@ -283,3 +283,13 @@ def test_the_largest_upload_is_set_on_the_control_panel_page(token_client):
 def test_a_largest_upload_that_makes_no_sense_is_the_default(raw):
     _set_webui({"max_upload_mb": raw})
     assert configio.max_upload_mb() == configio.MAX_UPLOAD_MB_DEFAULT
+
+
+def test_a_host_page_can_show_the_panel_without_its_header():
+    """?bare=1 in a frame: the panel's header is left out, its menu stays."""
+    from pathlib import Path
+    static = Path(pages.__file__).resolve().parent.parent / "static"
+    js = (static / "app.js").read_text()
+    css = (static / "app.css").read_text()
+    assert '"bare"' in js and "ovos-panel-bare" in js
+    assert "html.bare body > header { display: none; }" in css
