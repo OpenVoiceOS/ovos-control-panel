@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a116](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a116) (2026-12-19)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a115...0.0.1a116)
+
+**Merged pull requests:**
+
+- feat\(pages\): webui.screen.frame\_pages – a screen can list only the pages it draws [\#223](https://github.com/OpenVoiceOS/ovos-control-panel/pull/223) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a115](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a115) (2026-12-18)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a114...0.0.1a115)
@@ -523,10 +531,6 @@
 ## [0.0.1a52](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a52) (2026-10-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a51...0.0.1a52)
-
-**Merged pull requests:**
-
-- fix: find recommends files by closest language tag [\#96](https://github.com/OpenVoiceOS/ovos-control-panel/pull/96) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.1a51](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a51) (2026-10-04)
 
