@@ -29,6 +29,10 @@ FILE = "controlpanel.json"
 #: The versions of the format this panel draws.
 VERSIONS = frozenset({1})
 MAX_FILE = 256 * 1024
+#: A package's other pages, named in its controlpanel.json's "pages": files
+#: beside it, as controlpanel-guardian.json, at most this many
+MORE_PAGES = 20
+_MORE_RE = re.compile(r"^controlpanel-[a-z0-9][a-z0-9-]{0,62}\.json$")
 MAX_STRINGS = 256 * 1024
 MAX_ICON = 16 * 1024
 #: The blocks this panel draws. A block of another type is drawn as "this
@@ -109,6 +113,9 @@ class Found:
     #: the page's strings, when the panel made them (a skill's settings page);
     #: otherwise they are read from ``root/locale``
     strings: dict | None = None
+    #: the file it was read from: controlpanel.json, or one of the package's
+    #: other pages (more_pages)
+    file: str = FILE
 
 
 # ── finding the files ────────────────────────────────────────────────────────
@@ -223,15 +230,12 @@ def discover() -> list[Found]:
             path = root / FILE if root else None
             if path is None or not path.is_file():
                 continue
-            raw = path.read_bytes()
-            if len(raw) > MAX_FILE:
-                LOG.warning("%s: %s is too large", name, FILE)
+            data = _read(path)
+            if data is None:
                 continue
-            try:
-                data = json.loads(raw.decode("utf-8"))
-            except (UnicodeDecodeError, json.JSONDecodeError) as e:
-                data = DescribedError(f"{FILE} is not JSON: {e}")
             out.append(Found(name, dist.version or "?", top, root, data))
+            out.extend(Found(name, dist.version or "?", top, root, more, file=file)
+                       for file, more in more_pages(root, data, name))
             break
         else:
             found = _bundled(name, dist.version or "", _tops(dist)) \
@@ -239,6 +243,54 @@ def discover() -> list[Found]:
                 or skill_page(name, dist.version or "", _tops(dist), dist)
             if found is not None:
                 out.append(found)
+    return out
+
+
+def _read(path: Path) -> dict | DescribedError | None:
+    """A description file: its data, an error to show for it, or None when
+    it is too large to read at all."""
+    raw = path.read_bytes()
+    if len(raw) > MAX_FILE:
+        LOG.warning("%s is too large", path)
+        return None
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        return DescribedError(f"{path.name} is not JSON: {e}")
+
+
+def more_pages(root: Path, data: Any, package: str) -> list[tuple[str, dict | DescribedError]]:
+    """The package's other pages: ``"pages"`` in its controlpanel.json names
+    files beside it (``["controlpanel-guardian.json"]``), each a page of its
+    own in the same format, with the same ``locale/`` and pictures. An older
+    panel passes the key by and shows the first page only. A name that isn't
+    such a file is skipped and named in the log; a file that isn't a page is
+    left out like any broken page, and named on the About page."""
+    names = data.get("pages") if isinstance(data, dict) else None
+    if names is None:
+        return []
+    if not isinstance(names, list):
+        LOG.warning("%s: pages must be a list of file names", package)
+        return []
+    out: list[tuple[str, dict | DescribedError]] = []
+    seen: set[str] = set()
+    for n in names[:MORE_PAGES]:
+        if not isinstance(n, str) or not _MORE_RE.match(n) or n in seen:
+            LOG.warning("%s: %r is not one of its pages (controlpanel-<name>.json)", package, n)
+            continue
+        seen.add(n)
+        path = root / n
+        if not path.is_file():
+            out.append((n, DescribedError(f"{n} is named in pages but not there")))
+            continue
+        more = _read(path)
+        if more is None:
+            continue
+        if isinstance(more, dict) and "pages" in more:
+            more = DescribedError(f"{n}: only controlpanel.json names the package's pages")
+        out.append((n, more))
+    if len(names) > MORE_PAGES:
+        LOG.warning("%s: only the first %d of its pages are read", package, MORE_PAGES)
     return out
 
 

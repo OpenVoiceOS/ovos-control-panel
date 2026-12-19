@@ -585,7 +585,8 @@ def _described_sources(found: list) -> list:
     """The pages described in controlpanel.json files, as sources."""
     out = []
     for f in found:
-        out.append((f"{f.package} ({described.FILE})", (lambda f=f: f), f.module, f.package, f.version))
+        out.append((f"{f.package} ({getattr(f, 'file', described.FILE)})", (lambda f=f: f),
+                    f.module, f.package, f.version))
     return out
 
 
