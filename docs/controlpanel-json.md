@@ -331,6 +331,7 @@ it with `described.job_answer(job)` for the installer's current job.
 | `privileged` | Default `true`: it needs the token. A download defaults to `false`. |
 | `lock` | For a download: `optional` or `required`. A passphrase is asked under the button, and the file is locked with it in the browser before it is saved, as `<name>.ovosbackup`; the device never sees the passphrase. An upload with `unlock` opens it again. |
 | `host` | `true`: the name the panel was opened by goes along as `host` (`house.local`, `192.168.1.20`), for a link the reader's other devices can open. Only a plain name or address; never more of the request. |
+| `open` | A field of the answer holding an http(s) address, opened beside the panel once the answer comes: a login on another service, an editor on another port. With `host`, the answer can make an address the reader's browser reaches. A screen that can't open a browser shows the address as a link, or a QR code. Not with `"answer": false`. |
 
 The media types a download may have: `audio/midi`, `audio/mpeg`, `audio/ogg`,
 `audio/wav`, `audio/flac`, `application/pdf`, `text/plain`,

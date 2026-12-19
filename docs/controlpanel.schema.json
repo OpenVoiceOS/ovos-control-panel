@@ -294,6 +294,11 @@
      "type": "boolean",
      "description": "Send the name the panel was opened by along, as host."
     },
+    "open": {
+     "type": "string",
+     "pattern": "^[a-z_][a-z0-9_]*(\\.[a-z_][a-z0-9_]*)*$",
+     "description": "A field of the answer holding an http(s) address, opened beside the panel."
+    },
     "lock": {
      "enum": [
       "optional",

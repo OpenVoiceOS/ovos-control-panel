@@ -823,6 +823,12 @@ class _Checker:
                 if not isinstance(raw["data"], dict) or len(json.dumps(raw["data"])) > MAX_DATA:
                     raise DescribedError(f"{where}: data must be a small object")
                 out["data"] = raw["data"]
+            if raw.get("open") is not None:
+                # the answer's field holding an address the browser opens
+                # beside the panel: a login elsewhere, an editor on another port
+                if out.get("answer") is False:
+                    raise DescribedError(f"{where}: open needs an answer to open")
+                out["open"] = _path(raw["open"], where)
         if raw.get("host") is not None:
             # the name the panel was opened by goes along as "host", for a
             # link the reader's other devices can open (a pairing QR code)

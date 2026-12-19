@@ -154,9 +154,34 @@
         window.location.href = url;
         return;
       }
+      // a button whose answer is an address to open (a login elsewhere, an
+      // editor on another port): the window is opened now, on the tap, so no
+      // popup blocker stops it, and goes there once the answer comes
+      var win = action.open ? window.open("", "_blank") : null;
       post(action.privileged ? "/act" : "/act-open", {ref: action.ref, key: key, params: params})
-        .then(function (r) { say(msg, t(action.done || "common.done")); if (after) { after(r); } })
-        .catch(function (e) { say(msg, why(e), true); });
+        .then(function (r) {
+          if (action.open) {
+            var url = get(r, action.open);
+            if (typeof url === "string" && /^https?:\/\//i.test(url)) {
+              if (win) { win.opener = null; win.location.href = url; }
+              else { openLink(msg, url, t(action.label)); return; }
+            } else if (win) { win.close(); }
+          }
+          say(msg, t(action.done || "common.done"));
+          if (after) { after(r); }
+        })
+        .catch(function (e) { if (win) { win.close(); } say(msg, why(e), true); });
+    }
+    // where the browser would not open a window: the address as a link to tap
+    function openLink(msg, url, label) {
+      var at = document.getElementById(msg);
+      at.textContent = "";
+      var a = document.createElement("a");
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = label + " ↗";
+      at.appendChild(a);
+      at.className = "msg ok";
+      at.hidden = false;
     }
 
     // ── a passphrase, asked on the page, under the button (never sent anywhere) ──
