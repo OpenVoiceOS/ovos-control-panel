@@ -331,6 +331,11 @@ the user can change them in their own layer, as with the rest of OVOS.
   screen lists only pages it draws. The browser's menu always shows every
   page. `/api/nav` gives the setting as `screen.frame_pages`, and marks each
   described page with `"described": true`.
+- A host that shows the panel in a frame inside a page of its own, with its
+  own title and way back (ovos-gui-web's `frameInPage`), opens it with
+  `?bare=1`: the panel then leaves its header out – the title, the logo and
+  the theme button – in that frame and in the pages opened from it. The menu
+  stays.
 - `groups.order` lists advanced groups to show first, in that order; the rest
   follow in their usual order. `groups.rename` gives a group another `label`,
   shown as written in every language (add a `key` to translate it).

@@ -2,6 +2,15 @@
 (function () {
   "use strict";
 
+  // Shown in a frame inside a host's own page that has the title and the way back (?bare=1, ovos-gui-web's
+  // frameInPage): no header of the panel's own. The frame's name keeps it for the pages opened from there.
+  try {
+    if (new URLSearchParams(window.location.search).get("bare") === "1") { window.name = "ovos-panel-bare"; }
+    if (window.name === "ovos-panel-bare" && window.parent !== window) {
+      document.documentElement.classList.add("bare");
+    }
+  } catch (e) { /* no frame, no matter */ }
+
   // Apply the saved theme immediately, at head-parse time, before the body
   // paints — so a viewer who chose light never sees a dark flash and back.
   var THEME_KEY = "ovos-theme", THEMES = ["system", "dark", "light"];

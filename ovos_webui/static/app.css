@@ -119,6 +119,9 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+/* In a frame inside a host's page that has its own title (?bare=1): no header of the panel's own */
+html.bare body > header { display: none; }
+
 /* ── header: an instrument face — title, a live waveform, a red base rule ──── */
 header {
   background:
