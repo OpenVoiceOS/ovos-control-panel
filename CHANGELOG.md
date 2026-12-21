@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a120](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a120) (2026-12-21)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a119...0.0.1a120)
+
+**Merged pull requests:**
+
+- feat\(pages\): webui.pages.mirror – the pages of the assistant's skills when the panel runs apart from it [\#230](https://github.com/OpenVoiceOS/ovos-control-panel/pull/230) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a119](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a119) (2026-12-21)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a118...0.0.1a119)
@@ -518,7 +526,6 @@
 - fix: clearer page texts, and links to the new technical manual [\#119](https://github.com/OpenVoiceOS/ovos-control-panel/pull/119) ([andlo](https://github.com/andlo))
 - refactor: give every page a group, a level and a requirement in NAV [\#118](https://github.com/OpenVoiceOS/ovos-control-panel/pull/118) ([andlo](https://github.com/andlo))
 - ci: run the browser page tests in CI [\#117](https://github.com/OpenVoiceOS/ovos-control-panel/pull/117) ([andlo](https://github.com/andlo))
-- fix: find and install packages that aren't named ovos-\* [\#103](https://github.com/OpenVoiceOS/ovos-control-panel/pull/103) ([andlo](https://github.com/andlo))
 
 ## [0.0.1a56](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a56) (2026-11-19)
 
