@@ -323,6 +323,18 @@ the user can change them in their own layer, as with the rest of OVOS.
   (`["mydistro-house"]`). The panel otherwise only looks in packages named the
   OVOS way, and in packages that bring a pipeline plugin (an `opm.pipeline`
   entry point) whatever their name – ovos-teacher-core's teacher pipeline.
+- `pages.mirror: true` is for a panel that runs apart from the assistant – in
+  a container of its own, next to an ovos-core in another. It finds pages only
+  in the packages installed next to it, so the assistant's skills would bring
+  none. With it on, the panel copies them: everything in `skills.list` at its
+  start, and whatever ovos-core installs or removes over the bus while it runs
+  (`ovos.pip.install`, `ovos.skills.install` and their uninstalls, whoever asked
+  for them). The copies go into a folder of the panel's own,
+  `$XDG_DATA_HOME/ovos-control-panel/pages` (keep it on a volume), without
+  their dependencies: nothing in them runs, the panel reads their
+  `controlpanel.json`, strings and pictures, and the page talks to the skill
+  over the bus as always. A page comes and goes without a restart. It does
+  nothing where the panel shares its environment with the assistant.
 - `screen.frame_pages` says what a screen's menu (ovos-gui-web on the
   device's own screen) does with the pages it can't draw, the ones with no
   `controlpanel.json`, which open the panel itself in a frame. `"list"`, the
