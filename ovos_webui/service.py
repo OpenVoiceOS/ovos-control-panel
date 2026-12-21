@@ -43,7 +43,8 @@ from fastapi.responses import (
 from ovos_utils.log import LOG
 from pydantic import BaseModel, Field
 
-from ovos_webui import branding, configio, described, framing, health, installer, pypi, recommends, setupguide, voicecfg
+from ovos_webui import (branding, configio, described, framing, health, installer, mirror, pypi, recommends,
+                        setupguide, voicecfg)
 from ovos_webui import pages as page_registry
 from ovos_webui.auth import (
     COOKIE_NAME,
@@ -164,6 +165,8 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
         if state["bus"] is not None:
             from ovos_webui.events import LOG_SINGLETON
             LOG_SINGLETON.attach(state["bus"])
+        # the pages of the assistant's packages, when the panel runs apart from it (mirror.py)
+        state["mirror"] = mirror.start(state["bus"], mirror_folder)
         yield
         client = state["bus"]
         if client is not None and bus is None:
@@ -434,6 +437,7 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
     # included. The pages themselves are served once every route is known
     # (see "pages from the registry", below), because a page whose routes
     # clash is left out.
+    mirror_folder = mirror.prepare()
     registry = page_registry.load()
     app.state.registry = registry
 
