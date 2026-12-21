@@ -98,8 +98,10 @@ Add both, and the icon, to the package's data in `pyproject.toml`:
 ovos_skill_radio = ["locale/**/*", "controlpanel.json", "controlpanel.svg"]
 ```
 
-Install the skill, restart the panel, and the page is in the menu under
-Library. A form that saves `{"settings": true}` writes the same
+Install the skill and the page is in the menu under Library – no restart:
+the panel notices a package installed or removed while it runs and reads the
+described pages again. (A page written in Python brings routes of its own,
+so that kind still needs the panel restarted.) A form that saves `{"settings": true}` writes the same
 `settings.json` as settingsmeta, with what this format adds: web addresses,
 required fields, limits, fields shown only when another has a value.
 

@@ -18,7 +18,10 @@ import functools
 import importlib
 import json
 import logging
+import os
 import re
+import stat
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from importlib import metadata, resources
@@ -260,6 +263,78 @@ class Registry:
         """The menu as JSON that is safe inside a ``<script>`` element."""
         return json.dumps(self.nav(prefs), ensure_ascii=False,
                           separators=(",", ":")).replace("</", "<\\/")
+
+    # ── pages a package brings or takes away while the panel runs ───────────
+    def uploads(self) -> dict[str, int]:
+        """The upload routes the pages asked for, and how large each may be."""
+        if getattr(self, "_uploads", None) is None:
+            self._uploads = {path: size for page in self.pages for path, size in page.uploads.items()}
+        return self._uploads
+
+    def refresh_if_changed(self) -> bool:
+        """Load the pages again when a package was installed or removed since
+        they were read (:func:`installed_mark`); True when the menu changed.
+        Cheap when nothing changed: a stat of each place packages are in."""
+        mark = installed_mark()
+        if getattr(self, "_installed", None) is None:
+            self._installed = mark
+            return False
+        if mark == self._installed:
+            return False
+        self._installed = mark
+        try:
+            return self.refresh(load())
+        except Exception as e:  # noqa: BLE001 - the pages already there keep working
+            LOG.warning("could not read the pages again: %s", e)
+            return False
+
+    def refresh(self, new: Registry) -> bool:
+        """Take the described pages (controlpanel.json) from ``new``: those of
+        a package installed since come, those of one removed go. They all use
+        the shared /api/cp/<id>/ routes, so nothing has to be mounted. A Python
+        page brings routes of its own and needs the panel started again, so
+        the Python pages stay as they are. True when the pages changed."""
+        keep = [p for p in self.pages if p.described is None]
+        taken_ids = {p.id for p in keep}
+        taken_paths = {p.path for p in keep}
+        fresh = [p for p in new.pages if p.described is not None
+                 and p.id not in taken_ids and p.path not in taken_paths]
+        before = sorted((p.id, p.package, p.version) for p in self.pages if p.described is not None)
+        after = sorted((p.id, p.package, p.version) for p in fresh)
+        if before == after:
+            return False
+        groups = {g["id"]: g for g in self.groups}
+        for g in new.groups:
+            groups.setdefault(g["id"], g)
+        self.groups = sorted(groups.values(), key=lambda g: (g["order"], g["id"]))
+        rank = {g["id"]: i for i, g in enumerate(self.groups)}
+        pages = keep + [p for p in fresh if p.group in rank]
+        pages.sort(key=lambda p: (rank.get(p.group, len(rank)), p.order, (p.label or p.id).casefold(), p.id))
+        self.pages = pages
+        own = {p.id for p in keep}
+        self.problems = [x for x in self.problems if x.get("page") in own] + \
+            [x for x in new.problems if x.get("page") not in own]
+        self._strings_mark = None
+        self._uploads = None
+        gone = {x[0] for x in before} - {x[0] for x in after}
+        came = {x[0] for x in after} - {x[0] for x in before}
+        LOG.info("pages read again: new %s, gone %s", sorted(came) or "none", sorted(gone) or "none")
+        return True
+
+
+def installed_mark() -> tuple[tuple[str, int], ...]:
+    """Where packages are installed (the folders on ``sys.path``) and when
+    each last changed: pip adds or removes a ``*.dist-info`` folder in one of
+    them for every install, upgrade and removal, which changes its time."""
+    out = []
+    for entry in sys.path:
+        try:
+            st = os.stat(entry or ".")
+        except OSError:
+            continue
+        if stat.S_ISDIR(st.st_mode):
+            out.append((entry, st.st_mtime_ns))
+    return tuple(out)
 
 
 # ── what the configuration says about the menu ───────────────────────────────
@@ -799,6 +874,7 @@ def load(eps: list | None = None, files: list | None = None) -> Registry:
     rank = {g["id"]: i for i, g in enumerate(reg.groups)}
     # the same place in a group: by title, so a group of many skills reads A to Z
     reg.pages.sort(key=lambda p: (rank[p.group], p.order, (p.label or p.id).casefold(), p.id))
+    reg._installed = installed_mark()
     return reg
 
 

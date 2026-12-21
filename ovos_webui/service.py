@@ -23,6 +23,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+from starlette.concurrency import run_in_threadpool
 from fastapi import (
     APIRouter,
     Depends,
@@ -915,6 +916,18 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
     for page in registry.pages:
         pages.get(page.path)(_page_handler(page))
 
+    # A described page of a package installed while the panel runs has no
+    # route of its own: it is found by its path here (Registry.refresh_if_changed).
+    # Every method answers here, so another method on such an address is a
+    # 404 as before, not a 405 (PUT /api/skills/.. is PUT /api).
+    @pages.api_route("/{slug}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+                     include_in_schema=False)
+    def page_installed_since(slug: str, request: Request) -> HTMLResponse:
+        page = registry.by_path().get("/" + slug)
+        if request.method not in ("GET", "HEAD") or page is None or page.described is None:
+            raise HTTPException(404, "Not Found")
+        return _page_handler(page)()
+
     # Pages' routes go before the shell's own, so a shell route with a
     # parameter (POST /api/system/{action}) does not answer for a page's
     # (POST /api/system/ssh). mount_routes made sure no page takes a shell's.
@@ -925,6 +938,15 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
         app.include_router(r.privileged)
     app.include_router(api)
     app.include_router(privileged)
+
+    # A package installed or removed while the panel runs (from its own
+    # Plugins page, a voice command, pip): its described pages come or go
+    # before the request is answered. Nothing changed costs a stat per folder.
+    @app.middleware("http")
+    async def pages_installed_since(request: Request, call_next):
+        if not request.url.path.startswith("/static/"):
+            await run_in_threadpool(registry.refresh_if_changed)
+        return await call_next(request)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
@@ -959,10 +981,8 @@ def create_app(bus=None, host: str = "127.0.0.1", token: str | None = None,
 
     # A page may take uploads on routes of its own (its "uploads"), up to
     # the size it asked for and the registry allowed.
-    page_uploads = {path: size for page in registry.pages for path, size in page.uploads.items()}
-
     def _limit_for(scope: dict[str, Any]) -> int:
-        size = page_uploads.get(scope.get("path"))
+        size = registry.uploads().get(scope.get("path"))
         return size if size is not None else body_limit_for(scope)
 
     app.add_middleware(BodyLimitMiddleware, limit_for=_limit_for,
