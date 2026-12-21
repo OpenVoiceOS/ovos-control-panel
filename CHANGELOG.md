@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a119](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a119) (2026-12-21)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a118...0.0.1a119)
+
+**Merged pull requests:**
+
+- feat\(pages\): a page of a package installed while the panel runs comes without a restart [\#228](https://github.com/OpenVoiceOS/ovos-control-panel/pull/228) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a118](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a118) (2026-12-19)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a117...0.0.1a118)
@@ -527,10 +535,6 @@
 ## [0.0.1a54](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a54) (2026-10-22)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a53...0.0.1a54)
-
-**Merged pull requests:**
-
-- fix: name greetings in the demo device's intent list [\#101](https://github.com/OpenVoiceOS/ovos-control-panel/pull/101) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.1a53](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a53) (2026-10-06)
 
