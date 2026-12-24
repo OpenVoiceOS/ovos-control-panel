@@ -70,8 +70,8 @@ session id, not the token. The panel keeps a hash of it in
 A program can send the token in an `Authorization: Bearer` header instead. The
 panel never reads it from the address.
 
-Each wrong token in a row makes the next sign in wait longer, up to 5 seconds.
-The panel writes each refused sign in to its log.
+The answer to each wrong token in a row takes longer, up to 5 seconds. A right
+token does not wait. The panel writes each refused sign in to its log.
 
 ## Requests from other sites
 

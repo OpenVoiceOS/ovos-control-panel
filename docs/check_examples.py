@@ -97,9 +97,9 @@ def simple_fields():
 
 
 def services():
-    names = [ast.literal_eval(e)["name"] for e in constant("ovos_webui/health.py", "SERVICES").elts]
-    en = load("ovos_webui/static/i18n/en.json")
-    rows = [[en[f"service.{n}.label"], n, f"mycroft.{n}.is_ready"] for n in names]
+    # English shows the labels of health.py: the browser does not read en.json
+    services = [ast.literal_eval(e) for e in constant("ovos_webui/health.py", "SERVICES").elts]
+    rows = [[s["label"], s["name"], f"mycroft.{s['name']}.is_ready"] for s in services]
     compare("dashboard cards (dashboard.md)", table("docs/dashboard.md", "Card"), rows)
 
 
@@ -145,12 +145,11 @@ def menu():
     compare("menu groups and their order (pages.md)", {r[0]: int(r[1]) for r in rows}, groups)
 
     pages = {}
-    en = load("ovos_webui/static/i18n/en.json")
     for init in sorted((CODE / "pages").glob("*/__init__.py")):
         d = constant(init.relative_to(ROOT), "PAGE")
         d = {k.value: v for k, v in zip(d.keys, d.values)}
         title = ast.literal_eval(d["title"])
-        pages.setdefault(d["group"].value, set()).add((en.get(title["key"], title["label"]), d["order"].value))
+        pages.setdefault(d["group"].value, set()).add((title["label"], d["order"].value))
     providers = []
     for path in sorted((CODE / "bundled").glob("*/controlpanel.json")):
         page = load(path.relative_to(ROOT))

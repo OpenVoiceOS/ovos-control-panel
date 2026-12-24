@@ -40,14 +40,16 @@ newer, a prerelease. The stable `ovos-workshop` 8.0.0 does not read them.
 4. **File**: the file to work on. The page edits `.dialog`, `.intent`, `.voc`,
    `.word`, `.list`, `.value` and `.template` files of at most 500 lines.
 
-The page shows the original lines beside yours. Fill in your lines and save.
+The page shows the original lines beside yours. Fill in your lines. Press
+**Accept** on each line that you fill in, and then save. The page saves your text
+only for the accepted lines. It writes the original text for each other line.
 **Delete my translation** removes your file.
 
 ## A first draft
 
 With a translation plugin installed, **Draft with a translation plugin** fills
 in a first version. A drafted line is marked **draft**. Read it, fix it and press
-**Accept**. The page saves only accepted lines.
+**Accept**.
 
 ## If it doesn't work
 

@@ -78,7 +78,7 @@ unknown page, or a page turned off in `webui.pages.disabled`, answers `404`.
 | `GET /api/cp/<id>/provider?ref=...` | | Whether a media provider is on. |
 | `POST /api/cp/<id>/provider` (token) | `{"ref": ..., "enabled": true}` | Turns a media provider on or off. |
 
-A `wake_word` module takes `"as": "wake_word"` and the `"word"`.
+A `ww` module takes `"as": "wake_word"` and the `"word"`.
 `module/test` answers `409` when the plugin is not the voice in use.
 
 An error is an HTTP status with `{"detail": ...}`. `400` means a value that the

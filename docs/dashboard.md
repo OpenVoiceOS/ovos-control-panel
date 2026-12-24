@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the Dashboard page, its service cards and their states
-source: ovos_webui/health.py, ovos_webui/pages/dashboard/page.html, ovos_webui/static/i18n/en.json
+source: ovos_webui/health.py, ovos_webui/pages/dashboard/page.html, ovos_webui/static/app.js
 generated: no
 verify: python3 docs/check_examples.py
 see: troubleshooting.md
@@ -36,12 +36,12 @@ Then the page shows one card for each service:
 | Card | Service | Message |
 | --- | --- | --- |
 | Skills | `skills` | `mycroft.skills.is_ready` |
-| Understanding | `intents` | `mycroft.intents.is_ready` |
+| Intents | `intents` | `mycroft.intents.is_ready` |
 | Audio | `audio` | `mycroft.audio.is_ready` |
 | Media | `media` | `mycroft.media.is_ready` |
 | Listener | `voice` | `mycroft.voice.is_ready` |
-| Screen | `gui_service` | `mycroft.gui_service.is_ready` |
-| Hardware controls (PHAL) | `PHAL` | `mycroft.PHAL.is_ready` |
+| GUI | `gui_service` | `mycroft.gui_service.is_ready` |
+| PHAL | `PHAL` | `mycroft.PHAL.is_ready` |
 
 **Technical name** on a card shows its message.
 
@@ -51,16 +51,17 @@ Then the page shows one card for each service:
 | --- | --- |
 | ready | The service runs and finished its start. |
 | starting | The service runs but is not ready. |
-| no answer | The service did not answer, or it answered that it is not ready. |
+| no answer | The service did not answer. |
+| not ready | The service answered that it is not alive. Only the English interface shows this text. Other languages show their text for "no answer". |
 | off | An optional part did not answer. The card is grey. |
 | waiting | The message bus is down, so the panel did not ask. |
 
-Four parts are optional: Media, Listener, Screen and Hardware controls (PHAL).
-A device without a screen has no Screen service. Each of these cards then shows
+Four parts are optional: Media, Listener, GUI and PHAL. A device without a
+screen has no GUI service. When an optional part does not answer, its card shows
 "off" with one line of explanation. A device that uses `ovos-simple-listener`
 shows "off" for the listener, because that service reports no status.
 
-Only Skills, Understanding and Audio turn the box at the top red.
+Only Skills, Intents and Audio turn the box at the top red.
 
 A device can leave out a service on purpose, with `webui.absent_services`:
 

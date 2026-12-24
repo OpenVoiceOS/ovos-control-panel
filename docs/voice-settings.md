@@ -60,10 +60,12 @@ location from the public IP address of the device. The lookup can take some
 seconds. The plugin saves the result in the layer that OpenVoiceOS writes, which
 ranks below your own configuration.
 
-- A `location` in your own configuration wins. The page says so, and you can
-  remove it on the [Settings](configuration.md) page.
+- A `location` in your own configuration wins. **All voice settings** says so,
+  and you can remove it on the [Settings](configuration.md) page.
 - A system configuration can protect `location` against that layer. The device
-  then does not use the result, and the page says so.
+  then does not use the result, and **All voice settings** says so.
+
+**Voice and language** does not report these two cases.
 
 ## Pipeline order
 

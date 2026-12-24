@@ -69,8 +69,8 @@ settingsmeta. See [Settings in your language](skills.md#settings-in-your-languag
 
 ## 3. A page of its own: controlpanel.json
 
-When the skill has more than settings to show, put a `controlpanel.json`
-next to `skill.json`:
+When the skill has more than settings to show, put a `controlpanel.json` at the
+root of the package's code, next to `__init__.py` and `locale/`:
 
 ```json
 {

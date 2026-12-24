@@ -73,7 +73,24 @@ install runs.
 
 **Done:** both plugins show as installed.
 
-## 5. Test it
+## 5. Restart the services
+
+![The Device page](img/controls-wide.png)
+
+An install does not select the plugin. Before the restart, choose the voice on
+[Voice and language](voice-settings.md). Choose the speech-to-text plugin on
+**All voice settings**.
+
+A service loads a new plugin when it starts. Open **Device** and restart the
+services. This button needs `ovos-PHAL-plugin-system`. Without the plugin,
+restart the services from a terminal.
+
+The wake word, the speech-to-text plugin and the silence detector apply when you
+save them. They need no restart.
+
+**Done:** the Dashboard shows each service as ready again.
+
+## 6. Test it
 
 ![The Try it page](img/tryit-wide.png)
 
@@ -85,19 +102,6 @@ The page shows which skill answered and the words that it said. The device also
 speaks the answer.
 
 **Done:** you see the answer and you hear it.
-
-## 6. Restart the services
-
-![The Device page](img/controls-wide.png)
-
-A service loads a new plugin when it starts. Open **Device** and restart the
-services. This button needs `ovos-PHAL-plugin-system`. Without the plugin,
-restart the services from a terminal.
-
-The wake word, the speech-to-text plugin and the silence detector apply when you
-save them. They need no restart.
-
-**Done:** the Dashboard shows each service as ready again.
 
 ## Next
 

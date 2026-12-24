@@ -23,8 +23,8 @@ the installer service of the device, as an install does, and needs the access
 token.
 
 The panel asks PyPI for one package at most once a day, unless you press
-**Check for updates now**. It sends the ETag of the last answer, so a package
-that did not change costs a short answer. When PyPI does not answer, the page
+**Check for updates now** or change the release channel. It sends the ETag of
+the last answer, so a package that did not change costs a short answer. When PyPI does not answer, the page
 says so and still loads.
 
 The panel updates only plugins and skills. Upgrade `ovos-core`,

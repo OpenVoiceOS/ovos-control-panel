@@ -52,10 +52,11 @@ menu, the languages, the configuration, the branding and the trust.
 
 ## Pages described in a file
 
-A `controlpanel.json` describes a page as data. The panel finds it next to the
-`skill.json` of the package without importing the package, checks it and draws
-it in the browser. The page talks to its skill only through the bus messages
-that the file declares. The [reference](controlpanel-json.md) gives each key.
+A `controlpanel.json` describes a page as data. The panel finds it at the root
+of the package's code, without importing the package. It checks the file and
+draws the page in the browser. The page talks to its skill only through the bus
+messages that the file declares. The [reference](controlpanel-json.md) gives
+each key.
 
 ## Panel extensions
 
@@ -86,9 +87,9 @@ the About page. It never stops the panel from starting.
 
 A page of the panel can be described in a `controlpanel.json` beside its
 module instead of HTML (`"described": "controlpanel.json"`). Each screen that
-draws the page of a skill, such as ovos-gui-web on the screen of a device, then
-draws it too. Its messages start with `ovos.webui.<page>.`. The panel answers
-them itself (`"answers": {message: function}`), never over the bus, and no other
+draws the page of a skill, such as a user interface on the device's own screen,
+then draws it too. Its messages start with `ovos.webui.<page>.`. The panel
+answers them itself (`"answers": {message: function}`), never over the bus, and no other
 package may use that prefix. Such a page can also keep `routes` of its own.
 Backup, Device, Plugins, Setup, Skills and Voice and language are described
 pages.
@@ -228,8 +229,10 @@ page picks is a sensible default, not a lock.
 Each page brings its own `i18n/<lang>.json` with its own keys. The shell merges
 them with its own strings for the device language.
 
-- A key the page does not have in the device language falls back to English,
-  and then to the text in the HTML.
+- On a Python page, a key that the page does not have in the device language
+  shows the English text in the HTML or the script. The browser does not read
+  `en.json`. A page described in `controlpanel.json` falls back to its English
+  strings.
 - The panel's own pages still have to have every key in every language the
   panel ships. The tests check this.
 - Pages from other packages are not held to that. A page in English only works
@@ -351,16 +354,16 @@ the user can change them in their own layer, as with the rest of OVOS.
   `controlpanel.json`, strings and pictures, and the page talks to the skill
   over the bus as always. A page comes and goes without a restart. It does
   nothing where the panel shares its environment with the assistant.
-- `screen.frame_pages` says what a screen's menu (ovos-gui-web on the
-  device's own screen) does with the pages it can't draw, the ones with no
-  `controlpanel.json`, which open the panel itself in a frame. `"list"`, the
+- `screen.frame_pages` says what the menu of a screen interface does with the
+  pages it can't draw, the ones with no `controlpanel.json`, which open the
+  panel itself in a frame. `"list"`, the
   default, shows each of them in the menu like any page. `"one"` leaves them
   out and ends the menu with one row that opens the whole panel, so the
   screen lists only pages it draws. The browser's menu always shows every
   page. `/api/nav` gives the setting as `screen.frame_pages`, and marks each
   described page with `"described": true`.
 - A host that shows the panel in a frame inside a page of its own, with its
-  own title and way back (ovos-gui-web's `frameInPage`), opens it with
+  own title and way back, opens it with
   `?bare=1`: the panel then leaves its header out – the title, the logo and
   the theme button – in that frame and in the pages opened from it. The menu
   stays.
@@ -374,9 +377,10 @@ panel's steps, in which order, and described pages as steps of their own. See
 
 The core pages cannot be disabled. A setting the panel cannot use is skipped
 and named on the About page, which also lists the pages that are turned off.
-A change shows on the next page load: the panel reads the user's layer again
-for every page, so nothing needs a restart. See
-[The core pages](#the-core-pages).
+A change shows on the next page load, because the panel reads the user's layer
+again for every page. `webui.pages.mirror` needs a restart of the panel.
+A change of `webui.pages.packages` applies after a restart, or after the next
+install or removal of a package. See [The core pages](#the-core-pages).
 
 ## Branding
 
@@ -485,9 +489,7 @@ The name, the logo and the colours are public, like `app.css`, because the
 sign in page wears them too.
 The same is at `/static/branding.json` as data – `{"name", "logo", "colors",
 "colors_dark"}`, the logo as its address or `null` – for a screen that draws the
-panel's pages in its own look (ovos-gui-web wears the distribution's dark
-colours).
-A theme plugin can come later if a distribution needs more than this.
+panel's pages in its own look.
 
 ### Stores
 

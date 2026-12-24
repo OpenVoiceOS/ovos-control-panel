@@ -25,8 +25,9 @@ Some controls need a plugin, and the page offers to install it.
 ## Volume and microphone
 
 The volume uses the `mycroft.volume.*` messages. The microphone uses the
-`mycroft.mic.*` messages. When nothing answers, the page says that the device or
-the listener did not report a value.
+`mycroft.mic.*` messages. When nothing answers, the page says that the device did
+not report a volume. For the microphone, it shows "The microphone is on." also
+when the listener does not answer.
 
 The volume needs an audio plugin, `ovos-PHAL-plugin-alsa`. Without it, the page
 shows no slider. The microphone mute is part of the listener and needs no plugin.

@@ -34,7 +34,7 @@ an editor or CI can check.
 
 | File | Where |
 | --- | --- |
-| `controlpanel.json` | At the root of the package's code, next to `skill.json` and `locale/`. At most 256 KB. |
+| `controlpanel.json` | At the root of the package's code, next to `__init__.py` and `locale/`. At most 256 KB. |
 | `controlpanel-<name>.json` | A package's other pages, when it has more than one: each a page of its own in the same format, beside `controlpanel.json`, which names them in `pages`. At most 20, 256 KB each. |
 | `locale/<lang>/controlpanel.json` | The page's strings, one file per language: `da-DK`, `da` and `da_DK` all count as `da`. At most 256 KB each. |
 | The icon | An SVG of at most 16 KB, named by `icon`, next to `controlpanel.json`. |
@@ -187,8 +187,8 @@ Asks once, and shows the answer.
 
 
 A list may say `"search": true`, or `"search": {"placeholder": label}`: a
-search box over its rows. What is typed goes with the list's query as
-`params.search` (up to 100 characters), so a plugin can search more than it
+search box over its rows. What is typed goes with the list's query as `search`
+in the message data (up to 100 characters), so a plugin can search more than it
 lists – an index, a store – and the rows are matched in the page as well, by
 their title and text. A query that ignores it still works: the page narrows
 the rows itself.
@@ -424,11 +424,12 @@ checks, and it says which versions it was written for:
 {"controlpanel": 1, "for": "ovos-phal-plugin-mk1>=0.1.0,<1", "id": "mark1", ...}
 ```
 
-The package's own file wins; then the panel's for that version; then, for a
-voice or listener plugin, the page every plugin of its kind has (below); then
-nothing. A version the file was not written for gets no page rather than one
-that writes the wrong keys. The page says at its foot that the panel described
-it.
+The package's own file wins. Then comes the panel's file for that version. Then
+comes the generic page of its kind (below), for a TTS, STT, wake word or media
+provider plugin, or for a skill with settings. A version the file was not
+written for does not get this page, because the page could write the wrong keys.
+It gets only the generic page of its kind, when there is one. A page that the
+panel described says so at its foot.
 
 A TTS, STT or wake word plugin that nobody describes still gets a page, in the Voice
 group: a line saying what it is, and the [module](#module) block for its kind.

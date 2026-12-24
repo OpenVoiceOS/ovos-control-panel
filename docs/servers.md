@@ -30,7 +30,8 @@ The panel installs the first two packages. Install
 
 Set the plugin on the [Settings](configuration.md) page first. The page writes
 the list under the module that the configuration names. A panel that runs next
-to the assistant leaves out an engine whose server plugin is not installed.
+to the assistant leaves out an engine when the plugin that the configuration
+names is not installed. It does not check that this plugin is a server plugin.
 
 ## Edit a list
 
