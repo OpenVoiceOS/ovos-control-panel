@@ -1,32 +1,40 @@
 # Media
 
-What the device is playing, play and pause, the queue, shuffle and repeat,
-seeking, the volume, the other matches for what you asked for, and the songs
-you have liked; and your own songs and films, put on the device from the
-browser where its local media search finds them (ovos-media-provider-local,
-or the older ovos-skill-local-media), up to the largest file set on the
-Control panel page.
+<!-- agent-hint
+covers: the ovos-control-panel-media extension and the media provider pages
+source: ovos_webui/bundled/
+generated: no
+verify: grep -q "\"provider\"" ovos_webui/bundled/ovos-media-provider-youtube/controlpanel.json
+see: controlpanel-json.md, dashboard.md
+-->
 
-Not every OpenVoiceOS device plays media: one that guides guests at a
-reception desk, or answers a phone line, does not. So the Media page is a
-panel extension of its own,
-[ovos-control-panel-media](https://github.com/andlo/ovos-control-panel-media),
-rather than part of the panel. Install it where the panel runs, and restart
-the panel:
+The Media page shows what the device plays and controls it. The page is not part
+of the panel. It is the
+[ovos-control-panel-media](https://github.com/andlo/ovos-control-panel-media)
+extension. It offers play and pause, the queue, shuffle and repeat, seeking and
+the volume. It works with `ovos-media` and `ovos-plugin-common-play`.
 
+Only prerelease versions of the extension exist. Install it in the environment
+of the panel, and restart the panel:
+
+```bash
+uv pip install --prerelease=allow ovos-control-panel-media
 ```
-pip install --pre ovos-control-panel-media
-```
 
-(`--pre`, as for the panel itself.) It works with `ovos-media` and with the
-older `ovos-plugin-common-play`. Its README says what the page does.
+See the README of the extension for its features. The
+[Dashboard](dashboard.md) shows whether `ovos-media` answers.
 
-The [Dashboard](dashboard.md) still shows whether `ovos-media` answers.
+## Media provider pages
 
-Media providers, the plugins OpenVoiceOS is moving its media search to
-(`ovos-media-provider-*`), each get a page of their own beside Media, with a
-switch to turn them on or off; see
-[controlpanel-json.md](controlpanel-json.md#provider).
+A media provider plugin (`ovos-media-provider-*`) adds a source of media. The
+panel brings a page for each of these, with a switch that turns the provider on
+or off:
+
+- Bandcamp, local files, Music Assistant and news.
+- pyradios, SomaFM, SoundCloud and Spotify.
+- TuneIn, YouTube and YouTube Music.
+
+See [the provider block](controlpanel-json.md#provider).
 
 ---
-[← Device controls](controls.md) · [Home](README.md) · [Apps →](apps.md)
+[← Network](network.md) · [Home](index.md) · [Next →](security.md)

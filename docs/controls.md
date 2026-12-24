@@ -1,51 +1,62 @@
 # Device controls
 
-Loudness, the microphone, and power: the things you reach for on a real
-device. Some of these are carried by companion **PHAL plugins**. The page
-tells you when one is missing and offers to install it.
+<!-- agent-hint
+covers: the Device page: volume, microphone, power and companion plugins
+source: ovos_webui/pages/controls/, ovos_webui/devicecontrol.py, ovos_webui/phal.py
+generated: no
+verify: grep -q "system.mycroft.service.restart" ovos_webui/pages/controls/answers.py && grep -q "\"reboot\": \"system.reboot\"" ovos_webui/pages/controls/answers.py
+see: system.md, security.md
+-->
 
-![The Device controls page](img/controls-wide.png)
+The Device page sets the volume, mutes the microphone, and restarts the device.
+Some controls need a plugin, and the page offers to install it.
+
+![The Device page](img/controls-wide.png)
 
 ![The same page on a phone](img/controls-mobile.png)
 
 ## Common tasks
 
-- **Turn the device up or down, or mute it**: use the volume slider on this
-  page.
-- **Stop the device from listening for a moment**: mute the microphone.
-- **Restart or reboot the device**: use the buttons under Power, and confirm
-  when asked.
+- **Change the volume or mute the device.** Use the slider and **Mute**.
+- **Stop the device from listening.** Press **Mute the microphone**.
+- **Restart the services or reboot.** Use the buttons under **Power** and
+  confirm.
 
 ## Volume and microphone
 
-The volume slider and mute use the standard `mycroft.volume.*` messages.
-The microphone mute uses `mycroft.mic.*`. A read that nothing answers (no
-volume plugin, no listener) shows the value as unknown rather than hanging.
+The volume uses the `mycroft.volume.*` messages. The microphone uses the
+`mycroft.mic.*` messages. When nothing answers, the page says that the device or
+the listener did not report a value.
 
-Volume needs an audio plugin such as `ovos-PHAL-plugin-alsa`. When it is not
-installed the control is disabled and a prompt offers to install it. The
-microphone mute is part of the listener, so it has no plugin to install.
+The volume needs an audio plugin, `ovos-PHAL-plugin-alsa`. Without it, the page
+shows no slider. The microphone mute is part of the listener and needs no plugin.
 
 ## Power
 
-Restart the voice services, or reboot the whole device. These send the
-standard system messages (`system.mycroft.service.restart`, `system.reboot`),
-which `ovos-PHAL-plugin-system` acts on. The page never runs a command itself,
-and asks you to confirm first.
+**Restart** sends `system.mycroft.service.restart`. **Reboot** sends
+`system.reboot`. `ovos-PHAL-plugin-system` acts on both messages. The page asks
+you to confirm before it sends one.
 
 ## Companion plugins
 
-The panel lists each capability and whether its plugin is installed. For a
-capability without a dedicated control, like Wi-Fi setup, it shows an install
-button instead. Some plugins need the **admin service** to run with the right
-permissions. That is the `ovos_PHAL_admin` process inside the `ovos-PHAL`
-package, not a package of its own. Those are labelled, because installing the
-package is not enough on its own for an admin plugin.
+The page lists the plugins for volume, power, system, Wi-Fi setup and send over
+sound. It shows whether each one is installed, and offers to install a missing
+one. `webui.companions` limits which missing plugins the page offers. See
+[configuration](pages.md#what-the-device-leaves-out-and-who-may-frame-the-panel).
+
+The Wi-Fi plugin runs with the admin service, the `ovos_PHAL_admin` process of
+the `ovos-PHAL` package. To install the plugin is not enough: the admin service
+must run too.
+
+## This page needs a token
+
+The volume, the microphone, the power buttons and an install need the access
+token. See [Security](security.md).
 
 ## If it doesn't work
 
-A control that shows "unknown" has no plugin answering. Install the one it
-names, or see [troubleshooting.md](troubleshooting.md).
+Install the plugin that the page names, or see
+[Troubleshooting](troubleshooting.md).
 
 ---
-[← Try it](tryit.md) · [Home](README.md) · [Media →](media.md)
+[← Try it](tryit.md) · [Home](index.md) · [Next →](voice-settings.md)

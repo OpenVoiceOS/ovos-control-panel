@@ -1,8 +1,16 @@
 # Settings
 
+<!-- agent-hint
+covers: the Settings page: the Simple and Advanced tabs, undo and the configuration layers
+source: ovos_webui/configio.py, ovos_webui/layers.py, ovos_webui/pages/settings/
+generated: no
+verify: python3 docs/check_examples.py
+see: voice-settings.md, security.md
+-->
+
 The Settings page changes your own layer of `mycroft.conf`, the file that
-controls how the device behaves. Use it to change language, voice, or wake
-word without touching a file by hand.
+controls how the device behaves. It is at `/config`, in the advanced part of the
+menu.
 
 ![The Settings page](img/config-wide.png)
 
@@ -10,89 +18,62 @@ word without touching a file by hand.
 
 ## Common tasks
 
-- **Change the wake word or voice**: open the Simple tab, pick the new value
-  from the list, and it saves right away.
-- **Switch the device to your language**: set Language on the Simple tab.
-- **Edit a setting the Simple tab does not show**: use the Advanced tab. See
-  below.
-- **Undo a change**: leave the field empty, or choose "Use the standard
-  value". Every save is also backed up automatically. See "After a save".
+- **Change the language, voice or wake word:** open **Simple**, pick the value
+  and save.
+- **Change a different setting:** use **Advanced**.
+- **Go back:** press **Undo my last change**.
 
 ## The layers
 
-OVOS reads several configuration files and puts them on top of each other. Your
-file is the last one, so your values win. Your file only holds what you changed.
-Everything else comes from the standard files.
+OpenVoiceOS reads several configuration files and merges them. A later file wins.
+The page writes only your own file, and that file holds only what you changed.
 
-The page never writes to the standard files.
+**Where a setting comes from** takes the name of a setting and shows which file
+gives its value. Use it when a change has no effect.
 
 ## Simple
 
-The Simple tab shows the settings that most people change:
-
-| Field | What it does |
+| Field | Key |
 | --- | --- |
-| Language | The language the device speaks and hears. |
-| Units | Metric or imperial. |
-| Time format | 12 hour or 24 hour. |
-| Date format | Day first or month first. |
-| Voice (TTS plugin) | The plugin that speaks. |
-| Speech to text plugin | The plugin that turns your speech into text. |
-| Wake word | The name the device listens for. |
-| Voice activity plugin | The plugin that finds where your speech stops. |
+| Language | `lang` |
+| Units | `system_unit` |
+| Time format | `time_format` |
+| Date format | `date_format` |
+| Voice (TTS plugin) | `tts.module` |
+| Speech to text plugin | `stt.module` |
+| Wake word | `listener.wake_word` |
+| Voice activity plugin | `listener.VAD.module` |
 
-Each field shows the value in use now, under its label.
-
-The plugin lists hold only the plugins installed on this device. The wake word
-list holds only the wake words named in the `hotwords` section, so you cannot
-type a name that does not exist.
-
-Leave a box empty, or choose "Use the standard value", to remove the key from
-your file. The standard value then applies again.
+The plugin lists hold only installed plugins. The wake word list holds the
+entries of the `hotwords` section. Leave a box empty, or choose **Use the
+standard value**, to remove the key from your file.
 
 ## Advanced
 
-The Advanced tab shows your whole file. You can read and write it as JSON or as
-YAML. The page checks the text before it saves. Text that is not valid, or that
-is not a mapping at the top level, is refused and nothing is written.
+**Advanced** shows your whole file as JSON or YAML. The panel checks the text
+before it saves. It refuses text that is not valid, text that is not a mapping,
+and YAML anchors and aliases. The panel writes the file as JSON.
+
+**Discard my unsaved edits** reads the file again.
 
 ## After a save
 
-Most settings apply as soon as you save. `ovos-config` watches the file and
-reads it again when it changes, which is what makes a change visible to a
-running service. When the message bus is up the page also sends the existing
-`configuration.patch` message; ovos-audio and the listener act on it, and the
-skills service does not bind it at all.
+Each save first copies the old file into `.ovos-webui-backups` beside it. The
+panel also sends the `configuration.patch` message when the bus is up.
 
-Two kinds of setting need the OVOS services restarted. Units, time format and
-date format are read from the session, which is built once when the skills
-service starts. Changing the voice does not always take effect either, because
-ovos-audio decides whether to reload by hashing the selected plugin's own
-settings and not the plugin name, so a swap between two plugins that have no
-settings of their own looks like no change to it.
+Most settings apply when you save. Units, the time format and the date format
+need a restart of the OpenVoiceOS services. A change of voice can also need one.
+The [Device](controls.md) page restarts the services.
 
-If something does not change, restart the OVOS services. The Device page has a
-button for it, which works where `ovos-PHAL-plugin-system` is installed; without
-that plugin, restart them from a terminal.
+## The access token
 
-Every save first copies the old file into `.ovos-webui-backups` beside it.
-
-## On a wide screen
-
-On a computer the fields lay out in two columns, and the nav becomes a rail
-down the left instead of a row of pills across the top.
-
-## Changing the access token
-
-The **Access token** section sets the first token on a device that has none.
-It also changes an existing token, if you enter the current one. The session
-stays signed in afterwards.
+The **Control panel** page holds the access token. The Settings page links to it.
+See [Security](security.md#the-token).
 
 ## If it doesn't work
 
-If a save is refused, check that your JSON or YAML on the Advanced tab is
-valid. The page tells you what is wrong. For anything else, see
-[troubleshooting.md](troubleshooting.md).
+When the page refuses a save, it says why. See
+[Troubleshooting](troubleshooting.md).
 
 ---
-[← Setup](setup.md) · [Home](README.md) · [Voice and language →](voice-settings.md)
+[← Updates](updates.md) · [Home](index.md) · [Next →](send-over-sound.md)

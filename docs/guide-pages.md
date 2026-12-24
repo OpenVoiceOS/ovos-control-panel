@@ -1,5 +1,13 @@
 # Give your skill or plugin a page
 
+<!-- agent-hint
+covers: how a skill or plugin author adds a page to the panel, from settingsmeta to a panel extension
+source: ovos_webui/described.py, ovos_webui/skillsio.py, ovos_webui/bundled/, tests/
+generated: no
+verify: grep -qr "def test_every_page_the_panel_brings_is_sound" tests
+see: controlpanel-json.md, pages.md
+-->
+
 The control panel can show a page for your skill or plugin: its settings, what
 it is doing, its lists and its buttons. You do not write HTML or Python for
 it. You describe the page in a file, and the panel draws it and talks to your
@@ -10,7 +18,7 @@ at step 1 or 2.
 
 | Step | You add | You get |
 | --- | --- | --- |
-| [1. Settings](#1-settings-settingsmetajson) | `settingsmeta.json` | A settings form on the Skills page |
+| [1. Settings](#1-settings-settingsmetajson) | `settingsmeta.json` | A settings form in the panel |
 | [2. Settings in every language](#2-settings-in-every-language) | `locale/<lang>/controlpanel.json` | The same form in the reader's language |
 | [3. A page of its own](#3-a-page-of-its-own-controlpaneljson) | `controlpanel.json` | A page in the menu |
 | [4. Talking to the skill](#4-talking-to-the-skill) | A few bus handlers | Status, lists and buttons |
@@ -21,9 +29,10 @@ Every key is in the [reference](controlpanel-json.md).
 
 ## 1. Settings: settingsmeta.json
 
-A skill with settings ships a `settingsmeta.json`, the plain OVOS standard. The
-Skills page shows it as a form, and saves in the skill's `settings.json`, which
-the skill reads as `self.settings`:
+A skill with settings ships a `settingsmeta.json`, the OpenVoiceOS standard.
+**All about skills** and the settings pages of skills show it as a form. A save
+writes the `settings.json` of the skill, which the skill reads as
+`self.settings`:
 
 ```json
 {
@@ -98,12 +107,14 @@ Add both, and the icon, to the package's data in `pyproject.toml`:
 ovos_skill_radio = ["locale/**/*", "controlpanel.json", "controlpanel.svg"]
 ```
 
-Install the skill and the page is in the menu under Library – no restart:
-the panel notices a package installed or removed while it runs and reads the
-described pages again. (A page written in Python brings routes of its own,
-so that kind still needs the panel restarted.) A form that saves `{"settings": true}` writes the same
-`settings.json` as settingsmeta, with what this format adds: web addresses,
-required fields, limits, fields shown only when another has a value.
+Install the skill, and the page is in the menu under Library. The panel notices
+an installed or removed package while it runs and reads the described pages
+again, so it needs no restart. A page written in Python brings routes of its
+own, so it needs a restart of the panel.
+
+A form that saves `{"settings": true}` writes the same `settings.json` as
+settingsmeta. This format adds web addresses, required fields, limits and
+fields that show only when a different field has a value.
 
 Choose the group by what the page is about: see
 [Where a page belongs](pages.md#where-a-page-belongs).
@@ -153,18 +164,20 @@ it gets: see [What the panel checks](controlpanel-json.md#what-the-panel-checks)
 ## 5. A plugin's page
 
 A PHAL, TTS or STT plugin describes its page the same way. Its form saves in
-the plugin's own place in `mycroft.conf`, and asks it to read it again:
+the section of the plugin in `mycroft.conf`. When the block names a `reload`
+message, the panel sends it after the save:
 
 ```json
 {"type": "form", "save": {"config": "tts.ovos-tts-plugin-piper"},
  "fields": [{"name": "voice", "label": "piper.voice", "type": "select", "voices": true}]}
 ```
 
-A plugin's own places are `PHAL.<package>` and the section its entry points
-name (`tts.<module>`, `stt.<module>`, `PHAL.<name>`; for a transformer, the
-section its service loads it from, as `audio_transformers.<name>`). A TTS or STT plugin can
-add `{"type": "module", "kind": "tts"}`: whether it is the voice in use,
-buttons to make it so, and a sentence to hear it.
+A plugin has its own places: `PHAL.<package>`, and the section that its entry
+points name, such as `tts.<module>`, `stt.<module>` or `PHAL.<name>`. A
+transformer uses the section that its service loads it from, such as
+`audio_transformers.<name>`. A TTS or STT plugin can add
+`{"type": "module", "kind": "tts"}`. The block shows whether the plugin is in
+use, buttons to select it and a sentence to hear.
 
 Until a plugin brings its own file, the panel may bring one for it: see
 [Pages the panel brings](controlpanel-json.md#pages-the-panel-brings). Those
@@ -172,10 +185,10 @@ make good examples: `ovos_webui/bundled/`.
 
 ## 6. When a file is not enough
 
-A drawing editor, a live preview, a flow of its own: what a file cannot say
-goes in a **panel extension**, a package that registers a Python page with its
-own HTML and routes. It runs in the panel, needs the panel's web packages, and
-shows in this panel only, so it is the exception. See
+A file cannot describe a drawing editor, a live preview or a flow of its own.
+Those go in a **panel extension**, a package that registers a Python page with
+its own HTML and routes. It runs in the panel, needs the web packages of the
+panel and shows only in this panel. See
 [Panel extensions](pages.md#panel-extensions) and, as an example,
 [ovos-control-panel-mark1](https://github.com/andlo/ovos-control-panel-mark1).
 
@@ -191,3 +204,6 @@ shows in this panel only, so it is the exception. See
 - The panel names a file it left out, and why, on the About page.
 - The panel's test `test_every_page_the_panel_brings_is_sound` shows how to
   check a file and its strings in your own tests.
+
+---
+[← Troubleshooting](troubleshooting.md) · [Home](index.md) · [Next →](controlpanel-json.md)

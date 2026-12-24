@@ -1,38 +1,44 @@
 # System
 
-SSH access and a factory reset, from the `ovos-PHAL-plugin-system` plugin.
-These are the controls you reach for when setting up or troubleshooting a
-device. The device's location is detected on the
-[Voice and language](voice-settings.md#location) page, and the internet
-status comes with the [Network](network.md) extension.
+<!-- agent-hint
+covers: the System page that the panel shows for ovos-phal-plugin-system: SSH and factory reset
+source: ovos_webui/bundled/ovos-phal-plugin-system/controlpanel.json
+generated: no
+verify: grep -q "system.ssh.status" ovos_webui/bundled/ovos-phal-plugin-system/controlpanel.json && grep -q "system.ssh.enable" ovos_webui/bundled/ovos-phal-plugin-system/controlpanel.json && grep -q "system.factory.reset" ovos_webui/bundled/ovos-phal-plugin-system/controlpanel.json && grep -q "\"RESET\"" ovos_webui/bundled/ovos-phal-plugin-system/controlpanel.json
+see: backup-restore.md, controlpanel-json.md
+-->
 
-## What it needs
+The System page turns SSH on or off and starts a factory reset. The panel shows
+it when `ovos-phal-plugin-system` 1.0.0 or newer, below 2.0, is installed.
 
-The page shows only where `ovos-PHAL-plugin-system` is installed. Install it on
-the [Plugins](plugins.md) page. The panel brings the page, described in
-`ovos_webui/bundled/ovos-phal-plugin-system/`, until the plugin brings its own
-(see [Pages the panel brings](controlpanel-json.md#pages-the-panel-brings)).
+For the location of the device, see
+[Voice and language](voice-settings.md#location). The internet status comes
+with the [Network](network.md) extension.
 
-## Read it top to bottom
+## SSH
 
-1. **SSH**: whether SSH is on, and a button to turn it on or off. SSH lets you
-   log into the device over the network with a terminal. Turning it on or off
-   asks you to confirm first, and the card reads it again after a few seconds,
-   once the plugin has started or stopped the service.
-2. **Factory reset**: erases all settings, skills, and personal data, and
-   returns the device to its factory defaults.
+SSH lets you log in to the device over the network. The card shows whether SSH
+is on, and reads the state again every 10 seconds. A button turns SSH on or off
+after you confirm.
 
-## Before you reset
+## Factory reset
 
-**A factory reset cannot be undone.** It erases everything on the device:
-settings, skills, and personal data. The button asks you to type `RESET`
-and then confirm before it sends anything. Make a [backup](backup-restore.md)
-first if you want to keep your settings.
+A factory reset cannot be undone. You type `RESET` and confirm, and then the
+plugin resets the device. It removes the OpenVoiceOS cache, data and log
+folders and your `mycroft.conf`, runs the reset script of the device when one is
+set, and reboots.
+
+A reset does not uninstall packages. It does not remove every file, such as the
+settings of skills or your personas. Do not rely on it to clear a device that
+you give away. Make a [backup](backup-restore.md) first when you want to keep
+your settings.
+
+Each button needs the access token. See [Security](security.md#the-token).
 
 ## If it doesn't work
 
-If the SSH card says the plugin did not answer, check that the PHAL service
-is running. For anything else, see [troubleshooting.md](troubleshooting.md).
+When a card says that the plugin did not answer, check that the PHAL service
+runs. See also [Troubleshooting](troubleshooting.md).
 
 ---
-[← Mark-1 faceplate](mark1.md) · [Home](README.md) · [Sensors →](sensors.md)
+[← Mark-1 faceplate](mark1.md) · [Home](index.md) · [Next →](sensors.md)

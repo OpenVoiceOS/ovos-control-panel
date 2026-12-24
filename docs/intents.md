@@ -1,10 +1,15 @@
 # Intents
 
-The Intents page looks inside what the device understands. Try a sentence to
-see which intent it would match, see which skills are active for a follow-up,
-and browse every registered intent. The dry run only inspects: it reports which
-skill would answer without running it. Activating and deactivating a skill,
-further down the page, does change what the device does.
+<!-- agent-hint
+covers: the Intents page: the dry run, the active skills and the list of intents
+source: ovos_webui/intents.py, ovos_webui/pages/intents/
+generated: no
+verify: grep -q "intent.service.intent.get" ovos_webui/intents.py && grep -q "ovos.intent.list" ovos_webui/intents.py && grep -q "ovos.intent.describe" ovos_webui/intents.py
+see: tryit.md, skills.md
+-->
+
+The Intents page shows what the device understands. Use it to find out why a
+sentence does not reach the skill that you expect.
 
 ![The Intents page](img/intents-wide.png)
 
@@ -12,36 +17,28 @@ further down the page, does change what the device does.
 
 ## Try a sentence
 
-Type a sentence the way you would say it and press Test. The device reports the
-intent it would match: the skill, the intent name, how it was matched, and the
-handler. It does not answer or run the skill. This is a dry run, so it is a
-quick way to check why a command does or does not reach the skill you expect.
-
-If nothing matches, the page says so. If the device is not running, the page
-says the intent service did not answer.
+Type a sentence and press **Test**. The page shows the skill, the intent, what
+matched it and the handler. The device does not answer and does not run the
+skill. When nothing matches, the page says so. When the intent service does not
+answer, the page says so.
 
 ## Active skills
 
-This card lists the skills the device is listening to for a follow-up, most
-recent first. A skill in this list can answer a reply that has no wake word, for
-example when a skill asked you a question.
-
-Press Deactivate to remove a skill from the list. Type a skill id and press
-Activate to add one. The list refreshes to show the result.
+The list shows the skills that can handle what you say next, the most recent
+first. Such a skill can answer a follow-up without the wake word. Press
+**Deactivate** to remove a skill. Type a skill id and press **Activate** to add
+one. This changes what the device does.
 
 ## All intents
 
-This card lists every intent registered on the device, with its skill,
-language, and how it is matched (a keyword intent or a template intent). An
-intent that is turned off is marked. Type a skill id in the filter and press
-Reload to narrow the list. Press Definition on a row to see the full
-registration of that intent.
+The list shows each intent on the device, with its skill, its language and how
+it matches. An intent that is off has an **off** mark. Filter by skill id and
+press **Reload**. **Definition** shows the full registration.
 
 ## This page needs a token
 
-The page reads from the running device and can activate or deactivate a skill,
-so it needs an access token, the same as the other device pages. Set one on the
-[Settings](configuration.md) page first.
+The page needs the access token. Set one on the [Setup](setup.md) page or the
+[Control panel page](security.md#the-token). See [Security](security.md).
 
 ---
-[← Skills](skills.md) · [Home](README.md) · [Plugins →](plugins.md)
+[← Translate a skill](translate.md) · [Home](index.md) · [Next →](transformers.md)

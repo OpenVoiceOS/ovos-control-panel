@@ -1,5 +1,13 @@
 # controlpanel.json: the reference
 
+<!-- agent-hint
+covers: every key, block, field type and check of the controlpanel.json format, and the pages the panel brings
+source: ovos_webui/described.py, ovos_webui/bundled/, docs/controlpanel.schema.json
+generated: no
+verify: python3 docs/check_examples.py
+see: guide-pages.md, pages.md, for-other-uis.md
+-->
+
 This is every part of the `controlpanel.json` format, version 1, as the panel
 checks it. To make a first page, start with the
 [guide](guide-pages.md). To draw the same file in another user interface, see
@@ -424,9 +432,9 @@ it.
 
 A TTS, STT or wake word plugin that nobody describes still gets a page, in the Voice
 group: a line saying what it is, and the [module](#module) block for its kind.
-So does a media provider, in the Library group, with the
-[provider](#provider), [job](#job) block (`ovos-media-provider-youtube` is "Youtube" at
-`/media-youtube`).
+So does a media provider, in the Library group, with a line of text and the
+[provider](#provider) block (`ovos-media-provider-example` is "Example" at
+`/media-example`).
 Nothing on it needs to know the plugin's settings, so it is right for every
 version. The page's id and title come from the package's name
 (`ovos-tts-plugin-edge-tts` is "Edge TTS" at `/edge-tts`). A package that
@@ -438,10 +446,10 @@ own gets a settings page too, under **Skill settings** (an advanced group, so
 a device with many skills keeps a short menu): one `form` per settingsmeta
 section, saving `{"settings": true}`, with settingsmeta's values as defaults and
 its `label` fields as text between them. The texts are the skill's own, read as
-the Skills page reads them ([Settings in your language](skills.md#settings-in-your-language)),
+**All about skills** reads them ([Settings in your language](skills.md#settings-in-your-language)),
 under keys of the page's own, so two skills never share one. A field whose name
 or type this format cannot carry (`useCelsius`) is left out, and the page says
-that the rest is on the Skills page. The page is `skill-<name>`
+that the rest is on **All about skills**. The page is `skill-<name>`
 (`ovos-skill-radio` is at `/skill-radio`), so a device's own screen can draw a
 skill's settings like any other described page.
 
@@ -453,9 +461,11 @@ own, read in the panel's review: a package cannot name them for itself. `bus`
 is then not needed; with both, the page may use either.
 
 Each such page should also go to the package as a pull request, so it can
-leave the panel. The pages the panel brings today: the TTS and STT server
-plugins, Piper, the app launcher, the wallpaper manager, ovos-PHAL-sensors, the
-Mark-1 plugin and the system plugin.
+leave the panel. The panel brings pages for these packages: the TTS and STT
+server plugins, Piper, the app launcher, the wallpaper manager,
+ovos-PHAL-sensors, the Mark-1 plugin, the system plugin and the media providers
+for Bandcamp, local files, Music Assistant, news, pyradios, SomaFM,
+SoundCloud, Spotify, TuneIn, YouTube and YouTube Music.
 
 ## Versions and older panels
 
@@ -472,3 +482,6 @@ for a newer panel still works on an older one:
 
 A change that would break files raises the version, and the panel draws the
 previous one for at least one release with the new.
+
+---
+[← Give a skill a page](guide-pages.md) · [Home](index.md) · [Next →](pages.md)

@@ -1,8 +1,23 @@
 # Skills
 
-Skills are what the device can do: tell the time, answer a question, play
-music. The Skills page lists the skills on the device, opens one to show what
-it does and to change it, and finds new ones to install.
+<!-- agent-hint
+covers: the Skills page, All about skills, skill settings, stores and the on/off switch
+source: ovos_webui/pages/skills/, ovos_webui/skillsio.py, ovos_webui/release.py, ovos_webui/stores.py
+generated: no
+verify: grep -q "constraints-stable.txt" ovos_webui/release.py && grep -q "TTL = 6 \* 3600" ovos_webui/release.py
+see: plugins.md, guide-pages.md
+-->
+
+Skills are what the device can do, such as tell the time or play music. These
+pages list the skills on the device, change them and find new ones.
+
+The panel has three places for skills, all in the advanced part of the menu:
+
+- **Skills** (`/skills`) lists the installed skills and finds new ones.
+- **All about skills** (`/skills-all`) opens one skill, with its details and its
+  settings.
+- **Skill settings** holds a settings page for each skill that describes its
+  settings and has no page of its own.
 
 ![The Skills page](img/skills-wide.png)
 
@@ -10,138 +25,118 @@ it does and to change it, and finds new ones to install.
 
 ## Common tasks
 
-- **Find out what the device can do**: open **My skills** and scroll, or type
-  in the filter.
-- **Change how a skill behaves**: open the skill and fill in its settings.
-- **Turn a skill off without removing it**: open the skill and press
-  **Turn it off**.
-- **Install a new skill**: open **Find more**, search, open the result and
-  press **Install**.
-- **Update or remove a skill**: open the skill and press **Update** or
-  **Remove**. A skill with a newer version says so in the list.
+- **Find out what the device can do:** open **Skills** and scroll, or type in
+  the filter.
+- **Turn a skill off and keep it:** press **Turn it off** on its row.
+- **Install a skill:** find it under **Find more** and press **Install**.
+- **Update or remove a skill:** press **Update** or **Remove** on its row.
+- **Change how a skill behaves:** open it on **All about skills** and fill in its
+  settings.
 
-## My skills
+## The list
 
-The list shows every skill installed on the device, with its name, its icon if
-it has one, and the one-line description from the skill itself. A badge marks a
-skill that is turned off or has an update. The filter finds a skill by name or
-by a word in its description.
-
-The list comes from the packages installed on the device and the skill settings
-directory. It needs no network.
+The list shows each installed skill with its name and description, whether it
+is on, and a newer version when there is one. The filter finds a skill by its
+name or its description. The panel builds the list from the installed packages
+and the skill settings folder. To find newer versions it asks PyPI.
 
 ## A skill, opened
 
-Press a skill to open it. The page shows:
+On **All about skills**, press a skill to open it.
 
 ![A skill, opened](img/skills-detail.png)
 
+The page shows:
 
-- the name, the icon and the description
-- the author, the version, and links to the source code and to PyPI
-- **Try saying**: example sentences the skill answers, in the device's
-  language when the skill has them
+- the name, the icon and the description;
+- the author, the version, and links to the source code and to PyPI;
+- **Try saying**: example sentences from the skill, in the language of the
+  device when the skill has them;
 - **Update**, **Remove**, and **See what it understands**, which opens the
-  skill's intents on the [Intents](intents.md) page
-- whether the skill is on, with a button to turn it off or back on
-- its settings, if it has any
+  [Intents](intents.md) page;
+- whether the skill is on, with a button to change that;
+- its settings.
 
-The description, author, icon and examples come from the skill's own
-`skill.json` and from its package on PyPI. A skill that ships neither shows what
-it can.
-
-**All skills** goes back to the list. The address of an opened skill can be
-bookmarked: `/skills#<skill id>` opens that skill directly.
+The details come from the `skill.json` of the skill and from its package on
+PyPI. The address `/skills-all#<skill id>` opens one skill directly.
 
 ## Find more
 
-**Find more** searches PyPI for skills that load in OpenVoiceOS. Type a name or
-a word, such as `weather` or `home assistant`, and press **Search**. A result
-that is already installed says so. Open a result to see the same details as an
-installed skill before you install it.
+**Find more** finds skills that are not installed.
 
-PyPI has many packages named `skill-something` that have nothing to do with
-OpenVoiceOS. The page leaves out any package that registers no skill and
-depends on no OpenVoiceOS package, so those are never offered. `/skills#find`
-opens this tab directly.
+- On **Skills**, without a search word it lists the skills of the OVOS release.
+  With a search word it searches all of PyPI. When a [store](#stores) is set, it
+  searches the first store instead.
+- On **All about skills**, choose where to look under **Show**. The address
+  `/skills-all#find` opens this list.
 
-### What is in the OVOS release
+The page leaves out a PyPI package that registers no skill and depends on no
+OpenVoiceOS package.
 
-OpenVoiceOS publishes, per channel, which packages belong to its release and
-which versions go together ([ovos-releases](https://github.com/OpenVoiceOS/ovos-releases):
-`constraints-stable.txt`, `-testing`, `-alpha`). The device's installer
-installs against one of them: `skills.installer.constraints`, or the stable one
-when nothing is set. The search reads the same file:
+### The OVOS release
 
-- **Show: What is in the OVOS release** (the default) lists what belongs to
-  that release, and what is installed.
-- **Show: Everything on PyPI** lists all of it, and says that none of it is
-  checked: not whether it works with the device's versions, nor whether anyone
-  still looks after it.
-- Each result says **in the OVOS release** (with the release's name) or
-  **not checked**.
+OpenVoiceOS publishes, for each channel, the packages of its release and the
+versions that go together
+([ovos-releases](https://github.com/OpenVoiceOS/ovos-releases): the
+`constraints-<channel>.txt` files). The panel reads the file that the installer
+of the device uses, `skills.installer.constraints`, or the stable file when
+nothing is set.
 
-When OpenVoiceOS moves a package into or out of its release, the page follows
-by itself. If the file cannot be read, everything is shown and the page says
-why. The file is read again every six hours.
+- **What is in the OVOS release** lists the packages of that file and the
+  installed packages.
+- **Everything on PyPI** lists all of them. The page says that nothing checked
+  them.
+- Each result says **in the OVOS release** or **not checked**.
+
+The panel reads the file again after six hours. When it cannot read the file, it
+shows all results.
 
 ### Stores
 
-A store is a list of skills and plugins that someone has checked for a kind
-of device: a distribution's own (a list of what works on its devices), or a
-catalogue you trust. Add one on the **Control panel** page under **Stores**,
-with a name and the https address of its list; each becomes a choice under
-**Show**, between the OVOS release and everything on PyPI, in the order you
-set. The panel comes with none.
+A store is a list of skills and plugins that someone checked for a kind of
+device. Add one on the **Control panel** page under **Stores**, with a name and
+the https address of its list. The panel comes with no store.
 
-- Its results show the store's own name, description and examples, in your
-  language when the store has them, and **found working by the store** when
-  it says so.
-- What the store says is archived, broken or not on PyPI is not shown, nor
-  anything the panel would not take as an OVOS package.
-- Each result still says whether it is in the OVOS release, and the installer
-  still checks the versions before it installs.
-- Two list formats are read: a list with texts per language (`package`,
-  `kind`, `texts`, `status`) and ovos-klondike-mercantile's (the same two as
-  ovos-skill-store). A list is read again every six hours; a store that cannot
-  be reached says so.
+- A store is a choice under **Show**. The stores come before the OVOS release,
+  and the first store is selected.
+- The results show the name, the description and the examples from the store,
+  and **found working by the store** when the store says so.
+- The panel leaves out what the store marks as archived, broken or not on PyPI,
+  and what it does not accept as an OpenVoiceOS package.
+- The panel reads two list formats: a list with texts for each language
+  (`package`, `kind`, `texts`, `status`) and the format of
+  ovos-klondike-mercantile (`package_name`, `component_type`, `archived`,
+  `on_pypi`).
+- The panel reads a list again after six hours. At most eight stores are read.
 
 #### One store for more than one kind of device
 
-A distribution may have more than one kind of device – say one that runs in a
-browser and one that runs on a server – and one store for all of them. A
-record in the list with texts may then say where it applies, and how it did
-there:
+A record in the list with texts can say where it applies and how it did there:
 
 ```json
 {"package": "ovos-stt-plugin-example", "kind": "stt", "status": "works",
  "where": ["server"], "status_by_where": {"server": "works"}, "texts": {}}
 ```
 
-The distribution sets the kind of device in the store's entry in its
-configuration:
+The distribution sets the kind of device on its store entry:
 
 ```json
-{"webui": {"stores": [{"name": "My store", "url": "https://…/skills.json", "device": "server"}]}}
+{"webui": {"stores": [{"name": "My store", "url": "https://example.org/skills.json", "device": "server"}]}}
 ```
 
-That panel then offers only the records whose `where` includes `server`, each
-with its `server` result. The kinds are just names the store and the
-distribution agree on (lower-case letters, digits, `-` and `_`); the panel
-knows none of them. A store without `device`, or a record without `where`, is
-not filtered.
+That panel then offers only the records whose `where` includes `server`, with
+the result for `server`. The panel filters nothing for a store without `device`
+or a record without `where`.
 
-Installing a skill changes the software on the device, so it **always needs a
-token**. See [security.md](security.md). The skills service rescans about every
-thirty seconds and loads a newly installed skill on its own.
+## Install a skill
 
-## Before an install
+An install changes the software on the device and always needs a token. See
+[Security](security.md). The skills service looks for new skills every 30
+seconds.
 
-When the control panel runs next to the assistant, it first asks pip what the
-install would do, without doing it. If the install would downgrade an
-OpenVoiceOS package that is already on the device, or would fail, the page
-lists that and asks before it goes ahead. This applies to plugins too. See
-[plugins.md](plugins.md).
+On **All about skills**, a panel that runs next to the assistant first checks
+what the install would change. See
+[Before an install](plugins.md#before-an-install).
 
 ## Settings
 
@@ -151,24 +146,29 @@ A skill keeps its settings in:
 <XDG config>/<base>/skills/<skill id>/settings.json
 ```
 
-This is the same path that `ovos-workshop` uses, so a change here is what the
-skill reads.
+A skill can describe its fields in `settingsmeta.json` or `settingsmeta.yaml`.
+The page then shows a form. Without such a file, the panel builds a form from the
+values in `settings.json` with `ovos_workshop.settings.settings2meta`, and says
+so.
 
-A skill can ship a `settingsmeta.json` or a `settingsmeta.yaml` that describes
-its fields. When it does, the page shows a form with a label for each field.
-When it does not, the page builds a form from the values already in
-`settings.json`, with `ovos_workshop.settings.settings2meta`, and says so.
+The form shows the sections of the settingsmeta file, text, number, password,
+checkbox and select fields, and notes. The page never shows a password. An empty
+password field keeps the password that is there.
 
-The form shows settingsmeta's sections with their names as headings, text,
-number, password, checkbox and select fields (options as
-`"Label|value;Label|value"`), and `label` fields as notes. A password is never
-shown: an empty field keeps the one there is.
+A key that the form does not cover stays in the file. The page names those keys,
+and **Edit as JSON** changes them. A save merges your values into the file, so a
+key that you delete in the JSON stays in the file.
+
+Each save first copies the old `settings.json` into `.ovos-webui-backups` beside
+it. The panel keeps the last 20 copies.
+
+The panel accepts a skill id only when it is a plain name: letters, digits, dot,
+dash and underscore, with no leading dot.
 
 ### Settings in your language
 
-settingsmeta has one text per field, usually in English. A skill can give the
-texts in other languages in `locale/<lang>/controlpanel.json`, the same file a
-[described page](controlpanel-json.md) uses, by the field's name:
+A settingsmeta file has one text for each field. A skill can give the texts in
+other languages in `locale/<lang>/controlpanel.json`, by the name of the field:
 
 ```json
 {
@@ -179,55 +179,34 @@ texts in other languages in `locale/<lang>/controlpanel.json`, the same file a
 }
 ```
 
-The page uses the reader's language, then English, then the text in
-settingsmeta, so settingsmeta stays the plain OVOS standard. The form, with the
-texts chosen, is also in `GET /api/skills/<skill_id>?lang=<lang>` as `form`, so
-another user interface can draw the same.
+The page uses the language of the reader, then English, then the text in
+settingsmeta. `GET /api/skills/<skill id>?lang=<lang>` gives the same form as
+`form`, so [another user interface](for-other-uis.md) can draw it.
 
-A skill with settingsmeta and no page of its own also gets a settings page
-from the panel, under **Skill settings** in the menu: the same form as a
-[described page](controlpanel-json.md#pages-the-panel-brings), so a device's own
-screen (ovos-gui-web, ovos-gui-tui) can show it too.
+A skill with a [page of its own](guide-pages.md) can describe its settings
+there, with a `form` that saves `{"settings": true}`.
 
-A skill with a [page of its own](guide-pages.md) can describe its settings there
-instead, with a `form` that saves `{"settings": true}`: the same
-`settings.json`, with what that format adds (web addresses, required fields,
-limits, fields shown only when another is set).
+## Turn a skill off
 
-A key that the form does not cover stays in the file. The page names those keys,
-and you can edit them with **Edit as JSON**. Keys that start with an underscore
-are internal, and the page leaves them alone.
+Off means that the skill id is in `skills.blacklisted_skills` in your
+configuration. The skill stays installed and keeps its settings.
 
-Every save first copies the old `settings.json` into a `.ovos-webui-backups`
-directory beside it. The last 20 copies are kept.
+- A skill that you turn on loads within a minute.
+- A skill that you turn off keeps answering until the OpenVoiceOS services
+  restart.
 
-The skill id in the address is checked before it reaches the file system. It
-must be a plain name: letters, digits, dot, dash and underscore. A name with a
-slash, a parent reference, a null byte or a leading dot is refused. The path
-that comes out of the check is then checked again against the skills directory.
+The panel learns the id of a skill from its settings folder. Turn a skill off
+after it has run once.
 
-## Turning a skill off
+## The old address
 
-Off means the skill id is added to `skills.blacklisted_skills` in your
-configuration layer: the skill stays installed and keeps its settings, it just
-does not load.
-
-Turning a skill on takes effect on its own: the skills service re-reads the
-list about every thirty seconds and loads anything no longer blocked. Turning
-one off only stops it loading next time, because nothing unloads a skill that
-is already running, so it keeps answering until the OVOS services restart. The
-page says which of the two happened.
-
-## The old Abilities page
-
-The Abilities page is now part of this page. `/abilities` takes you here.
+`/abilities` takes you to the Skills page.
 
 ## If it doesn't work
 
-If a skill you installed is missing from the list, give the skills service half
-a minute, then check the [Dashboard](dashboard.md). If Find more finds nothing,
-the device may not reach PyPI. For anything else, see
-[troubleshooting.md](troubleshooting.md).
+When a skill that you installed is not in the list, wait half a minute and look
+at the [Dashboard](dashboard.md). When **Find more** finds nothing, check that
+the device can reach PyPI. See also [Troubleshooting](troubleshooting.md).
 
 ---
-[← Voice and language](voice-settings.md) · [Home](README.md) · [Intents →](intents.md)
+[← Voice and language](voice-settings.md) · [Home](index.md) · [Next →](backup-restore.md)

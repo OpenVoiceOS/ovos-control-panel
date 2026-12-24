@@ -1,36 +1,43 @@
 # Mark-1 faceplate
 
-A Mark-1 has two rings of twelve LEDs for eyes and an 8×32 grid for a mouth,
-driven by a small board of its own. Where the `ovos-PHAL-plugin-mk1` plugin
-is installed, the panel shows a **Mark-1 faceplate** page for it.
+<!-- agent-hint
+covers: the plain Mark-1 faceplate page and the ovos-control-panel-mark1 extension
+source: ovos_webui/bundled/ovos-phal-plugin-mk1/controlpanel.json
+generated: no
+verify: grep -q "enclosure.eyes.on" ovos_webui/bundled/ovos-phal-plugin-mk1/controlpanel.json && grep -q "enclosure.mouth.text" ovos_webui/bundled/ovos-phal-plugin-mk1/controlpanel.json && grep -q "enclosure.system.reset" ovos_webui/bundled/ovos-phal-plugin-mk1/controlpanel.json
+see: controlpanel-json.md, plugins.md
+-->
+
+A Mark-1 has two LED rings for eyes and an LED grid for a mouth. When
+`ovos-phal-plugin-mk1` 0.1.0 or newer, below 1.0, is installed, the panel shows a
+**Mark-1 faceplate** page.
 
 ## The plain page
 
-The panel brings a plain page for the plugin, described in
-`ovos_webui/bundled/ovos-phal-plugin-mk1/` (see
+The panel brings a plain page for the plugin (see
 [Pages the panel brings](controlpanel-json.md#pages-the-panel-brings)):
 
-- **Eyes**: on, off, blink, narrow, spin and reset.
-- **Colour**: blue, green, red or white.
-- **Brightness**: dim, medium or bright.
-- **Mouth**: scroll a text across it, or reset it.
-- **System**: mute, unmute, blink and reset the faceplate.
+- **Eyes:** on, off, blink, narrow, spin and reset.
+- **Colour:** blue, green, red or white.
+- **Brightness:** three levels.
+- **Mouth:** scroll a text, or reset the mouth.
+- **System:** mute, unmute, blink and reset the faceplate.
 
-The plugin answers none of these, so the page sends them and says nothing
-came back. The buttons need an access token.
+The page sends these as `enclosure.*` bus messages and reads no answer. The
+buttons need the access token.
 
 ## The editors: ovos-control-panel-mark1
 
-The drawing editors for the mouth and the eye rings, the animations, the
-live preview and the firmware updates are a panel extension of their own:
+The drawing editors and the animations are a panel extension of their own,
+`ovos-control-panel-mark1`. Only prerelease versions exist, so allow
+prereleases:
 
-```
-pip install --pre ovos-control-panel-mark1
+```bash
+uv pip install --prerelease=allow ovos-control-panel-mark1
 ```
 
-(`--pre`, as for the panel itself.) Install it where the panel runs and
-restart the panel. Its page takes the
-plain page's place. See its README for what it does.
+Run this in the environment of the panel, and restart the panel. Its page takes
+the place of the plain page. See its README for the features.
 
 ---
-[← Servers](servers.md) · [Home](README.md) · [Wallpaper →](wallpaper.md)
+[← Wallpaper](wallpaper.md) · [Home](index.md) · [Next →](system.md)
