@@ -67,12 +67,19 @@ value does not change the sound. **Reset to neutral** puts each slider back. It
 needs `ovos-tts-transformer-sox-plugin`.
 
 The panel does not install the translation plugin or the voice tuning plugin.
-Install them from a terminal in the environment of the assistant.
+Install them from a terminal in the environment of the assistant. Only
+prerelease versions of the voice tuning plugin exist, so allow prereleases for
+it:
+
+```bash
+uv pip install ovos-bidirectional-translation-plugin
+uv pip install --prerelease=allow ovos-tts-transformer-sox-plugin
+```
 
 ## After a save
 
-Most changes apply when you save. When a change has no effect, restart the
-OpenVoiceOS services. The [Device](controls.md) page does that when
+The services load the chains when they start, so restart the OpenVoiceOS
+services after a save. The [Device](controls.md) page does that when
 `ovos-PHAL-plugin-system` is installed.
 
 ## This page needs a token

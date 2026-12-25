@@ -46,8 +46,10 @@ skills about every 30 seconds.
 
 ## "Sent" but no sound
 
-No text-to-speech plugin is installed. Add a voice on the
-[Plugins](plugins.md) page and restart the services. See
+The device can have no text-to-speech plugin that works. For example, the plugin
+that `tts.module` names is not installed. An install does not select a plugin.
+Add a voice on the [Plugins](plugins.md) page. Select it on the
+[Voice and language](voice-settings.md) page and restart the services. See
 [Getting started](getting-started.md).
 
 ## The sign in refuses the token
@@ -69,10 +71,11 @@ bus. Check that `skills.installer.allow_pip` is on.
 
 ## A control is missing on the Device page
 
-A companion plugin gives each control. For example, the volume needs
-`ovos-PHAL-plugin-alsa`. The page names the missing plugin and offers to
-install it. Some controls need the admin service, `ovos_PHAL_admin`. Wi-Fi is
-in the [Network](network.md) extension, not on this page.
+A companion plugin gives the volume and the power controls. For example, the
+volume needs `ovos-PHAL-plugin-alsa`. The page names the missing plugin and
+offers to install it. The microphone mute needs no plugin, only a listener that
+runs. The Wi-Fi controls are in the [Network](network.md) extension, not on this
+page. The Wi-Fi plugin needs the admin service, `ovos_PHAL_admin`.
 
 ![Device controls](img/controls-wide.png)
 

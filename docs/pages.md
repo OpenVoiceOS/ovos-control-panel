@@ -113,7 +113,6 @@ PAGE = {
     "assets": "static",
     "i18n": "i18n",
     "routes": routes,
-    "manual": "https://openvoiceos.github.io/beta-technical-manual/guardian/",
 }
 ```
 
@@ -133,7 +132,7 @@ PAGE = {
 | `i18n` | no | A folder of `<lang>.json` files. See [Languages](#languages). |
 | `routes` | no | Python only: a function that adds API routes. See [Pages with their own routes](#pages-with-their-own-routes). |
 | `uploads` | no | Routes of the page's own that take an upload, with the largest body each may take: `{"/api/documents/upload": 50 * 1024 * 1024}`. Every other request is held to 1 MB. The panel caps a page's upload at 64 MB. |
-| `manual` | no | Link for the "Learn more in the technical manual" line. |
+| `manual` | no | Accepted, with no effect. To show a "Learn more" line, put the link in the HTML of the page. |
 
 The files are read with `importlib.resources`, so a page works from a wheel, a
 zip or a source checkout alike.
@@ -158,17 +157,18 @@ PAGE = {
 and any other everyday group, as Library and Music, is a row that folds its
 pages open) or `advanced` (a foldable row inside Advanced, which itself folds
 all the advanced groups away at once). A group with no pages left shows nothing. If two
-packages define the same group id, the first one wins and the other is named in
-the log; the panel's own groups always win, so a page may define one of them
-too, for panels older than the group.
+packages define the same group id, the first one wins; the panel's own groups
+always win, so a page may define one of them too, for panels older than the
+group.
 
 ### Where a page comes from
 
-The shell puts a quiet line at the foot of every page that is not the panel's
-own: the skill's name from its `skill.json` in the device's language, and the
-package and version. A page cannot leave it out. When two pages in the menu
-have the same title, as two music services might, each also shows where it
-comes from under its name in the menu.
+The shell puts a quiet line at the foot of every page that it wraps and that is
+not the panel's own: the skill's name from its `skill.json` in the device's
+language, and the package and version. No field of such a page turns the line
+off. A page that is a whole document does not get the line. When two pages in
+the menu have the same title, as two music services might, each also shows where
+it comes from under its name in the menu.
 
 Where the panel shows an icon for a skill or plugin (the Skills page, the
 search results, the About page's list of pages) and the package brings none,
@@ -270,6 +270,7 @@ checks already on them:
 | --- | --- |
 | `r.api` | Reading and ordinary changes. Needs sign in when a token is set. |
 | `r.privileged` | Anything that changes software or controls the device. Always needs the token. |
+
 It also gives `r.need_bus()`, which returns the message bus or answers 503
 when it is not reachable, and `r.config`, the panel's configuration module
 (read and write the user's configuration layer, with backups). There is no
@@ -295,11 +296,11 @@ internal and can change.
 | --- | --- |
 | `app.css` | The look: cards, buttons, tabs, lists, messages, light and dark. A page uses the classes and the CSS variables, so it follows the theme and the [branding](#branding). |
 | `OvosWebUI.ready(fn)` | Runs the page once the menu, the language and the sign in are ready. |
-| `OvosWebUI.api(path, options)` | Calls the panel's API with the cross-site header and the sign in. |
+| `OvosWebUI.api(path, options)` | Calls the panel's API with the sign-in cookie and returns the answer. |
 | `OvosWebUI.t(key, fallback)` | A translated string. |
 | `OvosWebUI.say(id, text, isError)` | Shows a message in an element on the page. |
 | `OvosWebUI.confirmed(question)` | Asks before something that changes the device. |
-| `OvosWebUI.installPackage(name)` | Installs a package, with the check before an install. |
+| `OvosWebUI.installPackage(name, question)` | Checks what an install would change, asks `question`, and installs the package when the user agrees. |
 | `OvosWebUI.esc(text)` | Escapes text for HTML. |
 
 Each page runs under the Content Security Policy of the panel: scripts, styles,
@@ -360,8 +361,9 @@ the user can change them in their own layer, as with the rest of OVOS.
   default, shows each of them in the menu like any page. `"one"` leaves them
   out and ends the menu with one row that opens the whole panel, so the
   screen lists only pages it draws. The browser's menu always shows every
-  page. `/api/nav` gives the setting as `screen.frame_pages`, and marks each
-  described page with `"described": true`.
+  page. The menu data in the head of each page, the JSON element `ovos-nav`,
+  gives the setting as `screen.frame_pages`, and marks each described page with
+  `"described": true`.
 - A host that shows the panel in a frame inside a page of its own, with its
   own title and way back, opens it with
   `?bare=1`: the panel then leaves its header out – the title, the logo and
@@ -519,9 +521,9 @@ everything.
 
 What the panel does about it:
 
-- The About page lists every page, the package it comes from, and its version,
-  so you can always see what has been added.
-- A page from another package is marked as such in that list.
+- The About page counts the pages of the panel. It lists each page that another
+  package added, with the package and its version, so you can always see what
+  has been added.
 - A page described in a `controlpanel.json` runs no code at all, and the panel
   sends only the messages and the data its file declares: see
   [What the panel checks](controlpanel-json.md#what-the-panel-checks).

@@ -61,7 +61,9 @@ screen has no GUI service. When an optional part does not answer, its card shows
 "off" with one line of explanation. A device that uses `ovos-simple-listener`
 shows "off" for the listener, because that service reports no status.
 
-Only Skills, Intents and Audio turn the box at the top red.
+Of the services, only Skills, Intents and Audio turn the box at the top red. The
+box is also red, with "Your device isn't responding.", when the message bus is
+down.
 
 A device can leave out a service on purpose, with `webui.absent_services`:
 

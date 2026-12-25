@@ -109,13 +109,15 @@ The panel loads no asset from a CDN. It reaches the internet for the package
 list and the update check, the release constraints, skill details, the stores
 that you configure and package installs on the device.
 
-The panel runs `pip check`, the install dry run and the page mirror as separate
-processes with fixed arguments, not through a shell. Installs on the device go
-over the message bus. See [Plugins](plugins.md#where-installs-run).
+The panel runs `pip check`, the install dry run, the page mirror and the voice
+list of a text-to-speech plugin as separate processes, not through a shell. It
+checks each package name before it gives the name to pip. Installs on the device
+go over the message bus. See [Plugins](plugins.md#where-installs-run).
 
 ## Limits
 
-- A request body over 1 MB is refused. A backup upload may hold 16 MB.
+- A request body over 1 MB is refused. A backup upload may hold 16 MB. An upload
+  on another page may hold up to 64 MB, as that page declares.
 - A backup that unpacks to over 64 MB, holds over 5000 files, or holds a file
   over 1 MB is refused.
 - The panel refuses YAML anchors and aliases.

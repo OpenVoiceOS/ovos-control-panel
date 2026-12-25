@@ -27,7 +27,7 @@ The Backup page saves the settings of the device to a file and puts them back.
 | Button | What the file holds | Passphrase |
 | --- | --- | --- |
 | **Download settings** | `mycroft.conf` of your user and the `settings.json` of each skill. | Optional. |
-| **Download everything** | The settings, plus the other text files of your configuration folder, the data folders of the skills and a list of the installed packages. | Required. |
+| **Download everything** | The settings, plus the other text files of your configuration folder, the text files in the folders of your data folder whose names start with `mycroft`, `ovos`, `openvoiceos` or `emkay`, and a list of the installed skills and plugins. | Required. |
 
 The settings file holds `mycroft.conf` as it is, with the access token and any
 keys in it. Keep the file safe.
@@ -50,8 +50,8 @@ The file name is `ovos-backup-settings-<time>.tar.gz` or
 3. Press **Restore this file** and confirm, or press **Choose another file**.
 
 The panel copies each file that it replaces into `.ovos-webui-backups`. It leaves
-files that already match. It lists the packages of the backup that are not on
-this device, and it does not install them.
+files that already match. It lists the skills and plugins of the backup that are
+not on this device, and it does not install them.
 
 ## What a restore refuses
 

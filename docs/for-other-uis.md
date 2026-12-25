@@ -147,15 +147,17 @@ seconds for the answer, the type with `.response` (`message.response()`).
 A form that saves in `config` or `settings` does not go to the skill. Write the
 values yourself in the section of the plugin in the user `mycroft.conf`, then
 send `save.reload` with `{"config": <section>}`. Or write them in the
-`settings.json` of the skill. A `module` block reads and writes `tts.module` and
-`stt.module` and their fallbacks.
+`settings.json` of the skill. A `module` block reads and writes `tts.module` or
+`stt.module` and its fallback. A block of the kind `ww` reads `hotwords`, and
+reads and writes `listener.wake_word`.
 
 ### The checks you take on
 
 The panel holds a page to its word. Without the panel, do the same:
 
 - send only messages under the `bus` prefix of the page, never under a reserved
-  one, and for a page that the panel brings, only its `messages`;
+  one. A page that the panel brings can also name exact `messages`, under any
+  prefix. Send those too. When such a page has no `bus`, send only those;
 - send only the data that the file declares, each value checked against its
   field;
 - write a form only in the place of the package;

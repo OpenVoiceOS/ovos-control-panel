@@ -152,8 +152,9 @@ values in `settings.json` with `ovos_workshop.settings.settings2meta`, and says
 so.
 
 The form shows the sections of the settingsmeta file, text, number, password,
-checkbox and select fields, and notes. The page never shows a password. An empty
-password field keeps the password that is there.
+checkbox and select fields, and notes. The form never shows a password. An empty
+password field keeps the password that is there. **Edit as JSON** shows every
+value in the file, passwords included.
 
 A key that the form does not cover stays in the file. The page names those keys,
 and **Edit as JSON** changes them. A save merges your values into the file, so a

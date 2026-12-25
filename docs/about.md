@@ -23,8 +23,9 @@ problem.
 
 ## What it shows
 
-- The version of the panel and of the main OpenVoiceOS, HiveMind, Neon and
-  Mycroft packages that are installed.
+- The version of the panel, and of each package in the environment of the panel
+  whose name starts with `ovos`, `hivemind`, `neon`, `mycroft`, `padatious`,
+  `padacioso` or `adapt`.
 - Links to the OpenVoiceOS documentation and website, ovos-busmon on port 8005,
   ovos-yaml-editor and ovos-config.
 - **Pages:** how many pages are the panel's own, and each page that another
@@ -37,7 +38,8 @@ The restart and reboot buttons are on the [Device](controls.md) page.
 
 ## If it doesn't work
 
-A package that is not in the list is not installed on this device. See also
+The list shows only the environment of the panel. A package with a different
+name prefix, or in a different environment, is not in the list. See also
 [Troubleshooting](troubleshooting.md).
 
 ---
