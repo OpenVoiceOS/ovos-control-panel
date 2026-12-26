@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.1a121](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a121) (2026-12-26)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a120...0.0.1a121)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#234](https://github.com/OpenVoiceOS/ovos-control-panel/pull/234) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: publish the alpha when a fork pull request is merged [\#232](https://github.com/OpenVoiceOS/ovos-control-panel/pull/232) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a120](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a120) (2026-12-21)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a119...0.0.1a120)
@@ -525,7 +534,6 @@
 
 - fix: clearer page texts, and links to the new technical manual [\#119](https://github.com/OpenVoiceOS/ovos-control-panel/pull/119) ([andlo](https://github.com/andlo))
 - refactor: give every page a group, a level and a requirement in NAV [\#118](https://github.com/OpenVoiceOS/ovos-control-panel/pull/118) ([andlo](https://github.com/andlo))
-- ci: run the browser page tests in CI [\#117](https://github.com/OpenVoiceOS/ovos-control-panel/pull/117) ([andlo](https://github.com/andlo))
 
 ## [0.0.1a56](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a56) (2026-11-19)
 
@@ -534,10 +542,6 @@
 ## [0.0.1a55](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a55) (2026-11-16)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a54...0.0.1a55)
-
-**Merged pull requests:**
-
-- feat: find and install OCP's media providers [\#104](https://github.com/OpenVoiceOS/ovos-control-panel/pull/104) ([andlo](https://github.com/andlo))
 
 ## [0.0.1a54](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a54) (2026-10-22)
 
