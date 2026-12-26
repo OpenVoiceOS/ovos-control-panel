@@ -52,7 +52,7 @@ standard value**, to remove the key from your file.
 
 **Advanced** shows your whole file as JSON or YAML. The panel checks the text
 before it saves. It refuses text that is not valid, text that is not a mapping,
-and YAML anchors and aliases. The panel writes the file as JSON.
+and YAML aliases. The panel writes the file as JSON.
 
 **Discard my unsaved edits** reads the file again.
 

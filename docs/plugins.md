@@ -70,7 +70,7 @@ After an install or a removal, restart the service that uses the plugin. The
 On **All about plugins**, **All about skills** and **Setup**, a panel that runs
 next to the assistant first asks pip what the install would do
 (`pip install --dry-run`, with the constraints file and the options of the
-installer of the device). When the install would downgrade an OpenVoiceOS
+installer of the device). When the install would downgrade an installed
 package, the page lists each one with both versions and asks you to confirm.
 When pip cannot work out the install, the page says so.
 

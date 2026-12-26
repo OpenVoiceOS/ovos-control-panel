@@ -82,9 +82,9 @@ chains, their order and their settings.
 ## After a save
 
 The wake word, the speech-to-text plugin and the voice activity plugin apply
-when you save them. A change of the pipeline order or of the voice needs a
-restart of the services. The [Device](controls.md) page restarts the services
-when `ovos-PHAL-plugin-system` is installed.
+when you save them. A change of the pipeline order needs a restart of the
+services. A change of the voice can need one. The [Device](controls.md) page
+restarts the services when `ovos-PHAL-plugin-system` is installed.
 
 Each save first copies the old configuration file into `.ovos-webui-backups`
 beside it.

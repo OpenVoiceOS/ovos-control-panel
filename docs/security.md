@@ -120,7 +120,7 @@ go over the message bus. See [Plugins](plugins.md#where-installs-run).
   on another page may hold up to 64 MB, as that page declares.
 - A backup that unpacks to over 64 MB, holds over 5000 files, or holds a file
   over 1 MB is refused.
-- The panel refuses YAML anchors and aliases.
+- The panel refuses YAML aliases.
 
 ## What this does not protect against
 

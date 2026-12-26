@@ -57,8 +57,9 @@ The page shows:
 - whether the skill is on, with a button to change that;
 - its settings.
 
-The details come from the `skill.json` of the skill and from its package on
-PyPI. The address `/skills-all#<skill id>` opens one skill directly.
+The details come from the `skill.json` of the skill and from the metadata of
+its installed package. For a skill that is not installed, the panel reads both
+from PyPI. The address `/skills-all#<skill id>` opens one skill directly.
 
 ## Find more
 
@@ -70,8 +71,9 @@ PyPI. The address `/skills-all#<skill id>` opens one skill directly.
 - On **All about skills**, choose where to look under **Show**. The address
   `/skills-all#find` opens this list.
 
-The page leaves out a PyPI package that registers no skill and depends on no
-OpenVoiceOS package.
+The page leaves out a PyPI package named `skill-*` that depends on no
+OpenVoiceOS, Neon or Mycroft package. It does not check a package named
+`ovos-skill-*`.
 
 ### The OVOS release
 

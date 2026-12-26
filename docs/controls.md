@@ -34,8 +34,8 @@ shows no slider. The microphone mute is part of the listener and needs no plugin
 
 ## Power
 
-**Restart** sends `system.mycroft.service.restart`. **Reboot** sends
-`system.reboot`. `ovos-PHAL-plugin-system` acts on both messages. The page asks
+**Restart the voice services** sends `system.mycroft.service.restart`.
+**Reboot the device** sends `system.reboot`. `ovos-PHAL-plugin-system` acts on both messages. The page asks
 you to confirm before it sends one.
 
 ## Companion plugins

@@ -348,8 +348,8 @@ The media types a download may have: `audio/midi`, `audio/mpeg`, `audio/ogg`,
 
 A locked file is JSON: AES-GCM with a key from the passphrase (PBKDF2-SHA-256,
 600 000 rounds), `{"ovos": "backup", "v": 1, "name", "type", "iter", "salt",
-"iv", "data"}` – the file the Backup page has always made, so a file locked by
-one panel opens on another.
+"iv", "data"}` – the same format as a locked file of the Backup page, so a file
+locked by one panel opens on another.
 
 ### Conditions
 
@@ -454,9 +454,9 @@ that the rest is on **All about skills**. The page is `skill-<name>`
 (`ovos-skill-radio` is at `/skill-radio`), so a device's own screen can draw a
 skill's settings like any other described page.
 
-A plugin that has answered bus messages for years did not pick them under a
-prefix of the page's own, and many are under the reserved ones. So such a
-page, and only such a page, may name the exact messages it uses, under any
+The bus messages of an existing plugin can have no prefix in common with the
+page, and many are under a reserved prefix. So such a page, and only such a
+page, may name the exact messages it uses, under any
 prefix, in `messages` (up to 30). It is safe because the file is the panel's
 own, read in the panel's review: a package cannot name them for itself. `bus`
 is then not needed; with both, the page may use either.

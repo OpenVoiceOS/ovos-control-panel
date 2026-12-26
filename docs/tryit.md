@@ -19,8 +19,8 @@ with it. Use it to test a skill or a voice without the microphone.
 
 - **Test a skill.** Type a sentence, press **Send it** and read the answer.
 - **Hear the voice.** Press **Speak it out loud**.
-- **See what the device hears.** Say the wake word near the device and watch
-  **Live activity**.
+- **See what the device hears.** Say the wake word near the device, reload the
+  page and read **Live activity**.
 
 ## Ask the device
 
@@ -42,9 +42,11 @@ not out of your browser.
 
 ## Live activity
 
-The page shows the voice traffic as it happens: the wake word, the listening,
-what the device heard and what it said. The page asks for it every two seconds.
-**Pause updates** stops the list.
+The page shows the voice traffic that the panel kept: the wake word, the
+listening, what the device heard and what it said. It asks for more every two
+seconds, and stops after an answer with no events
+([issue #233](https://github.com/OpenVoiceOS/ovos-control-panel/issues/233)).
+Reload the page to see later events. **Pause updates** stops the list.
 
 The panel keeps the last 100 events as text. It keeps no audio.
 

@@ -23,9 +23,10 @@ There are two ways in:
 
 ## Through the panel
 
-Send the access token as `Authorization: Bearer <token>`. A read needs it when a
-token is set. A route marked **token** answers `403` without it, also when no
-token is set.
+Send the access token as `Authorization: Bearer <token>`. When a token is set,
+each request needs it, and the panel answers `401` without it. A `POST` with no
+`Authorization` header and no header that shows its origin gets `403`. A route
+marked **token** answers `403` when the device has no token.
 
 ### The pages
 
@@ -82,8 +83,15 @@ A `ww` module takes `"as": "wake_word"` and the `"word"`.
 `module/test` answers `409` when the plugin is not the voice in use.
 
 An error is an HTTP status with `{"detail": ...}`. `400` means a value that the
-file does not allow, or the `error` of the skill. `403` means that the token is
-missing. `504` means that the skill did not answer.
+file does not allow, or the `error` of the skill. `401` means that the token is
+missing or wrong. `403` means one of these:
+
+- the device has no token;
+- a `POST` did not show where it comes from (see
+  [Requests from other sites](security.md#requests-from-other-sites));
+- a part that needs the token went to `act-open` or `download`.
+
+`504` means that the skill did not answer.
 
 ### The Setup guide
 

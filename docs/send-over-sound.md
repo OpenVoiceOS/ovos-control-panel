@@ -32,8 +32,9 @@ Turn the listener on in one of these ways:
   `ovos-audio-transformer-plugin-ggwave`.
 
 Turn the listener off after you send. Plugin releases 1.1.0a1 and newer turn it
-off after `listen_timeout` seconds, 300 by default, and 0 keeps it on. The
-stable release 0.0.5 keeps it on until you turn it off.
+off after `listen_timeout` seconds, 300 by default, and 0 keeps it on. A
+listener that starts with `start_enabled` stays on. The stable release 0.0.5
+keeps it on until you turn it off.
 
 ## Actions
 

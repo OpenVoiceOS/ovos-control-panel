@@ -284,8 +284,8 @@ would not work without its routes.
 A page described in a `controlpanel.json` adds no routes: all of them share
 one set, `/api/cp/{id}/...` (see [For other user interfaces](for-other-uis.md#asking-and-acting)),
 which finds the page by its id on each request. So the panel has the same
-routes with forty such pages as with one, and a Python page cannot take an
-address under `/api/cp/`.
+routes with forty such pages as with one, and a Python page cannot take the
+address of one of these shared routes.
 
 ## What the shell gives a page
 
@@ -475,7 +475,7 @@ A distribution can ship its own, laid out the same way, and name the folder:
 For a language the folder has a file for, its recommendations are used; for
 any other language, OpenVoiceOS's own. `"openvoiceos"` uses OpenVoiceOS's own
 even where the device came with others. Where the distribution's own are used,
-Setup and the Plugins page say they are its recommendations, by the name in
+Setup and **All about plugins** say they are its recommendations, by the name in
 its branding.
 
 The **Control panel** page changes the name, the accent colour, the theme, the
