@@ -1,8 +1,15 @@
 # Apps
 
-The Apps page launches and closes the desktop applications a device with a
-screen knows about. It talks to the app-launcher plugin on the device. A device
-without that plugin has no Apps page.
+<!-- agent-hint
+covers: the Apps page that the panel shows for ovos-phal-plugin-app-launcher
+source: ovos_webui/bundled/ovos-phal-plugin-app-launcher/controlpanel.json
+generated: no
+verify: grep -q "ovos.phal.app_launcher.list" ovos_webui/bundled/ovos-phal-plugin-app-launcher/controlpanel.json && grep -q "ovos.phal.app_launcher.launch" ovos_webui/bundled/ovos-phal-plugin-app-launcher/controlpanel.json && grep -q "ovos.phal.app_launcher.close" ovos_webui/bundled/ovos-phal-plugin-app-launcher/controlpanel.json
+see: controlpanel-json.md, security.md
+-->
+
+The Apps page starts and closes desktop applications on a device with a screen.
+The panel shows it when `ovos-phal-plugin-app-launcher` is installed.
 
 ![The Apps page](img/apps-wide.png)
 
@@ -10,22 +17,16 @@ without that plugin has no Apps page.
 
 ## Launch or close an app
 
-Each application in the list has a name and the command that runs it. Press
-Launch to start it on the device's screen, or Close to stop it. The page
-reports what happened, including the reason when an app does not start.
+The list shows each application with its name and command. **Launch** starts it
+on the screen of the device, and **Close** stops it.
 
-## This page needs a token to act
-
-Anyone signed in can see the list, but launching and closing applications
-changes what the device is doing, so those buttons need an access token, the
-same as the other device pages. Set one on the
-[Settings](configuration.md) page first.
+A signed-in user can see the list. **Launch** and **Close** need the access
+token. See [Security](security.md#the-token).
 
 ## Where the page comes from
 
-The page shows only where the app-launcher plugin is installed. The panel
-brings it, described in `ovos_webui/bundled/ovos-phal-plugin-app-launcher/`,
-until the plugin brings its own (see [Pages the panel brings](controlpanel-json.md#pages-the-panel-brings)).
+The panel brings this page until the plugin brings its own. See
+[Pages the panel brings](controlpanel-json.md#pages-the-panel-brings).
 
 ---
-[← Media](media.md) · [Home](README.md) · [Network →](network.md)
+[← Send over sound](send-over-sound.md) · [Home](index.md) · [Next →](wallpaper.md)

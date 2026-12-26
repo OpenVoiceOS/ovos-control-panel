@@ -1,5 +1,13 @@
 # controlpanel.json: the reference
 
+<!-- agent-hint
+covers: every key, block, field type and check of the controlpanel.json format, and the pages the panel brings
+source: ovos_webui/described.py, ovos_webui/bundled/, docs/controlpanel.schema.json
+generated: no
+verify: python3 docs/check_examples.py
+see: guide-pages.md, pages.md, for-other-uis.md
+-->
+
 This is every part of the `controlpanel.json` format, version 1, as the panel
 checks it. To make a first page, start with the
 [guide](guide-pages.md). To draw the same file in another user interface, see
@@ -26,7 +34,7 @@ an editor or CI can check.
 
 | File | Where |
 | --- | --- |
-| `controlpanel.json` | At the root of the package's code, next to `skill.json` and `locale/`. At most 256 KB. |
+| `controlpanel.json` | At the root of the package's code, next to `__init__.py` and `locale/`. At most 256 KB. |
 | `controlpanel-<name>.json` | A package's other pages, when it has more than one: each a page of its own in the same format, beside `controlpanel.json`, which names them in `pages`. At most 20, 256 KB each. |
 | `locale/<lang>/controlpanel.json` | The page's strings, one file per language: `da-DK`, `da` and `da_DK` all count as `da`. At most 256 KB each. |
 | The icon | An SVG of at most 16 KB, named by `icon`, next to `controlpanel.json`. |
@@ -179,8 +187,8 @@ Asks once, and shows the answer.
 
 
 A list may say `"search": true`, or `"search": {"placeholder": label}`: a
-search box over its rows. What is typed goes with the list's query as
-`params.search` (up to 100 characters), so a plugin can search more than it
+search box over its rows. What is typed goes with the list's query as `search`
+in the message data (up to 100 characters), so a plugin can search more than it
 lists – an index, a store – and the rows are matched in the page as well, by
 their title and text. A query that ignores it still works: the page narrows
 the rows itself.
@@ -340,8 +348,8 @@ The media types a download may have: `audio/midi`, `audio/mpeg`, `audio/ogg`,
 
 A locked file is JSON: AES-GCM with a key from the passphrase (PBKDF2-SHA-256,
 600 000 rounds), `{"ovos": "backup", "v": 1, "name", "type", "iter", "salt",
-"iv", "data"}` – the file the Backup page has always made, so a file locked by
-one panel opens on another.
+"iv", "data"}` – the same format as a locked file of the Backup page, so a file
+locked by one panel opens on another.
 
 ### Conditions
 
@@ -416,17 +424,18 @@ checks, and it says which versions it was written for:
 {"controlpanel": 1, "for": "ovos-phal-plugin-mk1>=0.1.0,<1", "id": "mark1", ...}
 ```
 
-The package's own file wins; then the panel's for that version; then, for a
-voice or listener plugin, the page every plugin of its kind has (below); then
-nothing. A version the file was not written for gets no page rather than one
-that writes the wrong keys. The page says at its foot that the panel described
-it.
+The package's own file wins. Then comes the panel's file for that version. Then
+comes the generic page of its kind (below), for a TTS, STT, wake word or media
+provider plugin, or for a skill with settings. A version the file was not
+written for does not get this page, because the page could write the wrong keys.
+It gets only the generic page of its kind, when there is one. A page that the
+panel described says so at its foot.
 
 A TTS, STT or wake word plugin that nobody describes still gets a page, in the Voice
 group: a line saying what it is, and the [module](#module) block for its kind.
-So does a media provider, in the Library group, with the
-[provider](#provider), [job](#job) block (`ovos-media-provider-youtube` is "Youtube" at
-`/media-youtube`).
+So does a media provider, in the Library group, with a line of text and the
+[provider](#provider) block (`ovos-media-provider-example` is "Example" at
+`/media-example`).
 Nothing on it needs to know the plugin's settings, so it is right for every
 version. The page's id and title come from the package's name
 (`ovos-tts-plugin-edge-tts` is "Edge TTS" at `/edge-tts`). A package that
@@ -438,24 +447,26 @@ own gets a settings page too, under **Skill settings** (an advanced group, so
 a device with many skills keeps a short menu): one `form` per settingsmeta
 section, saving `{"settings": true}`, with settingsmeta's values as defaults and
 its `label` fields as text between them. The texts are the skill's own, read as
-the Skills page reads them ([Settings in your language](skills.md#settings-in-your-language)),
+**All about skills** reads them ([Settings in your language](skills.md#settings-in-your-language)),
 under keys of the page's own, so two skills never share one. A field whose name
 or type this format cannot carry (`useCelsius`) is left out, and the page says
-that the rest is on the Skills page. The page is `skill-<name>`
+that the rest is on **All about skills**. The page is `skill-<name>`
 (`ovos-skill-radio` is at `/skill-radio`), so a device's own screen can draw a
 skill's settings like any other described page.
 
-A plugin that has answered bus messages for years did not pick them under a
-prefix of the page's own, and many are under the reserved ones. So such a
-page, and only such a page, may name the exact messages it uses, under any
+The bus messages of an existing plugin can have no prefix in common with the
+page, and many are under a reserved prefix. So such a page, and only such a
+page, may name the exact messages it uses, under any
 prefix, in `messages` (up to 30). It is safe because the file is the panel's
 own, read in the panel's review: a package cannot name them for itself. `bus`
 is then not needed; with both, the page may use either.
 
 Each such page should also go to the package as a pull request, so it can
-leave the panel. The pages the panel brings today: the TTS and STT server
-plugins, Piper, the app launcher, the wallpaper manager, ovos-PHAL-sensors, the
-Mark-1 plugin and the system plugin.
+leave the panel. The panel brings pages for these packages: the TTS and STT
+server plugins, Piper, the app launcher, the wallpaper manager,
+ovos-PHAL-sensors, the Mark-1 plugin, the system plugin and the media providers
+for Bandcamp, local files, Music Assistant, news, pyradios, SomaFM,
+SoundCloud, Spotify, TuneIn, YouTube and YouTube Music.
 
 ## Versions and older panels
 
@@ -472,3 +483,6 @@ for a newer panel still works on an older one:
 
 A change that would break files raises the version, and the panel draws the
 previous one for at least one release with the new.
+
+---
+[← Give a skill a page](guide-pages.md) · [Home](index.md) · [Next →](pages.md)

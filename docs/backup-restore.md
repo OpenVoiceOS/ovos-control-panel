@@ -1,7 +1,14 @@
 # Backup and restore
 
-This page saves your device's configuration and skill settings to a file, and
-puts them back if something goes wrong.
+<!-- agent-hint
+covers: the Backup page, the two kinds of backup, restore and earlier saves
+source: ovos_webui/backupio.py, ovos_webui/pages/backup/, ovos_webui/fsutils.py
+generated: no
+verify: grep -q "MAX_UNPACKED_BYTES = 64 \* 1024 \* 1024" ovos_webui/backupio.py && grep -q "MAX_MEMBERS = 5000" ovos_webui/backupio.py
+see: security.md
+-->
+
+The Backup page saves the settings of the device to a file and puts them back.
 
 ![The Backup and restore page](img/backup-wide.png)
 
@@ -9,73 +16,79 @@ puts them back if something goes wrong.
 
 ## Common tasks
 
-- **Save your setup before making a big change** — press **Download a
-  backup**, and keep the file somewhere else than the device.
-- **Move your setup to a new device** — download a backup on the old one,
-  then open this page on the new one and restore it.
-- **Undo a change you didn't mean to make** — see "Go back to an earlier
-  save" below.
+- **Before a large change:** press **Download settings** and keep the file in a
+  different place from the device.
+- **Move to a new device:** download a file on the old device, then restore it
+  on the new one.
+- **Undo one change:** use **Go back to an earlier save**.
 
-## What is in a backup
+## Two kinds of backup
 
-A backup is one `.tar.gz` file with two things:
+| Button | What the file holds | Passphrase |
+| --- | --- | --- |
+| **Download settings** | `mycroft.conf` of your user and the `settings.json` of each skill. | Optional. |
+| **Download everything** | The settings, plus the other text files of your configuration folder, the text files in the folders of your data folder whose names start with `mycroft`, `ovos`, `openvoiceos` or `emkay`, and a list of the installed skills and plugins. | Required. |
 
-- `config/mycroft.conf` — your layer of the configuration
-- `skills/<skill id>/settings.json` — the settings of each skill
+The settings file holds `mycroft.conf` as it is, with the access token and any
+keys in it. Keep the file safe.
 
-It holds nothing else. It holds no audio, no model and no log.
+**Download everything** leaves out models, caches, downloads and hidden files. It
+takes only text files of 1 MB or less, and it stops at 32 MB.
 
-## Make a backup
+The browser locks a file with your passphrase before it saves it, as
+`.ovosbackup`. The device never gets the passphrase. Without the passphrase you
+cannot open the file.
 
-Open the Backup page and press **Download a backup**. The file name holds the
-date and time, for example `ovos-webui-backup-20260810T175403Z.tar.gz`.
-
-Keep the file somewhere else than the device. A backup on a broken SD card is
-not a backup.
+The file name is `ovos-backup-settings-<time>.tar.gz` or
+`ovos-backup-everything-<time>.tar.gz`, with the time in UTC.
 
 ## Put a backup back
 
-Choose the file and press **Restore this file**. The page asks you to confirm.
+1. Choose the file. A locked file asks for its passphrase.
+2. The page shows what is **In the file**. Nothing changes yet. The panel keeps
+   the upload for 30 minutes.
+3. Press **Restore this file** and confirm, or press **Choose another file**.
 
-The restore replaces your configuration and your skill settings with the ones in
-the file. Before it replaces a file, it copies the current one into
-`.ovos-webui-backups`. So a restore can be undone.
+The panel copies each file that it replaces into `.ovos-webui-backups`. It leaves
+files that already match. It lists the skills and plugins of the backup that are
+not on this device, and it does not install them.
 
 ## What a restore refuses
 
-The page checks the whole archive before it writes anything. It refuses the
-archive as a whole when it finds:
+The panel checks the whole archive before it writes. It writes nothing when one
+member fails:
 
-- a member with an absolute path, or with `..` in it
-- a symbolic link or a hard link
-- a file that is not `config/mycroft.conf` and not
-  `skills/<skill id>/settings.json`
-- a skill id that is not a plain name
-- an upload over 16 MB, or an archive that unpacks to over 64 MB
-- an archive with more than 5000 members
-- an archive with nothing to restore
+- a link or a special file;
+- an absolute path, or a path with `..`;
+- a file that the kind of backup does not hold;
+- a skill id that is not a plain name;
+- a member larger than 1 MB, more than 5000 members, or more than 64 MB after
+  unpack;
+- a file that is not a gzip tar archive;
+- a configuration or a settings file that is not a JSON mapping.
 
-If one member is bad, nothing is written at all.
+The panel accepts an upload of 16 MB or less.
 
 ## Go back to an earlier save
 
-Every save this app makes first copies the old file into a
-`.ovos-webui-backups` directory next to it. The "Go back to an earlier save"
-list shows those copies, newest first, lets you read one, and puts it back.
+Each save from the panel first copies the old file into a `.ovos-webui-backups`
+folder beside it. The panel keeps the last 20 copies of each file.
 
-![The backup history list](img/backup-history.png)
+Under **Advanced**, the list **Go back to an earlier save** shows the newest 20
+copies. **Put this version back** restores one, after a confirmation. The panel
+saves the file that it replaces, so you can undo this too.
 
-A revert goes through the same atomic write as every other save, so the file
-being replaced is itself backed up first — a revert can always be reverted.
-A backup is addressed only by a checked identifier that must resolve to a
-`*.bak` file inside a `.ovos-webui-backups` directory under the configuration
-home; nothing else on the disk is reachable, and symlinks are refused.
+![The list of earlier saves](img/backup-history.png)
+
+## This page needs a token
+
+On this page, a download, an upload and a restore need the access token. See
+[Security](security.md).
 
 ## If it doesn't work
 
-If a restore is refused, the archive fails one of the checks listed above.
-The page tells you which one. For anything else, see
-[troubleshooting.md](troubleshooting.md).
+When the panel refuses a restore, the page says why. See
+[Troubleshooting](troubleshooting.md).
 
 ---
-[← Wallpaper](wallpaper.md) · [Home](README.md) · [About →](about.md)
+[← Skills](skills.md) · [Home](index.md) · [Next →](about.md)

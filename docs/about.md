@@ -1,6 +1,15 @@
 # About
 
-The About page shows what is installed on this device and where to get help.
+<!-- agent-hint
+covers: the About page, its version list, links and page list
+source: ovos_webui/meta.py, ovos_webui/pages/about/
+generated: no
+verify: grep -q "def installed_packages" ovos_webui/meta.py && grep -q "beta-technical-manual" ovos_webui/meta.py
+see: pages.md, troubleshooting.md
+-->
+
+The About page lists what is installed on the device. Use it when you report a
+problem.
 
 ![The About page](img/about-wide.png)
 
@@ -8,42 +17,30 @@ The About page shows what is installed on this device and where to get help.
 
 ## Common tasks
 
-- **Report a problem**: open this page and copy the version list into your
-  report. See "When to use it" below.
-- **Find the documentation or chat**: use the links on this page.
-- **Restart or reboot the device**: see "Device power" below.
+- **Report a problem:** copy the version list into your report.
+- **Find the documentation:** use the links on the page.
+- **Check which pages were added:** read **Pages**.
 
 ## What it shows
 
-- The version of ovos-control-panel, and the versions of the main OVOS packages it
-  found.
-- The address the page is served on.
-- Links to the OpenVoiceOS documentation, the chat, and the source code.
-- **Pages**: how many of the pages in the menu are the control panel's own,
-  and every page another package has added, with that package and its
-  version. A page that could not be loaded is named here with the reason, and
-  left out of the menu. See [pages.md](pages.md).
+- The version of the panel, and of each package in the environment of the panel
+  whose name starts with `ovos`, `hivemind`, `neon`, `mycroft`, `padatious`,
+  `padacioso` or `adapt`.
+- Links to the OpenVoiceOS documentation and website, ovos-busmon on port 8005,
+  ovos-yaml-editor and ovos-config.
+- **Pages:** how many pages are the panel's own, and each page that another
+  package added, with the package and its version. The page also names the pages
+  that did not load, the pages that are turned off, and the settings that the
+  panel could not use. See [How the panel is put together](pages.md).
+- The credits.
 
-## When to use it
-
-Open this page when you report a problem. The version list is the first thing
-a maintainer asks for, and it saves you looking each package up by hand.
-
-## Device power
-
-Restarting and rebooting live on the [Device page](controls.md), not here. It
-sends the standard system messages over the bus, `system.mycroft.service.restart`
-and `system.reboot`, which `ovos-PHAL-plugin-system` acts on where it is
-installed. Without that plugin the buttons are disabled and the page offers to
-install it. Both need the access token and a confirmation, and neither runs a
-shell command.
-
-![The device power section](img/about-power.png)
+The restart and reboot buttons are on the [Device](controls.md) page.
 
 ## If it doesn't work
 
-If a version is missing from the list, that package is not installed on this
-device. For anything else, see [troubleshooting.md](troubleshooting.md).
+The list shows only the environment of the panel. A package with a different
+name prefix, or in a different environment, is not in the list. See also
+[Troubleshooting](troubleshooting.md).
 
 ---
-[← Backup](backup-restore.md) · [Home](README.md) · [Security →](security.md)
+[← Backup and restore](backup-restore.md) · [Home](index.md) · [Next →](servers.md)

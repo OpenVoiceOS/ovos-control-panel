@@ -1,35 +1,42 @@
 # Set up this device
 
-This wizard gets a freshly-flashed device talking, in four steps: language,
-hearing and voice plugins for that language, a sound check, then a first
-question. Everything it touches can be changed later on the Settings and
-Plugins pages, so you cannot get it wrong.
+<!-- agent-hint
+covers: the Setup page, its six steps and a distribution's own guide
+source: ovos_webui/pages/setup/, ovos_webui/static/app.js
+generated: no
+verify: python3 docs/check_examples.py
+see: getting-started.md, security.md
+-->
 
-![The setup wizard](img/setup-wide.png)
+The Setup page takes a new device to a first conversation. You can change
+everything that it sets later, on the other pages.
+
+![The Setup page](img/setup-wide.png)
 
 ![The same page on a phone](img/setup-mobile.png)
 
-## How to get through it
+## The steps
 
-1. **Language** writes `lang` into your configuration layer, and the plugin
-   recommendations below it re-load for the new language.
-2. **Ears and voice** lists the plugins OpenVoiceOS recommends for that
-   language. Tap **Install** next to each one you need — this uses the same
-   guarded installer as the Plugins page.
-3. **Hear it speak** sends a `speak` message so you can confirm sound comes
-   out of the device.
-4. **Try a question** hands you over to the [Try it](tryit.md) page, where you
-   can type a real question and see the device answer.
+1. **Access token.** Type a token and press **Set token**.
+2. **Your language.** Choose a language and press **Save**. The panel writes
+   `lang` into your configuration.
+3. **Ears and voice.** The page lists the plugins that OpenVoiceOS recommends
+   for that language. Press **Install** on each one that you need. A panel that
+   runs next to the assistant first checks what the install would change. See
+   [Before an install](plugins.md#before-an-install).
+4. **Hear it speak.** Press **Speak it out loud**. The device says a test
+   sentence.
+5. **Try a question.** A link opens the [Try it](tryit.md) page.
+6. **Say your wake word.** Press **Listen for my wake word**, then say it. The
+   page reports when the device hears it.
 
-Installing plugins needs the access token, like every install — see
-[security.md](security.md).
+An install needs the access token. See [Security](security.md).
 
 ## A distribution's own guide
 
-The steps above are the panel's own guide, for a device fresh from
-ovos-installer, and without configuration that is what you get. A
-distribution that knows its device better can choose its own guide in
-`mycroft.conf`, in the system layer, like its [menu and its look](pages.md#configuration):
+Without configuration, the page shows the panel's own steps. A distribution can
+choose its own steps in `mycroft.conf`, as it chooses the
+[menu and the look](pages.md#configuration):
 
 ```json
 {
@@ -42,31 +49,26 @@ distribution that knows its device better can choose its own guide in
 }
 ```
 
-- **The panel's own steps** are `token`, `language`, `voice`, `speak`,
-  `tryit` and `wake`. Leave out the ones the device does not need (a device
-  with no microphone has no wake word to test), in the order that suits it.
+- **The panel's own steps** are `token`, `language`, `voice`, `speak`, `tryit`
+  and `wake`. Leave out the steps that the device does not need. Put them in the
+  order that you want.
 - **A described page as a step.** Any other id is a page described in a
-  [`controlpanel.json`](guide-pages.md): its blocks are drawn in the guide,
-  under the page's heading, and they talk to the skill or plugin exactly as
-  on the page itself, with the same checks. A distribution's own step is
-  then just a page it already has, such as a page for pairing the devices in
-  the house, and no code of its runs in the panel.
-- **`intro`** is a label from one of the pages' strings (or `{"key", "label"}`
-  with its English text) for the line at the top. Without it the guide says
-  that a few short steps get the device going. The steps are numbered in the
-  order they come.
+  [`controlpanel.json`](guide-pages.md), such as `house` in the example. The
+  guide draws its blocks under the heading of the page. The blocks talk to the
+  skill or plugin with the same checks as on the page itself.
+- **`intro`** is a label from the strings of one of those pages, for the line
+  at the top. It can also be `{"key": ..., "label": ...}` with its English text.
 
-A step the panel cannot show (an id nobody knows, a page that is turned off,
-one of the panel's Python pages) is left out, and the About page names it
-with the other settings it could not use. If none of the steps can be shown,
-the guide is the panel's own. The steps are also served at
-`/api/setup/guide`, so [another user interface](for-other-uis.md) can follow
-the same guide.
+The guide holds at most 12 steps. The panel leaves out a step that it cannot
+show, such as an unknown id or a page that is turned off. The About page names
+it. When the panel can show none of the steps, the guide is the panel's own.
+
+`GET /api/setup/guide` gives the same steps to
+[another user interface](for-other-uis.md#the-setup-guide).
 
 ## If it doesn't work
 
-If a plugin fails to install or the device stays silent, see
-[troubleshooting.md](troubleshooting.md).
+See [Troubleshooting](troubleshooting.md).
 
 ---
-[← Dashboard](dashboard.md) · [Home](README.md) · [Settings →](configuration.md)
+[← Getting started](getting-started.md) · [Home](index.md) · [Next →](dashboard.md)

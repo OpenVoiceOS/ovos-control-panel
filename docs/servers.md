@@ -1,8 +1,15 @@
 # Servers
 
-The Servers page points speech-to-text, text-to-speech, and translation at
-servers you run yourself, instead of the public defaults built into each
-plugin.
+<!-- agent-hint
+covers: the Servers page and the server lists of speech to text, text to speech and translation
+source: ovos_webui/servers.py, ovos_webui/pages/servers/
+generated: no
+verify: grep -q "ovos-stt-plugin-server" ovos_webui/servers.py && grep -q "ovos-tts-plugin-server" ovos_webui/servers.py && grep -q "ovos-translate-plugin-server" ovos_webui/servers.py && grep -q "MAX_URLS = 10" ovos_webui/servers.py
+see: configuration.md
+-->
+
+The Servers page points speech to text, text to speech and translation at
+servers that you run, in place of the public servers of each plugin.
 
 ![The Servers page](img/servers-wide.png)
 
@@ -10,55 +17,46 @@ plugin.
 
 ## What it needs
 
-Each list only takes effect when the device uses that engine's *server*
-plugin:
+A list takes effect only when the device uses the server plugin of that engine:
 
-| Engine | Server plugin |
-|---|---|
-| Speech-to-text | `ovos-stt-plugin-server` |
-| Text-to-speech | `ovos-tts-plugin-server` |
-| Translation | `ovos-lang-detector-plugin-server` and `ovos-translate-plugin-server` |
+| Engine | Server plugin | Package | Setting |
+| --- | --- | --- | --- |
+| Speech to text | `ovos-stt-plugin-server` | `ovos-stt-plugin-server` | `stt.<module>.urls` |
+| Text to speech | `ovos-tts-plugin-server` | `ovos-tts-plugin-server` | `tts.<module>.host` |
+| Translation | `ovos-lang-detector-plugin-server` and `ovos-translate-plugin-server` | `ovos-translate-server-plugin` | `language.<module>.host` |
 
-Those are plugin names, and only the first two are also package names. The two
-translation plugins both come from `ovos-translate-server-plugin`, so that is
-what to install.
+The panel installs the first two packages. Install
+`ovos-translate-server-plugin` from a terminal.
 
-Set the plugin on the [Settings](configuration.md) page first. A URL list
-saved here does nothing if the device uses a different plugin for that
-engine.
+Set the plugin on the [Settings](configuration.md) page first. The page writes
+the list under the module that the configuration names. A panel that runs next
+to the assistant leaves out an engine when the plugin that the configuration
+names is not installed. It does not check that this plugin is a server plugin.
 
-## Read it top to bottom
+## Edit a list
 
-The page has three sections, one per engine: **Speech-to-text**,
-**Text-to-speech**, and **Translation**. Each section shows:
+Each engine has a section with its plugin, its servers in order, and a field to
+add one. **Move up**, **Move down** and **Remove** change the list. **Save**
+writes it. A list holds at most 10 addresses.
 
-1. The plugin the list applies to.
-2. The current ordered list of servers.
-3. A box to add a new server, and Up, Down, and Remove buttons on each
-   entry.
-4. A **Save** button. Nothing is sent to the device until you press it.
+The page tells you that the device tries the servers in order, and uses the next
+one when a server does not answer. With an empty list, the plugin uses its own
+public servers.
 
-## Failover
+## No secrets
 
-The device tries the servers in the order you set, top first. If a server
-does not answer, it moves to the next one on the list. This gives you
-redundancy: put your main server first and a backup server after it.
+The page stores only server addresses. Set the keys of a server in the
+configuration of the plugin, on the [Settings](configuration.md) page.
 
-An empty list is not an error. The matching server plugin then falls back
-to its own built-in public servers.
+## This page needs a token
 
-## No secrets here
-
-This page stores only server addresses. It does not store passwords, API
-keys, or any other credential. If your server needs authentication, set
-that up through the plugin's own configuration on the [Settings](configuration.md)
-page instead.
+The page needs the access token to show the lists and to save them. See
+[Security](security.md).
 
 ## If it doesn't work
 
-If a server does not respond, check that its address is correct and that
-the device can reach it. For anything else, see
-[troubleshooting.md](troubleshooting.md).
+Check the address and check that the device can reach the server. See also
+[Troubleshooting](troubleshooting.md).
 
 ---
-[← Network](network.md) · [Home](README.md) · [Mark-1 faceplate →](mark1.md)
+[← About](about.md) · [Home](index.md) · [Next →](translate.md)

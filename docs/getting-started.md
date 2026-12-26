@@ -1,124 +1,113 @@
 # Getting started
 
-This walks a fresh OpenVoiceOS device from "just flashed" to "understands
-you and talks back." Do the steps in order. Each one says what to click,
-what you should see, and what "done" looks like.
+<!-- agent-hint
+covers: the first run of a device, from the sign in to a first question
+source: ovos_webui/auth.py, ovos_webui/pages/setup/, ovos_webui/pages/tryit/, ovos_webui/pages/controls/
+generated: no
+verify: python3 docs/check_examples.py
+see: setup.md, troubleshooting.md
+-->
 
-If a step does not go as described, stop and read
-[Troubleshooting](troubleshooting.md) — most first-time problems are covered
-there.
+Use this page to take a new OpenVoiceOS device from the first sign in to a first
+question. Do the steps in order.
+
+[Troubleshooting](troubleshooting.md) covers the common first problems.
 
 ## 1. Open the web page
 
-ovos-control-panel runs on the device itself. On the same network, open a browser and
-go to:
+Install and start the panel as the [README](../README.md) shows. Then open a
+browser on the device:
+
+```
+http://127.0.0.1:8500/
+```
+
+The panel listens only on the device itself by default. To open it from a phone,
+set a token and start the panel with `--host 0.0.0.0`. See
+[Security](security.md#open-the-page-from-another-computer). Then use the address
+of the device:
 
 ```
 http://<the address of your device>:8500/
 ```
 
-If you do not know the address, it is often the device's hostname, for
-example `http://ovos.local:8500/`, or its numeric IP address. On the device
-itself, `http://127.0.0.1:8500/` always works.
-
-If the device is not on your Wi-Fi yet, join it from the [Network](network.md)
-page (an extension) once you can reach the device. A device with no screen or keyboard can be
-told the Wi-Fi another way: play the credentials to it as a sound from the
-[Send over sound](send-over-sound.md) page.
-
-If the page will not load from your phone but works on the device itself, the
-device is only accepting connections from itself, which is the safe default.
-See [Security](security.md) under "Let yourself in from your phone" to open it
-up, and set a token first.
-
-**Done looks like:** the Dashboard loads, with a card for the message bus and
-one for each service.
+**Done:** the Dashboard loads, with a card for the message bus and one for each
+service.
 
 ## 2. Set an access token
 
 ![The Setup page](img/setup-wide.png)
 
-Before you install anything or send the device a command, set an access
-token. A token is a password for this page: without one, anyone on your
-network could change your device's settings. With one set, the page asks you
-to sign in once and remembers you.
+Set an access token before you install a plugin or send the device a command.
+A token is a password for this page.
 
-Go to **Setup** (or **Settings → Access token**) and press **Generate one for
-me**. This makes a strong token right in the browser, so you do not need a
-terminal. Write it down, then save. (If you would rather make your own, any
-long random string works, for example the output of
-`python3 -c "import secrets; print(secrets.token_urlsafe(32))"`.)
+Press **Setup** in the menu. In the first step, type a token of 8 characters or
+more and press **Set token**. The [Control panel page](security.md#the-token)
+can also generate a long random token for you.
 
-This matters for the next steps too: installing plugins, hearing the device
-speak, and using the device controls all **need** a token. Skip this step and
-you will hit a wall on the very next one.
+Installs, a spoken test and the device controls need a token. Without one, the
+panel refuses them.
 
-**Done looks like:** the page asks you to sign in, and after you do, the red
-"no token set" banner is gone.
+**Done:** the Setup page accepts the token.
 
 ## 3. Pick your language
 
-Still on the Setup page, choose the language the device should speak and
-listen in. This writes `lang` into your configuration, and the plugin list
-below it updates to match.
+On the Setup page, choose the language of the device and press **Save**. The
+panel writes `lang` into your configuration. The recommended plugins change to
+those for that language.
 
-**Done looks like:** the language box shows your choice, and the recommended
-plugins list changes to plugins for that language.
+**Done:** the language box shows your choice.
 
 ## 4. Install ears and a voice
 
 ![The Plugins page](img/plugins-wide.png)
 
-A device needs two plugins to hold a conversation:
+A device needs two plugins for a conversation:
 
-- a **speech-to-text** plugin (the "ears") — turns your voice into text
-- a **text-to-speech** plugin (the "voice") — turns the answer into speech
+- a **speech-to-text** plugin turns your voice into text;
+- a **text-to-speech** plugin turns the answer into speech.
 
-The Setup page lists ones recommended for your language. Press **Install**
-next to each. You will see a live log while it installs.
+The Setup page lists the plugins that OpenVoiceOS recommends for your language.
+Press **Install** on each one that you want. The page shows a log while the
+install runs.
 
-**Done looks like:** both plugins show as installed. If the button does
-nothing or nothing seems to happen, check that you set a token in step 2.
+**Done:** both plugins show as installed.
 
-## 5. Test it
+## 5. Restart the services
+
+![The Device page](img/controls-wide.png)
+
+An install does not select the plugin. Before the restart, choose the voice on
+[Voice and language](voice-settings.md). Choose the speech-to-text plugin on
+**All voice settings**.
+
+A service loads a new plugin when it starts. Open **Device** and restart the
+services. This button needs `ovos-PHAL-plugin-system`. Without the plugin,
+restart the services from a terminal.
+
+The wake word, the speech-to-text plugin and the silence detector apply when you
+save them. They need no restart.
+
+**Done:** the Dashboard shows each service as ready again.
+
+## 6. Test it
 
 ![The Try it page](img/tryit-wide.png)
 
-Go to **Try it**. Type a simple question, for example "what time is it," and
-send it. This takes the exact path a spoken question would take.
+Open **Try it**. Type a simple question, for example `what time is it`, and
+press **Send it**. The sentence goes to the device as a spoken sentence does,
+without the microphone.
 
-You should see:
+The page shows which skill answered and the words that it said. The device also
+speaks the answer.
 
-- which skill answered
-- the words it answered with
-- and hear the answer spoken out loud on the device
+**Done:** you see the answer and you hear it.
 
-**Done looks like:** you see an answer on the page and hear it spoken. If you
-see an answer but hear nothing, you likely have not installed a voice yet —
-go back to step 4.
+## Next
 
-## 6. Restart the services
-
-![Device controls](img/controls-wide.png)
-
-A newly installed plugin is only picked up when the service that uses it
-loads it, so restart the voice services from the **Device** page. Settings you
-changed along the way do not need this: the wake word, the speech-to-text
-engine and the silence detector apply as soon as they are saved.
-
-**Done looks like:** the Dashboard shows every card as ready again after a
-short wait.
-
-## You're set up
-
-From here:
-
-- [Settings](configuration.md) to change the wake word, units, or plugins
-- [Personas](personas.md) to decide who answers open-ended questions
-- [Backup](backup-restore.md) to save a copy of what you just set up
-
-If anything along the way did not behave as described, go to
-[Troubleshooting](troubleshooting.md).
+- [Voice and language](voice-settings.md) changes the wake word and the voice.
+- [Personas](personas.md) sets who answers open questions.
+- [Backup and restore](backup-restore.md) saves a copy of your settings.
 
 ---
-[Home](README.md)
+[Home](index.md) · [Next →](setup.md)

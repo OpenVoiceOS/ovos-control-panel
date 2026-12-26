@@ -1,5 +1,13 @@
 # Pages: how the control panel is put together
 
+<!-- agent-hint
+covers: Python pages and panel extensions, the menu, languages, configuration, branding, trust and the core pages
+source: ovos_webui/pages/__init__.py, ovos_webui/branding.py, ovos_webui/described.py
+generated: no
+verify: python3 docs/check_examples.py
+see: controlpanel-json.md, guide-pages.md
+-->
+
 The control panel is a small shell. The shell does the sign in, the menu,
 the languages, the look and the safety checks. Everything you see in the menu
 is a **page**.
@@ -29,6 +37,7 @@ menu, the languages, the configuration, the branding and the trust.
 
 ## Contents
 
+- [Pages described in a file](#pages-described-in-a-file)
 - [Panel extensions](#panel-extensions)
 - [The page description](#the-page-description)
 - [The menu](#the-menu)
@@ -40,6 +49,14 @@ menu, the languages, the configuration, the branding and the trust.
 - [Trust and safety](#trust-and-safety)
 - [The core pages](#the-core-pages)
 - [Versions](#versions)
+
+## Pages described in a file
+
+A `controlpanel.json` describes a page as data. The panel finds it at the root
+of the package's code, without importing the package. It checks the file and
+draws the page in the browser. The page talks to its skill only through the bus
+messages that the file declares. The [reference](controlpanel-json.md) gives
+each key.
 
 ## Panel extensions
 
@@ -68,13 +85,14 @@ the About page. It never stops the panel from starting.
 
 ### The panel's own described pages
 
-One of the panel's own pages may be described in a `controlpanel.json` beside
-its module instead of HTML (`"described": "controlpanel.json"`), so every
-screen that draws a skill's page – ovos-gui-web on a device's own screen –
-draws it too. Its messages start with `ovos.webui.<page>.` and are answered
-in the panel itself (`"answers": {message: function}`), never over the bus;
-no other package may use that prefix. The page's `routes`, its API from
-before, stay. Backup is the first such page (#373).
+A page of the panel can be described in a `controlpanel.json` beside its
+module instead of HTML (`"described": "controlpanel.json"`). Each screen that
+draws the page of a skill, such as a user interface on the device's own screen,
+then draws it too. Its messages start with `ovos.webui.<page>.`. The panel
+answers them itself (`"answers": {message: function}`), never over the bus, and no other
+package may use that prefix. Such a page can also keep `routes` of its own.
+Backup, Device, Plugins, Setup, Skills and Voice and language are described
+pages.
 
 ## The page description
 
@@ -95,7 +113,6 @@ PAGE = {
     "assets": "static",
     "i18n": "i18n",
     "routes": routes,
-    "manual": "https://openvoiceos.github.io/beta-technical-manual/guardian/",
 }
 ```
 
@@ -103,7 +120,7 @@ PAGE = {
 | --- | --- | --- |
 | `api_version` | yes | The version of this contract the page is written for. See [Versions](#versions). |
 | `id` | yes | Unique, lowercase, `a-z0-9-`. Settings and logs refer to the page by it. |
-| `path` | yes | Where the page is served. Must start with `/` and must not clash with another page or with `/api`, `/static`, `/login`, `/healthz`. A clash leaves the later page out. |
+| `path` | yes | Where the page is served. Must start with `/` and must not clash with another page or with `/api`, `/static`, `/pages`, `/login`, `/logout` or `/healthz`. A clash leaves the later page out. |
 | `title` | yes | An i18n key and the English text. Used in the menu and the window title. |
 | `heading` | no | An i18n key and the English text for the page's heading, when it should say more than the menu does ("About this device"). Default: the title. |
 | `group` | yes | An existing group (`library`, `music`, `games`, `learning`, `home`, `screen`, `more`, `voice`, `understanding`, `device`, `maintenance`) or a group the page defines. `everyday` is the panel's own: another package's page that names it goes to `more`. See [The menu](#the-menu). |
@@ -115,15 +132,14 @@ PAGE = {
 | `i18n` | no | A folder of `<lang>.json` files. See [Languages](#languages). |
 | `routes` | no | Python only: a function that adds API routes. See [Pages with their own routes](#pages-with-their-own-routes). |
 | `uploads` | no | Routes of the page's own that take an upload, with the largest body each may take: `{"/api/documents/upload": 50 * 1024 * 1024}`. Every other request is held to 1 MB. The panel caps a page's upload at 64 MB. |
-| `manual` | no | Link for the "Learn more in the technical manual" line. |
+| `manual` | no | Accepted, with no effect. To show a "Learn more" line, put the link in the HTML of the page. |
 
 The files are read with `importlib.resources`, so a page works from a wheel, a
 zip or a source checkout alike.
 
 ## The menu
 
-The menu is built by the shell from the registered pages. It is no longer
-written into `app.js`.
+The shell builds the menu from the registered pages.
 
 A page picks a group. To define a new group, the page (or any page in the same
 package) adds a `groups` entry:
@@ -141,17 +157,18 @@ PAGE = {
 and any other everyday group, as Library and Music, is a row that folds its
 pages open) or `advanced` (a foldable row inside Advanced, which itself folds
 all the advanced groups away at once). A group with no pages left shows nothing. If two
-packages define the same group id, the first one wins and the other is named in
-the log; the panel's own groups always win, so a page may define one of them
-too, for panels older than the group.
+packages define the same group id, the first one wins; the panel's own groups
+always win, so a page may define one of them too, for panels older than the
+group.
 
 ### Where a page comes from
 
-The shell puts a quiet line at the foot of every page that is not the panel's
-own: the skill's name from its `skill.json` in the device's language, and the
-package and version. A page cannot leave it out. When two pages in the menu
-have the same title, as two music services might, each also shows where it
-comes from under its name in the menu.
+The shell puts a quiet line at the foot of every page that it wraps and that is
+not the panel's own: the skill's name from its `skill.json` in the device's
+language, and the package and version. No field of such a page turns the line
+off. A page that is a whole document does not get the line. When two pages in
+the menu have the same title, as two music services might, each also shows where
+it comes from under its name in the menu.
 
 Where the panel shows an icon for a skill or plugin (the Skills page, the
 search results, the About page's list of pages) and the package brings none,
@@ -174,18 +191,18 @@ own pages, which are numbered in tens so there is always room. Lowest first.
 
 | Group | `order` | For | The panel's own pages |
 | --- | --- | --- | --- |
-| `everyday` | 0 | The panel's own pages, always shown at the top. A page from another package that asks for it goes to `more`; a distribution can still put one here with `webui.pages.move` | Dashboard 10, Setup 20, Try it 30, Device 40, Network 50, Voice and language 60, Backup 80, About 90 |
-| `library` | 5 | What the device reads and plays for you: documents, books, podcasts, news, radio, fairy tales. A foldable row under the everyday pages | Media 5 |
+| `everyday` | 0 | The panel's own pages, always shown at the top. A page from another package that asks for it goes to `more`; a distribution can still put one here with `webui.pages.move` | Dashboard 10, Setup 20, Try it 30, Device 40, Voice and language 60, Backup 80, About 90 |
+| `library` | 5 | What the device reads and plays for you: documents, books, podcasts, news, radio, fairy tales. A foldable row under the everyday pages | Media provider pages, 21 to 45 (pages the panel brings) |
 | `music` | 6 | Music you make with the device: playing along, lessons, karaoke, instruments. Shown like Library | |
 | `games` | 7 | Games: board games, arcade games, quizzes, drawing games, text adventures. Shown like Library | |
 | `learning` | 8 | Teachers and practice: maths, reading, languages, programming, dance, exercise. Shown like Library | |
 | `home` | 9 | The home around the device: smart home, the calendar and the day's plan, who is home, other devices in the house. Shown like Library | |
 | `screen` | 40 | A device with a screen: what it shows, screensavers, photo frames. Shown like Library | Apps 10, Wallpaper 20, Mark-1 faceplate 30 (pages the panel brings) |
 | `more` | 60 | Every other page a skill or plugin brings, and the default for a page that names no group. The last of the everyday rows | |
-| `voice` | 10 | How the device listens, speaks and translates | All voice settings 10, Servers 20, Translate 30 |
+| `voice` | 10 | How the device listens, speaks and translates | All voice settings 10, Servers 20, Translate 30, Voice server 40, Speech recognition server 41, Piper voice 42 |
 | `understanding` | 20 | How it understands and who answers | Intents 10, Transformers 20, Personas 30 |
 | `device` | 30 | The hardware and what runs on it | System 10, Sensors 20 |
-| `maintenance` | 50 | Keeping the panel and the device in shape | Skills 5, Plugins 10, Settings 20, Send over sound 30 |
+| `maintenance` | 50 | Keeping the panel and the device in shape | Skills 5, All about skills 6, Plugins 10, All about plugins 11, Settings 20, Control panel 25, Send over sound 30 |
 
 Pages at the same `order` in a group are shown by title, A to Z, so a skill can
 leave `order` out. A row with more than eight pages gets a field to find one by
@@ -212,8 +229,10 @@ page picks is a sensible default, not a lock.
 Each page brings its own `i18n/<lang>.json` with its own keys. The shell merges
 them with its own strings for the device language.
 
-- A key the page does not have in the device language falls back to English,
-  and then to the text in the HTML.
+- On a Python page, a key that the page does not have in the device language
+  shows the English text in the HTML or the script. The browser does not read
+  `en.json`. A page described in `controlpanel.json` falls back to its English
+  strings.
 - The panel's own pages still have to have every key in every language the
   panel ships. The tests check this.
 - Pages from other packages are not held to that. A page in English only works
@@ -223,7 +242,7 @@ them with its own strings for the device language.
   not change what the shell or another page says. A key two pages define
   differently keeps the first, and the log says so.
 - The merged strings for a language are served at `/static/i18n/<lang>.json`,
-  where `app.js` has always fetched them. A file may be named for a language
+  and `app.js` reads them there. A file may be named for a language
   (`de.json`) or a language in a country (`de-DE.json`); the browser asks for
   the language, so a regional file counts for it.
 - The menu data lists every language there are strings for, the panel's and
@@ -251,6 +270,7 @@ checks already on them:
 | --- | --- |
 | `r.api` | Reading and ordinary changes. Needs sign in when a token is set. |
 | `r.privileged` | Anything that changes software or controls the device. Always needs the token. |
+
 It also gives `r.need_bus()`, which returns the message bus or answers 503
 when it is not reachable, and `r.config`, the panel's configuration module
 (read and write the user's configuration layer, with backups). There is no
@@ -264,8 +284,8 @@ would not work without its routes.
 A page described in a `controlpanel.json` adds no routes: all of them share
 one set, `/api/cp/{id}/...` (see [For other user interfaces](for-other-uis.md#asking-and-acting)),
 which finds the page by its id on each request. So the panel has the same
-routes with forty such pages as with one, and a Python page cannot take an
-address under `/api/cp/`.
+routes with forty such pages as with one, and a Python page cannot take the
+address of one of these shared routes.
 
 ## What the shell gives a page
 
@@ -276,17 +296,17 @@ internal and can change.
 | --- | --- |
 | `app.css` | The look: cards, buttons, tabs, lists, messages, light and dark. A page uses the classes and the CSS variables, so it follows the theme and the [branding](#branding). |
 | `OvosWebUI.ready(fn)` | Runs the page once the menu, the language and the sign in are ready. |
-| `OvosWebUI.api(path, options)` | Calls the panel's API with the cross-site header and the sign in. |
+| `OvosWebUI.api(path, options)` | Calls the panel's API with the sign-in cookie and returns the answer. |
 | `OvosWebUI.t(key, fallback)` | A translated string. |
 | `OvosWebUI.say(id, text, isError)` | Shows a message in an element on the page. |
 | `OvosWebUI.confirmed(question)` | Asks before something that changes the device. |
-| `OvosWebUI.installPackage(name)` | Installs a package, with the check before an install. |
+| `OvosWebUI.installPackage(name, question)` | Checks what an install would change, asks `question`, and installs the package when the user agrees. |
 | `OvosWebUI.esc(text)` | Escapes text for HTML. |
 
-Pages run under the same Content Security Policy as today: scripts, styles,
-images and connections from the panel's own origin only. A page cannot load
-anything from the internet. An image from outside has to go through the panel,
-as skill icons do.
+Each page runs under the Content Security Policy of the panel: scripts, styles,
+images and connections from the origin of the panel only. A page cannot load
+anything from the internet. An image from outside must go through the panel, as
+skill icons do.
 
 ## Configuration
 
@@ -335,16 +355,17 @@ the user can change them in their own layer, as with the rest of OVOS.
   `controlpanel.json`, strings and pictures, and the page talks to the skill
   over the bus as always. A page comes and goes without a restart. It does
   nothing where the panel shares its environment with the assistant.
-- `screen.frame_pages` says what a screen's menu (ovos-gui-web on the
-  device's own screen) does with the pages it can't draw, the ones with no
-  `controlpanel.json`, which open the panel itself in a frame. `"list"`, the
+- `screen.frame_pages` says what the menu of a screen interface does with the
+  pages it can't draw, the ones with no `controlpanel.json`, which open the
+  panel itself in a frame. `"list"`, the
   default, shows each of them in the menu like any page. `"one"` leaves them
   out and ends the menu with one row that opens the whole panel, so the
   screen lists only pages it draws. The browser's menu always shows every
-  page. `/api/nav` gives the setting as `screen.frame_pages`, and marks each
-  described page with `"described": true`.
+  page. The menu data in the head of each page, the JSON element `ovos-nav`,
+  gives the setting as `screen.frame_pages`, and marks each described page with
+  `"described": true`.
 - A host that shows the panel in a frame inside a page of its own, with its
-  own title and way back (ovos-gui-web's `frameInPage`), opens it with
+  own title and way back, opens it with
   `?bare=1`: the panel then leaves its header out – the title, the logo and
   the theme button – in that frame and in the pages opened from it. The menu
   stays.
@@ -358,9 +379,10 @@ panel's steps, in which order, and described pages as steps of their own. See
 
 The core pages cannot be disabled. A setting the panel cannot use is skipped
 and named on the About page, which also lists the pages that are turned off.
-A change shows on the next page load: the panel reads the user's layer again
-for every page, so nothing needs a restart. See
-[The core pages](#the-core-pages).
+A change shows on the next page load, because the panel reads the user's layer
+again for every page. `webui.pages.mirror` needs a restart of the panel.
+A change of `webui.pages.packages` applies after a restart, or after the next
+install or removal of a package. See [The core pages](#the-core-pages).
 
 ## Branding
 
@@ -389,7 +411,6 @@ A distribution can give the panel its own name and look, with configuration only
   `warn`, `bad`. Only plain colour values (`#rrggbb`, `rgb()`, `hsl()`) are
   taken. The About page says when a light colour leaves text below a 4.5:1
   contrast.
-- Not yet: `manual`, a base for the manual links.
 
 Two more settings sit next to `branding` and say whether each viewer chooses
 or the device decides:
@@ -454,12 +475,14 @@ A distribution can ship its own, laid out the same way, and name the folder:
 For a language the folder has a file for, its recommendations are used; for
 any other language, OpenVoiceOS's own. `"openvoiceos"` uses OpenVoiceOS's own
 even where the device came with others. Where the distribution's own are used,
-Setup and the Plugins page say they are its recommendations, by the name in
+Setup and **All about plugins** say they are its recommendations, by the name in
 its branding.
 
-All of these can be changed on the Control panel page. What you choose there
-goes in your own layer, so it wins over what the distribution set, and
-"Back to the default" takes it out again.
+The **Control panel** page changes the name, the accent colour, the theme, the
+text size, the recommendations folder, the stores, the largest upload, the
+pages that are on or off and the access token. What you choose there goes in
+your own layer, so it wins over the distribution. The other settings in this
+section are keys in `mycroft.conf`.
 
 The logo is the browser tab's icon too.
 
@@ -468,15 +491,13 @@ The name, the logo and the colours are public, like `app.css`, because the
 sign in page wears them too.
 The same is at `/static/branding.json` as data – `{"name", "logo", "colors",
 "colors_dark"}`, the logo as its address or `null` – for a screen that draws the
-panel's pages in its own look (ovos-gui-web wears the distribution's dark
-colours).
-A theme plugin can come later if a distribution needs more than this.
+panel's pages in its own look.
 
 ### Stores
 
 `webui.stores` is a list of `{"name": ..., "url": ...}`: lists of skills and
-plugins someone has checked, offered under **Show** on the Skills and Plugins
-pages (see [skills.md](skills.md#stores)). A distribution sets its own here;
+plugins someone has checked, offered under **Show** on **All about skills** and
+**All about plugins** (see [skills.md](skills.md#stores)). A distribution sets its own here;
 the panel has none. Only https addresses are read, at most eight stores. Where
 there is a store, the stores come first under **Show** and the first one is
 chosen, before the OVOS release and all of PyPI.
@@ -500,9 +521,9 @@ everything.
 
 What the panel does about it:
 
-- The About page lists every page, the package it comes from, and its version,
-  so you can always see what has been added.
-- A page from another package is marked as such in that list.
+- The About page counts the pages of the panel. It lists each page that another
+  package added, with the package and its version, so you can always see what
+  has been added.
 - A page described in a `controlpanel.json` runs no code at all, and the panel
   sends only the messages and the data its file declares: see
   [What the panel checks](controlpanel-json.md#what-the-panel-checks).
@@ -528,10 +549,9 @@ Everything else, the panel's own pages included, can be disabled.
 
 ### Moving a page into its plugin
 
-A page of the panel's own that only talks to one plugin belongs with that
-plugin. Apps, Wallpaper, Sensors and Mark 1 have moved: the panel now brings a
-`controlpanel.json` for each, and the plugin can take it over by shipping its
-own. Network and System stay for now; they should follow.
+A page that only talks to one plugin belongs with that plugin. The panel brings
+a `controlpanel.json` for Apps, Wallpaper, Sensors, Mark-1 and System, and the
+plugin can take each over with its own.
 
 A plugin takes such a page over by bringing a page with the same `id` (and
 usually the same `path`). The panel's own copy then steps aside, whichever is
@@ -551,3 +571,6 @@ also takes the place of a page the panel brings for a plugin.
   previous version for at least one release with the new one.
 - New optional fields do not raise the version. A page that sets a field the
   panel does not know yet still loads, and the panel names the field in the log.
+
+---
+[← controlpanel.json reference](controlpanel-json.md) · [Home](index.md) · [Next →](for-other-uis.md)

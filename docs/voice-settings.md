@@ -1,19 +1,24 @@
 # Voice and language
 
-This page gives plain pickers for the settings that decide how the device
-listens and speaks. The Settings page's Advanced tab can already change these,
-as raw text. This page shows the same values as dropdowns and lists, with the
-current value in use, and the options limited to what is really installed.
+<!-- agent-hint
+covers: the Voice and language page and the All voice settings page
+source: ovos_webui/pages/voice/, ovos_webui/voicecfg.py, ovos_webui/system.py
+generated: no
+verify: grep -q "FIELDS = (\"wake_word\", \"tts_module\", \"tts_fallback\", \"lang\", \"secondary_langs\")" ovos_webui/pages/voice/answers.py
+see: configuration.md, transformers.md
+-->
 
-It comes in two forms, at two addresses:
+This page has pickers for the settings that decide how the device listens and
+speaks. Each list shows the current value and only the choices that the device
+has.
 
-- **Voice and language** (`/voice`, in the everyday part of the menu) shows
-  what most people change: the wake word, the voice and the language.
-- **All voice settings** (`/voice-all`, under Voice in the advanced part of
-  the menu) adds listening, speech to text, the pipeline order and the
-  transformers. A link at the top of the everyday page leads there.
+The panel has two pages for these settings:
 
-Both are the same page and save the same way.
+- **Voice and language** (`/voice`, in the everyday part of the menu) has the
+  wake word, the voice, the language and the location.
+- **All voice settings** (`/voice-all`, under **Voice** in the advanced part of
+  the menu) adds the voice activity plugin, speech to text, the pipeline order
+  and two kinds of transformer.
 
 ![The Voice and language page](img/voice-wide.png)
 
@@ -21,112 +26,78 @@ Both are the same page and save the same way.
 
 ![The same page on a phone](img/voice-mobile.png)
 
-## Common tasks
-
-- **Change the wake word**: pick a new one under Wake word. Only wake words
-  already set up in the `hotwords` section of your configuration can be
-  chosen.
-- **Switch the voice or the speech-to-text plugin**: pick a new value under
-  Text to speech or Speech to text. Both also take an optional fallback,
-  tried only when the primary plugin fails.
-- **Change the order the device tries to understand you**: reorder the list
-  under Pipeline order, on All voice settings.
-- **Turn a transformer on or off**: check or uncheck it under Transformers, on
-  All voice settings.
-- **Switch the device's language**: set it under Language. This is the one
-  place the panel sets the language.
-
 ## Wake word
 
-The word or phrase the device listens for before it pays attention to the
-rest of what you say. The list only offers wake words already set up in the
-`hotwords` section of your configuration. A name typed here that is not set
-up there would leave the device unable to start listening.
+The word or phrase that the device listens for before it listens to the rest.
+The list holds only the wake words that your configuration has in its
+`hotwords` section.
 
 ## Listening (voice activity)
 
-The plugin that decides where your speech starts and stops once the wake
-word has fired. This does not choose which words were said. That job is
-speech-to-text. It only marks the boundary of a spoken command.
+On **All voice settings** only. This plugin decides where your speech starts and
+stops after the wake word. It does not decide which words you said.
 
 ## Speech to text
 
-The plugin that turns what you say into text, plus an optional fallback. The
-fallback is only tried when the primary plugin fails, for example when it
-needs a network connection that is down.
+On **All voice settings** only. The plugin that turns your speech into text,
+and an optional fallback. The device uses the fallback only when the first
+plugin fails.
 
 ## Text to speech
 
-The plugin that speaks the device's replies, plus an optional fallback, tried
-the same way as the speech-to-text fallback.
-
-## Pipeline order
-
-When you speak, the device tries each stage in this list in order and stops
-at the first one that understands you. A stage earlier in the list is tried
-sooner. Move a stage up or down, or remove it. Add a new one from the
-plugins installed on the device.
-
-## Transformers
-
-Utterance transformers change or clean up what you said before the device
-tries to understand it. One example is correcting a word it often
-mis-hears. Metadata transformers add extra information to a request before
-it is handled. Each is a plugin you can turn on or off. A plugin's own
-settings, if it has any, stay as they are when you leave it turned on.
+The plugin that speaks the replies, and an optional fallback.
+**Hear the current voice** speaks a sample sentence on the device.
 
 ## Language
 
-The language the device speaks and listens in, for example `en-us` or
-`pt-pt`. Extra languages can be listed too. The device also tries to
-understand those, alongside the main one.
+The language that the device speaks and listens in, for example `en-us` or
+`pt-pt`. You can add extra languages. The device also tries to understand those.
 
 ## Location
 
-**Detect my location** looks up an approximate location from the device's
-public IP address, with `ovos-PHAL-plugin-ipgeo`, and saves it as the device
-location. Review it afterwards on the [Settings](configuration.md) page.
+**Detect my location** asks `ovos-PHAL-plugin-ipgeo` to find an approximate
+location from the public IP address of the device. The lookup can take some
+seconds. The plugin saves the result in the layer that OpenVoiceOS writes, which
+ranks below your own configuration.
 
-The lookup goes out to the internet, so give it a few seconds. It writes the
-location into the lowest configuration layer the device reads, which means a
-location you have set yourself keeps winning; when that happens the page says
-so and points you at the Settings page to clear it. On a device whose
-administrator has switched off the remote configuration layer, or protected
-the location key, the detected location cannot be stored at all and the page
-says that instead: there is nothing to clear, and the device keeps the
-location it has.
+- A `location` in your own configuration wins. **All voice settings** says so,
+  and you can remove it on the [Settings](configuration.md) page.
+- A system configuration can protect `location` against that layer. The device
+  then does not use the result, and **All voice settings** says so.
+
+**Voice and language** does not report these two cases.
+
+## Pipeline order
+
+On **All voice settings** only. The device tries each stage in this order and
+stops at the first stage that understands you. Move a stage up or down, remove
+it, or add one.
+
+## Transformers
+
+On **All voice settings** only. Turn utterance transformers and metadata
+transformers on or off. The [Transformers](transformers.md) page has all six
+chains, their order and their settings.
 
 ## After a save
 
-The wake word, the speech-to-text engine and the silence detector apply as
-soon as you save: the listener watches for configuration changes and rebuilds
-whichever part changed.
+The wake word, the speech-to-text plugin and the voice activity plugin apply
+when you save them. A change of the pipeline order needs a restart of the
+services. A change of the voice can need one. The [Device](controls.md) page
+restarts the services when `ovos-PHAL-plugin-system` is installed.
 
-Two do not. The pipeline order is read into the session when the skills service
-starts and is not re-read afterwards. Changing the voice is unreliable, because
-ovos-audio decides whether to reload by hashing the selected plugin's own
-settings and not the plugin name, so a swap between two plugins that have no
-settings of their own looks like no change to it.
-
-If a change does not seem to take effect, restart the OVOS services. The Device
-page has a button for it, which works where `ovos-PHAL-plugin-system` is
-installed; without that plugin, restart them from a terminal.
-
-Every save first copies the old file into `.ovos-webui-backups` beside it,
-the same backup the Settings page makes.
+Each save first copies the old configuration file into `.ovos-webui-backups`
+beside it.
 
 ## This page needs a token
 
-Because these settings change how the device listens and speaks, both
-reading and changing them need an access token, the same as installing a
-plugin or controlling the device does. Set one on the
-[Settings](configuration.md) page first.
+Each change needs the access token. **All voice settings** also needs the token
+to show the values. See [Security](security.md).
 
 ## If it doesn't work
 
-If a save is refused, the page explains what was wrong with the value. Two
-examples are a language that is not a valid code, or a pipeline list with a
-repeated entry. For anything else, see [troubleshooting.md](troubleshooting.md).
+When the panel refuses a value, the page says why. See
+[Troubleshooting](troubleshooting.md).
 
 ---
-[← Settings](configuration.md) · [Home](README.md) · [Skills →](skills.md)
+[← Device controls](controls.md) · [Home](index.md) · [Next →](skills.md)

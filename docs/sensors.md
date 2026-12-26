@@ -1,8 +1,16 @@
 # Sensors
 
-The Sensors page shows live readings from the sensors on the device —
-temperature, CPU load, battery, and anything else a sensor plugin reports. It
-needs the `ovos-PHAL-sensors` plugin. A device without it has no Sensors page.
+<!-- agent-hint
+covers: the Sensors page that the panel shows for ovos-phal-sensors
+source: ovos_webui/bundled/ovos-phal-sensors/controlpanel.json
+generated: no
+verify: grep -q "ovos.phal.sensor" ovos_webui/bundled/ovos-phal-sensors/controlpanel.json && grep -q "ovos.phal.binary_sensor" ovos_webui/bundled/ovos-phal-sensors/controlpanel.json
+see: controlpanel-json.md
+-->
+
+The Sensors page shows readings from the sensors of the device, such as a
+temperature or the processor load. The panel shows it when the
+`ovos-PHAL-sensors` package is installed.
 
 ![The Sensors page](img/sensors-wide.png)
 
@@ -10,26 +18,26 @@ needs the `ovos-PHAL-sensors` plugin. A device without it has no Sensors page.
 
 ## How it works
 
-That plugin does not answer questions. Instead it sends out a reading every time
-a sensor changes. So the panel listens for those readings and keeps the latest
-value of each sensor, and the page refreshes on its own every few seconds. When
-a sensor first reports, it appears in the list; after that its value updates in
-place.
+The plugin sends a message each time a sensor changes. The panel keeps the last
+value of each sensor. It starts to listen when the page first opens, so a sensor
+appears after its next report.
 
-Readings shows each plain sensor's value and its unit, like `42 °C` or
-`63 %`. On or off shows each on/off sensor, such as whether the device is
-charging. The panel starts listening when the page is first opened, so a
-sensor shows once it has reported after that.
+**Readings** lists each sensor with its value and unit. **On or off** lists
+each sensor that has two states.
+
+A signed-in user can see the page. It needs no access token.
+
+The panel does not install `ovos-PHAL-sensors`. Install it from a terminal.
+Only prerelease versions exist:
+
+```bash
+uv pip install --prerelease=allow ovos-PHAL-sensors
+```
 
 ## Where the page comes from
 
-The panel brings this page, described in `ovos_webui/bundled/ovos-phal-sensors/`,
-until the plugin brings its own (see [Pages the panel brings](controlpanel-json.md#pages-the-panel-brings)).
-
-## Signing in
-
-Being signed in is enough. Unlike installing or speaking, this page does not
-need an access token, so it works on a device that has never been given one.
+The panel brings this page until the plugin brings its own. See
+[Pages the panel brings](controlpanel-json.md#pages-the-panel-brings).
 
 ---
-[← System](system.md) · [Home](README.md) · [Backup →](backup-restore.md)
+[← System](system.md) · [Home](index.md) · [Next →](network.md)

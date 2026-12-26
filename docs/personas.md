@@ -1,7 +1,16 @@
 # Personas
 
-A persona decides who answers your questions. It tries a list of answer
-sources, in order, until one of them can answer. The Personas page makes and edits them.
+<!-- agent-hint
+covers: the Personas page: make, edit, test and select a persona
+source: ovos_webui/personas.py, ovos_webui/pages/personas/
+generated: no
+verify: grep -q "PERSONA_TIMEOUT = 30.0" ovos_webui/personas.py ovos_webui/pages/personas/api.py && grep -q "\"intents\", \"persona\", \"default_persona\"" ovos_webui/personas.py ovos_webui/pages/personas/api.py
+see: plugins.md
+-->
+
+A persona decides who answers your questions. It tries a list of answer sources,
+in order, until one of them can answer. The page makes and edits personas. It
+needs the `ovos-persona` package, which you install from a terminal.
 
 ![The Personas page](img/personas-wide.png)
 
@@ -9,66 +18,55 @@ sources, in order, until one of them can answer. The Personas page makes and edi
 
 ## Common tasks
 
-- **Make a new persona**: open the **Persona** box, type a new name, add
-  answer sources, and **Save**.
-- **Change which persona answers by default**: pick it, then press "Use this
-  persona".
-- **Check a persona before relying on it**: press **Try it** and read the
-  answer.
+- **Make a persona:** press **Make a new persona**, add answer sources and press
+  **Save**.
+- **Select the persona that answers:** choose it and press **Use this persona**.
+- **Test a persona:** save it, then ask a question under **Try it**.
 
 ## Choose or make one
 
-The **Persona** box at the top picks the persona to edit, or makes a new one.
-**Delete this persona** removes the one that is chosen.
+The **Persona** list picks the persona to edit. **Delete this persona** removes
+it and keeps a backup.
 
 ## Name
 
-- **File name**: how the persona is stored. Letters, digits, dot, dash and
-  underscore only.
-- **Shown name**: the name people see.
-- **Catch phrase**: optional. The words that switch to this persona.
-- **Memory**: an optional memory plugin, if one is installed.
+- **File name:** letters, digits, dot, dash and underscore.
+- **Shown name:** the name that people see.
+- **Catch phrase:** optional.
+- **Memory:** an optional memory plugin.
 
 ## Answer sources, in order
 
-Add the answer sources this persona should use, and order them. The first one
-that can answer wins, so put the fast, certain ones first and a general one
-last. **Up**, **Down** and **Remove** change the order. An answer source you
-name that is not installed is marked, so you can install it from the
-[Plugins](plugins.md) page.
+Add the answer sources and put them in order with **Up**, **Down** and
+**Remove**. The first one that can answer wins. The page marks a source that is
+not installed. Install it on the [Plugins](plugins.md) page.
 
-**Advanced settings** is a JSON box for the few answer sources that need a key
-or a model name. Leave it empty for the rest.
+**Advanced settings** is a JSON box for a source that needs a key or a model
+name.
 
 ## Save and try
 
-**Save** checks the persona first, then writes it. A persona that cannot work
-is refused before it is saved. **Try it** sends a question through the persona
-as it stands, so you can see who answers before you rely on it.
+**Save** checks that the persona has a name and at least one answer source,
+with no source twice. It does not refuse a source that is not installed.
 
-## Making a persona answer
+**Try it** sends your question to the saved persona, so save your edits first.
+The panel waits 30 seconds for the answer.
 
-"Use this persona" writes the persona's name into
-`intents.persona.default_persona` in your configuration layer. This is the key
-the persona service reads to decide who answers when you do not name a
-persona. The page shows which persona is answering now.
+## Make a persona answer
 
-If the device was already answering as a persona, switching to another one it
-has loaded takes effect straight away. The persona service holds the same
-configuration object the merge keeps rebuilding, so the value it reads follows
-the file.
+**Use this persona** writes the persona name into
+`intents.persona.default_persona` in your configuration. The persona service
+reads the persona files when it starts, so restart the OpenVoiceOS services
+after you make a persona. Restart them also when the old persona still answers
+after a change.
 
-Two cases still need the OVOS services restarted. A persona you have just
-created here is unknown to the service, which reads the persona files once when
-it starts. And the first persona ever chosen on a device does not apply either:
-until `intents.persona` exists in the configuration, the service was handed an
-empty block that is not part of the merge, so later writes do not reach it.
+`ovos-persona` 0.10.0a1 and newer reads `intents.ovos-persona-pipeline-plugin`
+before `intents.persona`. When your configuration has that section, set
+`default_persona` there.
 
 ## If it doesn't work
 
-If **Save** refuses a persona, an answer source you named is missing or
-broken. The page marks which one. Install it from the [Plugins](plugins.md)
-page. For anything else, see [troubleshooting.md](troubleshooting.md).
+See [Troubleshooting](troubleshooting.md).
 
 ---
-[← Transformers](transformers.md) · [Home](README.md) · [Translate →](translate.md)
+[← Transformers](transformers.md) · [Home](index.md) · [Next →](plugins.md)

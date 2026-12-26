@@ -1,111 +1,82 @@
 # Send over sound
 
-This page sends data to a nearby OVOS device by playing a sound. It needs no
-network. The other device hears the sound with its microphone and acts on
-it.
+<!-- agent-hint
+covers: the Send over sound page, its actions and the ggwave listener on the receiving device
+source: ovos_webui/pages/sound/
+generated: no
+verify: grep -q "SSID:" ovos_webui/pages/sound/page.html && grep -q "PSWD:" ovos_webui/pages/sound/page.html && grep -q "PIP:" ovos_webui/pages/sound/page.html && grep -q "RMPIP:" ovos_webui/pages/sound/page.html && grep -q "GHS:" ovos_webui/pages/sound/page.html && grep -q "SPEAK:" ovos_webui/pages/sound/page.html && grep -q "UTT:" ovos_webui/pages/sound/page.html && grep -q "BUS:" ovos_webui/pages/sound/page.html && grep -q "JSON:" ovos_webui/pages/sound/page.html
+see: security.md
+-->
+
+This page sends a command to a nearby OpenVoiceOS device as a sound. The sound
+needs no network. The other device hears it with its microphone and acts on it.
 
 ![The Send over sound page](img/sound-wide.png)
 
 ![The same page on a phone](img/sound-mobile.png)
 
-## What it needs
+## What the receiving device needs
 
-The receiving device needs the `ovos-audio-transformer-plugin-ggwave` plugin
-installed and listening. Install it on the [Plugins](plugins.md) page, then
-turn it on. If nothing happens when you play a sound, this is the most
-likely reason.
+The receiving device needs the `ovos-audio-transformer-plugin-ggwave` plugin,
+with its listener on. The listener is off by default. The sound format is
+[ggwave](https://github.com/ggerganov/ggwave).
 
-The technology behind this is [ggwave](https://github.com/ggerganov/ggwave),
-a small library that encodes short text as sound and decodes it back.
+Turn the listener on in one of these ways:
 
-## Enable listening on the device
+- **By voice:** say "enable ggwave". This needs the `ovos-skill-ggwave` skill.
+  The sentence "disable ggwave" does not turn the listener off
+  ([issue #97](https://github.com/OpenVoiceOS/ovos-skill-ggwave/issues/97)).
+  Press **Stop listening** on this page instead.
+- **On this page:** press **Start listening** or **Stop listening** under
+  **Device listening**. These buttons act on the device that runs the panel, and
+  need the access token.
+- **In the configuration:** set `start_enabled` under
+  `ovos-audio-transformer-plugin-ggwave`.
 
-The listener is off to begin with. Anything within earshot of the microphone
-could otherwise trigger the device, so it only listens when you turn it on.
+Turn the listener off after you send. Plugin releases 1.1.0a1 and newer turn it
+off after `listen_timeout` seconds, 300 by default, and 0 keeps it on. A
+listener that starts with `start_enabled` stays on. The stable release 0.0.5
+keeps it on until you turn it off.
 
-**It stays on until something turns it off.** There is no timer: the plugin
-sets a flag when it is enabled and clears it when it is disabled, and nothing
-else changes it. Turn it on to send something, then turn it off. Leaving it on
-leaves the device acting on any ggwave sound it can hear.
+## Actions
 
-You can turn it on in three ways:
+Choose an action, fill in its fields and press **Play sound**.
 
-- **By voice.** Say "enable ggwave" to turn the listener on, or "disable
-  ggwave" to turn it off. This needs the `ovos-skill-ggwave` skill.
-- **On this page.** Use the "Device listening" section at the top, then press
-  **Start listening**. Press **Stop listening** to turn it off.
-- **In the plugin configuration.** Set `start_enabled: true` under
-  `ovos-audio-transformer-plugin-ggwave` to have the listener on from boot.
-  That is the only setting the plugin reads for this.
+| Action | What the receiver does with it |
+| --- | --- |
+| Send Wi-Fi credentials | Joins the network. It needs `ovos-PHAL-plugin-network-manager`. |
+| Install a plugin | Installs the PyPI package that you name. |
+| Uninstall a plugin | Removes the package. |
+| Install a skill (GitHub) | Installs the skill from `owner/repo` or a URL. |
+| Say something | Speaks your text. |
+| Send a command | Acts as if you said the text. |
 
-## Common tasks
+**Advanced** holds two more actions. One sends a bus message type with no data.
+The other sends a complete bus message as JSON.
 
-- **Give a new device Wi-Fi access** — pick "Send Wi-Fi credentials", enter
-  the network name and password, and play the sound near the device's
-  microphone.
-- **Install a plugin without typing on the device** — pick "Install a
-  plugin", enter its PyPI package name, and play the sound.
-- **Install a skill from GitHub** — pick "Install a skill (GitHub)" and enter
-  `owner/repo` or the full URL.
-- **Make the device say or do something** — pick "Say something" to make it
-  speak your text, or "Send a command" to make it act as if you had spoken
-  the text.
+Wi-Fi goes as two sounds, the name and then the password. Tick the open network
+box for a network with no password.
 
-## How it works
+## Sound settings
 
-Choose an action, fill in the fields it needs, and press **Play sound**. The
-browser turns your input into a short audio clip and plays it through your
-speaker. All of the encoding happens in your browser; the webui does not
-send anything over the network for this page.
+- **Volume** sets how loud the sound is.
+- **Near-silent (ultrasound)** uses a pitch that most people cannot hear. The
+  receiver needs a good microphone.
 
-Two settings change how the sound plays:
-
-- **Volume** — how loud the sound is.
-- **Near-silent (ultrasound)** — sends at a pitch most people cannot hear. It
-  needs a device with a good microphone to pick it up.
-
-Hold the sending device close to the receiving device's microphone, in a
-quiet room, and keep both still until the sound finishes.
-
-## Wi-Fi credentials
-
-Wi-Fi is sent as two sounds, one after the other: first the network name,
-then the password. The page plays them automatically in order. Check "This
-is an open network" if the network has no password; the page then sends an
-empty password.
-
-## Advanced actions
-
-Two actions are hidden under "Advanced" because they need you to already
-know the OVOS message bus:
-
-- **Trigger a bus message type** sends one bus message type with no data,
-  for example to trigger an action that needs no arguments.
-- **Send a bus message (JSON)** sends a complete, serialized bus message.
-  This is the general-purpose carrier: anything the bus can express can be
-  sent this way, including a full configuration update.
+The browser makes the sound. Hold the sending device close to the microphone of
+the receiver, in a quiet room.
 
 ## Security
 
-Anyone within earshot of the speaker can hear the sound, including other
-people's devices. Do not send anything over sound that you would not say
-out loud.
-
-A Wi-Fi password sent this way travels as sound, in the clear, to anyone
-listening. The password field is masked on screen, but the sound itself
-carries the password for anyone nearby to record and decode.
-
-The receiving device only acts on a decoded sound if its ggwave listener is
-turned on. A device with the listener off, or without the plugin installed,
-ignores the sound.
+Every microphone that is near enough hears the sound, also on other devices.
+The sound carries a Wi-Fi password in the clear, and anyone who records it can
+decode it. Do not send anything that you would not say out loud.
 
 ## If it doesn't work
 
-If the receiving device does not react, check that the ggwave plugin is
-installed and its listener is turned on. Try again in a quieter room, hold
-the devices closer together, and turn off "Near-silent (ultrasound)" if the
-receiving device's microphone is not good enough for it. For anything else,
-see [troubleshooting.md](troubleshooting.md).
+Check that the plugin is installed and its listener is on. Move the devices
+closer together and turn off the near-silent setting. See also
+[Troubleshooting](troubleshooting.md).
 
 ---
-[← Translate](translate.md) · [Home](README.md) · [Try it →](tryit.md)
+[← Settings](configuration.md) · [Home](index.md) · [Next →](apps.md)

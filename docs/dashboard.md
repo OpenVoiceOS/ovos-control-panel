@@ -1,115 +1,120 @@
 # Dashboard
 
-The dashboard answers one question: does this device work? Open it first when
-you are not sure something is running.
+<!-- agent-hint
+covers: the Dashboard page, its service cards and their states
+source: ovos_webui/health.py, ovos_webui/pages/dashboard/page.html, ovos_webui/static/app.js
+generated: no
+verify: python3 docs/check_examples.py
+see: troubleshooting.md
+-->
 
-![The dashboard, every service ready](img/dashboard-wide.png)
+The Dashboard shows whether the device works. Open it first when you are not
+sure that something runs.
+
+![The Dashboard with each service ready](img/dashboard-wide.png)
 
 ![The same page on a phone](img/dashboard-mobile.png)
 
 ## Common tasks
 
-- **Check the device is healthy** — open the dashboard. A green banner at the
-  top means the core services are up. A red one names what is wrong.
-- **Find out why a skill will not answer** — look for a card that is not
-  "ready" and follow "If something is down" below.
-- **Watch a service finish starting** — leave the page open; it keeps checking
-  and the chip changes from "starting" to "ready" on its own.
+- **Check that the device is healthy.** Open the Dashboard. A green box says
+  "Everything looks healthy." A red box says "Some parts need attention." and
+  gives the number of core services that did not answer.
+- **Find out why a skill does not answer.** Look for a card that does not show
+  "ready".
+- **Watch a service finish its start.** Press **Check again**. The page does not
+  check again on its own.
 
 ## What it shows
 
-The first card shows the message bus. Every OVOS service talks through the bus.
-When the bus does not answer, no other check can answer either. Start
-`ovos-messagebus` first.
+The first card shows the connection to the message bus. Each OpenVoiceOS service
+talks through the bus. When the bus is down, no other check can answer. Start
+the message bus first.
 
-Then there is one card for each service:
+Then the page shows one card for each service:
 
-| Card | Service | Message it answers |
+| Card | Service | Message |
 | --- | --- | --- |
-| Skills | ovos-core skill manager | `mycroft.skills.is_ready` |
-| Understanding | ovos-core intent service | `mycroft.intents.is_ready` |
-| Audio | ovos-audio | `mycroft.audio.is_ready` |
-| Media | ovos-media | `mycroft.media.is_ready` |
-| Listener | ovos-dinkum-listener | `mycroft.voice.is_ready` |
-| Screen | ovos-gui | `mycroft.gui_service.is_ready` |
-| Hardware controls (PHAL) | ovos-PHAL | `mycroft.PHAL.is_ready` |
+| Skills | `skills` | `mycroft.skills.is_ready` |
+| Intents | `intents` | `mycroft.intents.is_ready` |
+| Audio | `audio` | `mycroft.audio.is_ready` |
+| Media | `media` | `mycroft.media.is_ready` |
+| Listener | `voice` | `mycroft.voice.is_ready` |
+| GUI | `gui_service` | `mycroft.gui_service.is_ready` |
+| PHAL | `PHAL` | `mycroft.PHAL.is_ready` |
 
-## What each state means
+**Technical name** on a card shows its message.
+
+## The states
 
 | State | Meaning |
 | --- | --- |
-| ready | The service runs and has finished starting. |
-| starting | The service runs but is not ready yet. Wait and check again. |
-| not ready | The service answered but reports a problem. |
-| no answer | Nothing answered. The service is not running. |
-| off | The part is absent on this device, which is normal. Shown grey, not red. |
-| waiting | The message bus is down, so the service could not be asked. |
+| ready | The service runs and finished its start. |
+| starting | The service runs but is not ready. |
+| no answer | The service did not answer. |
+| not ready | The service answered that it is not alive. Only the English interface shows this text. Other languages show their text for "no answer". |
+| off | An optional part did not answer. The card is grey. |
+| waiting | The message bus is down, so the panel did not ask. |
 
-A device without a screen has no Screen service, and a device without
-hardware plugins has no Hardware controls (PHAL). Their cards show a grey
-"off" chip with a one-line explanation instead of a red alarm, and they
-never turn the summary banner red.
+Four parts are optional: Media, Listener, GUI and PHAL. A device without a
+screen has no GUI service. When an optional part does not answer, its card shows
+"off" with one line of explanation. A device that uses `ovos-simple-listener`
+shows "off" for the listener, because that service reports no status.
 
-`ovos-simple-listener` does not register a status handler at all, so a device
-that uses it instead of `ovos-dinkum-listener` shows the same neutral "off"
-chip for the listener even while it is listening. That is a limit of this
-page, not a fault on the device.
+Of the services, only Skills, Intents and Audio turn the box at the top red. The
+box is also red, with "Your device isn't responding.", when the message bus is
+down.
 
-When the bus itself is down, every service card shows a grey "waiting" chip
-and keeps its plain description: the red banner at the top already carries
-the one real alarm, and repeating it seven times would only add noise.
+A device can leave out a service on purpose, with `webui.absent_services`:
+
+```json
+{"webui": {"absent_services": ["audio"]}}
+```
+
+The panel then does not ask that service and does not count it. The page says
+"Not on this device, on purpose".
+
+## The other parts of the page
+
+- **Your setup** shows the wake word, the speech-to-text plugin, the voice and
+  the language. It shows only when the panel can read them, which needs an
+  access token.
+- When the device has no token, the page says so and links to the token step of
+  [Setup](setup.md).
 
 ## How the check works
 
-`ovos_utils.process_utils.ProcessStatus` gives every OVOS service two message
-handlers, `mycroft.<name>.is_alive` and `mycroft.<name>.is_ready`. The dashboard
-sends those messages and waits one second for the answer. It adds no new
-message type to the bus.
-
-All seven services are asked at the same time, so the whole check costs one
-second, not seven.
+The page sends `mycroft.<name>.is_alive` and then `mycroft.<name>.is_ready` to
+each service. It waits one second for each answer. It asks all the services at
+the same time.
 
 ## If something is down
 
-Read the log of the service:
+The page shows commands to read the log of a service and to start it again:
 
 ```bash
 journalctl --user -u ovos-skills -n 100
-```
-
-Start it again:
-
-```bash
 systemctl --user restart ovos-skills
 ```
 
-To see the messages themselves, use
-[ovos-busmon](https://github.com/OpenVoiceOS/ovos-busmon). The dashboard links
-to it on port 8005 of the same device, which is where ovos-busmon serves by
-default. It is a separate service: the link only works if it is installed and
-running, and by default it binds to loopback, so reaching it from another
-machine needs `BUSMON_HOST` set.
+The names of the units depend on how the device was installed. An ovos-installer
+install in a virtual environment names the skills service `ovos-core`.
+
+To see the messages on the bus, use
+[ovos-busmon](https://github.com/OpenVoiceOS/ovos-busmon). The Dashboard links to
+port 8005 of the same device. The link works only when ovos-busmon is installed
+and runs.
 
 ## What this page does not do
 
-The dashboard answers "is each part running?" — it does not measure how fast
-the device answers. There is no round-trip or model latency here; use a
-benchmarking tool for that.
-
-It also does not restart services or show service logs in the browser: the
-service never runs a shell command from a web request, by design (see
-[security.md](security.md)). The steps under "If something is down" show the
-`journalctl` and `systemctl` commands to run over SSH instead.
-
-The summary banner at the top reflects only the core services — skills, intents
-and audio. Media, the screen, the hardware layer (PHAL) and the listener can be
-legitimately absent on a given device, so their being quiet never turns the
-banner to "needs attention"; their own cards still show and explain the state.
+The Dashboard does not measure how fast the device answers. It does not restart
+services and it does not show logs. The panel does not run a shell command from
+a web request. The [Device](controls.md) page can restart the services when the
+system plugin is installed.
 
 ## If it doesn't work
 
-Still stuck after restarting a service and reading its log? See
-[troubleshooting.md](troubleshooting.md).
+See [Troubleshooting](troubleshooting.md).
 
 ---
-[Home](README.md) · [Setup →](setup.md)
+[← Set up this device](setup.md) · [Home](index.md) · [Next →](tryit.md)

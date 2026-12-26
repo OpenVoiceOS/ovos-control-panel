@@ -1,8 +1,15 @@
 # Try it
 
-The dashboard answers "is each part running?". This page answers "does it
-actually work?": type a sentence and it takes the exact path a spoken one
-would.
+<!-- agent-hint
+covers: the Try it page, its test sentence, the voice test and the live activity
+source: ovos_webui/pages/tryit/, ovos_webui/events.py
+generated: no
+verify: grep -q "recognizer_loop:wakeword" ovos_webui/events.py && grep -q "MAX_EVENTS = 100" ovos_webui/events.py
+see: intents.md, skills.md
+-->
+
+The Try it page sends a sentence to the device and shows what the device does
+with it. Use it to test a skill or a voice without the microphone.
 
 ![The Try it page](img/tryit-wide.png)
 
@@ -10,49 +17,49 @@ would.
 
 ## Common tasks
 
-- **Test a skill without talking out loud**: type a sentence, press ask, and
-  read the answer on the page.
-- **Hear a voice before you pick it in Settings**: use "Speak it out loud".
-- **Watch what the device hears while you talk to it**: use "Live activity"
-  and say the wake word near the device.
+- **Test a skill.** Type a sentence, press **Send it** and read the answer.
+- **Hear the voice.** Press **Speak it out loud**.
+- **See what the device hears.** Say the wake word near the device, reload the
+  page and read **Live activity**.
 
 ## Ask the device
 
-The sentence goes over the message bus as `recognizer_loop:utterance`, the
-same message the listener sends after it transcribes your speech. The page
-then reports:
+The sentence goes on the message bus as `recognizer_loop:utterance`. The
+listener sends the same message after it turns your speech into text. The page
+then shows:
 
-- which skill took the utterance (`mycroft.skill.handler.start`),
-- every sentence the device answered with (`speak`),
-- or that nothing matched (`complete_intent_failure`).
+- the skill that handled the sentence;
+- each sentence that the device said as an answer;
+- or that no skill knew what to do with it.
 
-The answer is also spoken out loud on the device, because a real `speak`
-message went out.
+The device also speaks the answer. The page waits eight seconds for it, and
+takes one test at a time.
 
 ## Hear the voice
 
-"Speak it out loud" sends a plain `speak` message. Use it to hear a voice
-before settling on it in Settings, or to check the speaker works at all.
+**Speak it out loud** sends a `speak` message. The sound comes out of the device,
+not out of your browser.
 
 ## Live activity
 
-The service keeps a small ring buffer of the voice traffic it sees: wake
-word, listening, what was heard, what was said. The page polls it, so you can
-say the wake word near the device and watch the exchange appear. The buffer
-holds the last 100 events as plain text. No audio is kept.
+The page shows the voice traffic that the panel kept: the wake word, the
+listening, what the device heard and what it said. It asks for more every two
+seconds, and stops after an answer with no events
+([issue #233](https://github.com/OpenVoiceOS/ovos-control-panel/issues/233)).
+Reload the page to see later events. **Pause updates** stops the list.
 
-## Security
+The panel keeps the last 100 events as text. It keeps no audio.
 
-Sending an utterance is running a command on the device, so both actions sit
-on the privileged router: they always need the access token, like the plugin
-installer, whatever address the service binds to. No new bus message type is
-introduced anywhere on this page.
+## This page needs a token
+
+A test sentence is a command to the device. Both buttons and the live feed need
+the access token, also on `127.0.0.1`. See [Security](security.md).
 
 ## If it doesn't work
 
-"complete_intent_failure" means no skill matched. Try rephrasing, or check
-the [Skills](skills.md) page for what the device can do. For anything
-else, see [troubleshooting.md](troubleshooting.md).
+"No skill knew what to do with that" means that no skill matched. Say it in a
+different way, or look at the [Skills](skills.md) page. See also
+[Troubleshooting](troubleshooting.md).
 
 ---
-[← Send over sound](send-over-sound.md) · [Home](README.md) · [Device controls →](controls.md)
+[← Dashboard](dashboard.md) · [Home](index.md) · [Next →](controls.md)

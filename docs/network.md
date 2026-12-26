@@ -1,22 +1,29 @@
 # Network
 
-Whether the device is online, the Wi-Fi networks near it, and joining,
-leaving or forgetting one.
+<!-- agent-hint
+covers: the ovos-control-panel-network extension and what it needs
+source: ovos_webui/pypi.py, ovos_webui/pages/
+generated: no
+verify: grep -q "ovos-control-panel-" ovos_webui/pypi.py
+see: plugins.md
+-->
 
-Not every OpenVoiceOS device needs Wi-Fi set up from a browser: one on a
-cable, in a container or in a browser does not. So the Network page is a
-panel extension of its own,
-[ovos-control-panel-network](https://github.com/andlo/ovos-control-panel-network),
-rather than part of the panel. Install it where the panel runs, and restart
-the panel:
+The Network page shows whether the device is online and lists the Wi-Fi networks
+near it. You can join, leave or forget a network. The page is not part of the
+panel. It is the
+[ovos-control-panel-network](https://github.com/andlo/ovos-control-panel-network)
+extension.
 
+Only prerelease versions of the extension exist. Install it in the environment
+of the panel, and restart the panel:
+
+```bash
+uv pip install --prerelease=allow ovos-control-panel-network
 ```
-pip install --pre ovos-control-panel-network
-```
 
-(`--pre`, as for the panel itself.) Wi-Fi needs
-`ovos-PHAL-plugin-network-manager` on the device, the internet check
-`ovos-PHAL-plugin-connectivity-events`. Its README says what the page does.
+Wi-Fi needs `ovos-PHAL-plugin-network-manager` on the device. The internet check
+needs `ovos-PHAL-plugin-connectivity-events`. See the README of the extension
+for its features.
 
 ---
-[← Apps](apps.md) · [Home](README.md) · [Servers →](servers.md)
+[← Sensors](sensors.md) · [Home](index.md) · [Next →](media.md)

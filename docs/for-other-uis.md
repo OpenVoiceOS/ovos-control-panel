@@ -1,30 +1,38 @@
 # For other user interfaces
 
-A `controlpanel.json` is data, not code, so any user interface can draw it:
-Home Assistant, a phone app, a text screen. The page a skill or plugin
-describes once then works in all of them. This page says how. The format
-itself is in the [reference](controlpanel-json.md).
+<!-- agent-hint
+covers: how another user interface draws a controlpanel.json, through the panel API or straight from the bus
+source: ovos_webui/described.py, ovos_webui/service.py
+generated: no
+verify: grep -q "@r.api.post(\"/query\")" ovos_webui/described.py && grep -q "@r.privileged.post(\"/form\")" ovos_webui/described.py && grep -q "@r.api.get(\"/provider\")" ovos_webui/described.py && grep -q "@r.privileged.post(\"/module/test\")" ovos_webui/described.py
+see: controlpanel-json.md, security.md
+-->
+
+A `controlpanel.json` is data, not code, so a different user interface can draw
+it: Home Assistant, a phone app or a text screen. The format is in the
+[reference](controlpanel-json.md).
 
 There are two ways in:
 
-- **Through the panel.** The panel has found, checked and translated the page
-  already; you draw it and send through the panel's API. This is the simple
-  way when the panel runs on the device.
-- **Straight from the package and the bus.** You read the file yourself and
-  talk to the skill over the message bus. Then you take on the checks the
-  panel does.
+- **Through the panel.** The panel finds, checks and translates the page. You
+  draw it and send through the API of the panel. This is the simple way when the
+  panel runs on the device.
+- **Straight from the package and the bus.** You read the file yourself and talk
+  to the skill over the message bus. Then you make the checks that the panel
+  makes.
 
 ## Through the panel
 
-Sign in as the panel's own pages do: with the access token as
-`Authorization: Bearer <token>`. Reads need it when a token is set; changes
-always need it.
+Send the access token as `Authorization: Bearer <token>`. When a token is set,
+each request needs it, and the panel answers `401` without it. A `POST` with no
+`Authorization` header and no header that shows its origin gets `403`. A route
+marked **token** answers `403` when the device has no token.
 
 ### The pages
 
-`GET /api/pages` lists the pages in the menu: `id`, `path`, `title`,
-`group`, the `package` and `version` it comes from, and `described`: true for
-a page made from a `controlpanel.json`, the ones you can draw yourself.
+`GET /api/pages` lists the pages of the menu: `id`, `path`, `title`, `group`,
+`package`, `version` and `described`. A `described` page comes from a
+`controlpanel.json`, and you can draw it.
 
 `GET /api/cp/<id>/page?lang=da` gives the page as the panel checked it:
 
@@ -44,41 +52,51 @@ a page made from a `controlpanel.json`, the ones you can draw yourself.
 }
 ```
 
-Every part you can act on has a `ref`. A label is `{"key"}`: look it up in
-`strings` (the package's own, in that language over English), then in
-`page.en`, then in the panel's common words (`common.play`). Labels are not
-filled in for you, because a label can hold values from an answer: see
-[Templates](controlpanel-json.md#templates).
+Each part that you can act on has a `ref`. A label is `{"key"}`. Look it up in
+`strings`, then in `page.en`, then in the common words of the panel
+(`common.play`). The panel does not fill in labels, because a label can hold
+values from an answer. See [Templates](controlpanel-json.md#templates).
 
 ### Asking and acting
 
-Every described page answers on the same routes, with its id in the path. An
-id that is no page, or a page turned off in `webui.pages.disabled`, answers
-404.
+Each described page answers on the same routes, with its id in the path. An
+unknown page, or a page turned off in `webui.pages.disabled`, answers `404`.
 
 | Request | Body | Does |
 | --- | --- | --- |
-| `POST /api/cp/<id>/query` | `{"ref": "b1", "params": {"period": "week"}}` | Asks a status's or a list's `query`, and returns the answer. `params` are the page's `choice` values. A list that listens returns `{"items": [...]}`. |
-| `POST /api/cp/<id>/act` | `{"ref": "b1.a0", "key": "<the row's key>"}` | Sends an action, or a rename with `"value"`. Needs the token. Returns the answer, or `{}` for one that gets none. |
-| `POST /api/cp/<id>/act-open` | the same | An action marked `"privileged": false`. |
-| `GET /api/cp/<id>/download?ref=b1.a1&key=...` | | A download; `download-locked` for one that needs the token. |
-| `POST /api/cp/<id>/options` | `{"ref": "b3.form", "field": "voice"}` | A select's `options_from`. |
-| `GET /api/cp/<id>/voices?ref=...&field=...&lang=da` | | A select's `voices`: the plugin's voices for a language. |
-| `GET /api/cp/<id>/form?ref=b3.form` | | A form's values: from `mycroft.conf`, `settings.json` or the skill. A password comes as `{"set": true}`, never its value. |
-| `POST /api/cp/<id>/form` | `{"ref": "b3.form", "values": {...}}` | Saves a form, after checking each value. Needs the token. |
-| `POST /api/cp/<id>/upload` | multipart: `ref`, `file`, the field | An upload. Needs the token. |
-| `GET /api/cp/<id>/module?ref=b2.module` | | A `module` block: whether the plugin is in use or the fallback. |
-| `POST /api/cp/<id>/module` | `{"ref": ..., "as": "module" or "fallback_module"}` | Makes it so. Needs the token. |
-| `POST /api/cp/<id>/module/test` | `{"ref": ..., "text": "...", "lang": "da"}` | Speaks the sentence, when the plugin is the voice in use. |
+| `POST /api/cp/<id>/query` | `{"ref": "b1", "params": {"period": "week"}}` | Asks the `query` of a status, a list or a job. `params` are the values of the `choice` blocks. A list that listens returns `{"items": [...]}`. |
+| `POST /api/cp/<id>/act` (token) | `{"ref": "b1.a0", "key": "<row key>"}` | Sends an action, or a rename with `"value"`. |
+| `POST /api/cp/<id>/act-open` | the same | Sends an action marked `"privileged": false`. |
+| `GET /api/cp/<id>/download?ref=b1.a1&key=...` | | A download. `download-locked` needs the token. |
+| `POST /api/cp/<id>/options` | `{"ref": "b3.form", "field": "voice"}` | The `options_from` of a select. |
+| `GET /api/cp/<id>/voices?ref=...&field=...&lang=da` | | The voices of a plugin for a language. |
+| `GET /api/cp/<id>/form?ref=b3.form` | | The values of a form. A password comes as `{"set": true}`. |
+| `POST /api/cp/<id>/form` (token) | `{"ref": "b3.form", "values": {...}}` | Saves a form after it checks each value. |
+| `POST /api/cp/<id>/upload` (token) | multipart: `ref`, `file` and the field | An upload. |
+| `GET /api/cp/<id>/module?ref=b2.module` | | Whether the plugin of a `module` block is in use. |
+| `POST /api/cp/<id>/module` (token) | `{"ref": ..., "as": "module"}` or `"fallback_module"` | Selects the plugin. |
+| `POST /api/cp/<id>/module/test` (token) | `{"ref": ..., "text": "...", "lang": "da"}` | Speaks a sentence with the voice in use. |
+| `GET /api/cp/<id>/provider?ref=...` | | Whether a media provider is on. |
+| `POST /api/cp/<id>/provider` (token) | `{"ref": ..., "enabled": true}` | Turns a media provider on or off. |
 
-An error is an HTTP status with `{"detail": ...}`: `400` for a value the
-file does not allow, `403` without the token, `504` when the skill did not
-answer, and the skill's own `{"error": ...}` as `400` with its text or label.
+A `ww` module takes `"as": "wake_word"` and the `"word"`.
+`module/test` answers `409` when the plugin is not the voice in use.
+
+An error is an HTTP status with `{"detail": ...}`. `400` means a value that the
+file does not allow, or the `error` of the skill. `401` means that the token is
+missing or wrong. `403` means one of these:
+
+- the device has no token;
+- a `POST` did not show where it comes from (see
+  [Requests from other sites](security.md#requests-from-other-sites));
+- a part that needs the token went to `act-open` or `download`.
+
+`504` means that the skill did not answer.
 
 ### The Setup guide
 
-`GET /api/setup/guide` gives the steps of the device's Setup guide, as the
-distribution chose them ([webui.setup](setup.md#a-distributions-own-guide)):
+`GET /api/setup/guide` gives the steps of the Setup guide, as the distribution
+chose them ([webui.setup](setup.md#a-distributions-own-guide)):
 
 ```json
 {"custom": true, "intro": {"key": "house.setup.intro", "label": "..."},
@@ -89,70 +107,74 @@ distribution chose them ([webui.setup](setup.md#a-distributions-own-guide)):
  "problems": []}
 ```
 
-A step with a `page` is a described page: draw its blocks as above, and ask
-and act on them under `/api/cp/<id>/`. The other ids are the panel's own steps
-(`token`, `language`, `voice`, `speak`, `tryit`, `wake`); draw your own for
-those you have, and skip the rest. `custom` is false when the device has no
-guide of its own.
+A step with a `page` is a described page. Draw its blocks as above, and ask and
+act under `/api/cp/<id>/`. The other ids are steps of the panel (`token`,
+`language`, `voice`, `speak`, `tryit`, `wake`). Draw your own for those, and
+skip the rest. `custom` is false when the device has no guide of its own.
 
 ### A skill's settings
 
-A skill with only a `settingsmeta.json` has no page, but its settings form is
-there too: `GET /api/skills/<skill id>?lang=da` returns it as `form`, with the
-texts in that language. See
+A skill with only a `settingsmeta.json` also has its form in the API.
+`GET /api/skills/<skill id>?lang=da` returns it as `form`, with the texts in that
+language. See
 [Settings in your language](skills.md#settings-in-your-language).
 
 ## Straight from the package and the bus
 
 ### Finding the files
 
-The file is `controlpanel.json` at the root of an installed package's code,
-with `locale/<lang>/controlpanel.json` beside it: see
+The file is `controlpanel.json` at the root of the code of an installed package,
+with `locale/<lang>/controlpanel.json` beside it. See
 [Where the files go](controlpanel-json.md#where-the-files-go). Look in the
-packages that are skills or plugins; do not import them to find it. Pages the
-panel brings for packages without one are in the panel's
-`ovos_webui/bundled/<package>/`, each with the versions it is for in `for`.
-A package with more than one page names the others in `pages`: files beside
-`controlpanel.json`, as `controlpanel-guardian.json`, each a page of its own
-(see [More than one page](controlpanel-json.md#more-than-one-page)).
+packages that are skills or plugins, and do not import them to find the file.
 
-Draw a version of the format you know (`"controlpanel": 1`), and draw a block
-you do not know as "needs a newer version", as the panel does.
+The pages that the panel brings are in `ovos_webui/bundled/<package>/`, with the
+versions that they are for in `for`. A package with more than one page names the
+others in `pages` (see
+[More than one page](controlpanel-json.md#more-than-one-page)).
+
+Draw the format version that you know (`"controlpanel": 1`). Show an unknown
+block as "needs a newer version".
 
 ### Talking to the skill
 
-Each part's message is in the file. Send it on the bus and wait for the
-answer, the type with `.response` on the end (`message.response()`), for up to
-ten seconds:
+Each part names its message in the file. Send it on the bus and wait up to ten
+seconds for the answer, the type with `.response` (`message.response()`).
 
 | Part | Send | Data |
 | --- | --- | --- |
-| status, list | `query` | the page's choice values |
-| list that listens | nothing: listen to the `listen` messages, keep the latest per `key` | |
-| action | `send` | the action's `data`, the row's `key` field, the choice values |
-| action marked `"answer": false` | `send`, and do not wait | the same |
-| download | `download` | the row's key; the answer's `file.data` field is base64 |
-| rename | `rename.send` | the row's key and the new text in `rename.field` |
-| form saving with `send` | `save.send` | the values; `query` reads them |
-| upload | `send`, once per 512 KB part | `upload`, `name`, `part`, `parts`, `data`, the field |
+| status, list | `query` | the choice values |
+| list that listens | nothing: listen to the `listen` messages and keep the latest per `key` | |
+| action | `send` | the `data` of the action, the row `key` field and the choice values |
+| action with `"answer": false` | `send`, without a wait | the same |
+| download | `download` | the row key. The `file.data` field of the answer is base64. |
+| rename | `rename.send` | the row key and the new text in `rename.field` |
+| form that saves with `send` | `save.send` | the values. `query` reads them. |
+| upload | `send`, once per 512 KB part | `upload`, `name`, `part`, `parts`, `data` and the field |
 
-A form that saves in `config` or `settings` does not go to the skill: write
-the values yourself in the plugin's section of the user's `mycroft.conf`
-(then send `save.reload` with `{"config": <the section>}`), or in the skill's
-`settings.json`. A `module` block is yours to draw: it reads and writes
-`tts.module` / `stt.module` and their fallbacks.
+A form that saves in `config` or `settings` does not go to the skill. Write the
+values yourself in the section of the plugin in the user `mycroft.conf`, then
+send `save.reload` with `{"config": <section>}`. Or write them in the
+`settings.json` of the skill. A `module` block reads and writes `tts.module` or
+`stt.module` and its fallback. A block of the kind `ww` reads `hotwords`, and
+reads and writes `listener.wake_word`.
 
 ### The checks you take on
 
-The panel is what keeps a page to its word. Without it, do the same:
+The panel holds a page to its word. Without the panel, do the same:
 
-- send only messages under the page's `bus` prefix, never under a reserved
-  one, and for a page the panel brings, only its `messages`;
-- send only the data the file declares, each value checked against its field;
-- write a form only in the package's own place;
-- ask before a destructive action;
+- send only messages under the `bus` prefix of the page, never under a reserved
+  one. A page that the panel brings can also name exact `messages`, under any
+  prefix. Send those too. When such a page has no `bus`, send only those;
+- send only the data that the file declares, each value checked against its
+  field;
+- write a form only in the place of the package;
+- ask before an action that destroys something;
 - show what a skill answers as text, never as HTML;
 - keep changes behind your own sign in.
 
-The [JSON Schema](controlpanel.schema.json) checks the shape of a file; the
-rules above are what the panel adds on top.
+The [JSON Schema](controlpanel.schema.json) checks the shape of a file. The
+rules above are what the panel adds.
+
+---
+[← Pages](pages.md) · [Home](index.md)

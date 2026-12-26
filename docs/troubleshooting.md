@@ -1,78 +1,61 @@
 # Troubleshooting
 
-The common problems a first-time device owner hits, and how to fix them. If
-you have not been through the first-run steps yet, start with
-[Getting started](getting-started.md) instead — most of this goes away once
-that is done in order.
+<!-- agent-hint
+covers: the common problems of a new device and their fixes
+source: ovos_webui/pages/, ovos_webui/installer.py, ovos_webui/health.py
+generated: no
+verify: grep -q "ovos.pip.install" ovos_webui/installer.py
+see: getting-started.md, security.md, plugins.md
+-->
 
-## "The device isn't responding" / a service says "no answer"
+Each heading names a symptom. New to the panel? Do
+[Getting started](getting-started.md) first.
 
-**Symptom:** The Dashboard shows a red or grey card, or says "no answer."
+## A service says "no answer"
 
 ![The dashboard with a service down](img/dashboard-degraded.png)
 
-**Cause:** That service is not running, or the message bus itself is down. If
-the bus card itself shows "no answer," nothing else can be checked either —
-every OVOS service talks through the bus.
+The service is not running, or the message bus is down. When the bus card says
+"System connection: not running.", start the bus first. All OpenVoiceOS
+services talk through it.
 
-**Fix:** Start the message bus first, then the affected service:
+On an `ovos-installer` virtualenv install, the units are often:
 
 ```bash
 systemctl --user restart ovos-messagebus
-systemctl --user restart ovos-skills
+systemctl --user restart ovos-core
 ```
 
-Wait a few seconds and reload the Dashboard. A grey "off" card is normal for
-a part your device does not have, like a screen — that is not a problem.
+The names depend on how the device was installed. Then reload the
+[Dashboard](dashboard.md). A grey "off" card is normal for a part that your
+device does not have, such as a screen.
 
-## "A valid token is needed" / I can't do anything
+## A valid token is needed
 
-**Symptom:** Every action fails with a message about a token, or a red banner
-says no token is set.
+Installs, test questions and device controls always need a token, also on
+`127.0.0.1`. Set one on step 1 of **Setup** or on the **Control panel** page.
+See [Security](security.md#the-token).
 
-**Cause:** This is the most common wall. Installing plugins, sending a test
-question, and using the device controls always need a token, even if the
-page itself is open on `127.0.0.1`.
+## A plugin is installed but nothing changes
 
-**Fix:** Go to **Setup** or **Settings → Access token** and set one. See
-[Getting started](getting-started.md) step 2.
+A plugin loads when the service that uses it restarts. Restart the services on
+the [Device](controls.md) page, which needs `ovos-PHAL-plugin-system`, or from a
+terminal. Where services run in separate containers, restart the container of
+that service. A new skill needs no restart: the skills service looks for new
+skills about every 30 seconds.
 
-## I installed a plugin but nothing changed
+## "Sent" but no sound
 
-**Symptom:** A plugin shows as installed, but the device still behaves as
-before.
+The device can have no text-to-speech plugin that works. For example, the plugin
+that `tts.module` names is not installed. An install does not select a plugin.
+Add a voice on the [Plugins](plugins.md) page. Select it on the
+[Voice and language](voice-settings.md) page and restart the services. See
+[Getting started](getting-started.md).
 
-**Cause:** A new plugin only loads when the service that uses it restarts.
+## The sign in refuses the token
 
-**Fix:** Go to the **Device** page and restart the voice services, or reboot.
-The page restarts them together — it has no per-service button — so on a device
-where services are split across containers, restart the container that owns the
-service yourself. The plugin is installed into that container, not into the
-panel's own environment.
-
-A skill is the exception: the skills service rescans about every thirty
-seconds and loads a newly installed skill on its own.
-
-## "Sent. Listen to the device" but I hear nothing
-
-**Symptom:** On the Try it page, the answer text appears but no sound comes
-out of the device.
-
-**Cause:** No text-to-speech plugin (a voice) is installed yet.
-
-**Fix:** Go to **Plugins**, install a voice for your language, then restart the
-voice services from the **Device** page. See
-[Getting started](getting-started.md) step 4.
-
-## I can't sign in
-
-**Symptom:** The sign in page rejects the token you type.
-
-**Cause:** The token is wrong, or you are looking at an old one.
-
-**Fix:** The current token is whatever you set in `mycroft.conf` under
-`webui.access_token`, or whatever you passed with `--token` when the service
-started. If you forgot it, set a new one from a shell on the device:
+The token is the value of `webui.access_token` in `mycroft.conf`, or the value
+that you gave with `--token`. If you lost it, set a new one on the device:
 
 ```json
 {"webui": {"access_token": "a new long random string"}}
@@ -80,35 +63,21 @@ started. If you forgot it, set a new one from a shell on the device:
 
 Then restart `ovos-control-panel`.
 
-## Installing does nothing / says no device
+## An install fails with 503
 
-**Symptom:** Pressing **Install** on the Plugins page fails, often with an
-error mentioning "503."
+The panel asks the installer service of the device over the message bus. Check
+that `ovos-core`, or the service that owns the environment, runs and is on the
+bus. Check that `skills.installer.allow_pip` is on.
 
-**Cause:** The web-ui never installs a plugin itself. It asks the device's
-installer service to do it, over the message bus. If no service is connected
-to answer that request, or that service's `allow_pip` setting is off, there
-is nothing to install into.
+## A control is missing on the Device page
 
-**Fix:** Make sure `ovos-core` (or the relevant split service) is running and
-connected to the bus, and that pip installs are allowed in its configuration.
-Then try the install again.
-
-## Volume or Wi-Fi controls are greyed out
-
-**Symptom:** On **Device controls**, the volume slider or another control is
-disabled.
+A companion plugin gives the volume and the power controls. For example, the
+volume needs `ovos-PHAL-plugin-alsa`. The page names the missing plugin and
+offers to install it. The microphone mute needs no plugin, only a listener that
+runs. The Wi-Fi controls are in the [Network](network.md) extension, not on this
+page. The Wi-Fi plugin needs the admin service, `ovos_PHAL_admin`.
 
 ![Device controls](img/controls-wide.png)
 
-**Cause:** That control is carried by a companion PHAL plugin — for example,
-volume needs an audio plugin such as `ovos-PHAL-plugin-alsa`. If it is not
-installed, the page has nothing to talk to.
-
-**Fix:** The Device controls page tells you which plugin is missing and
-offers to install it. Press install, then restart the relevant service. Some
-controls also need the admin service (the `ovos_PHAL_admin` process from the `ovos-PHAL` package). The page labels
-those.
-
 ---
-[Home](README.md)
+[← Constraints](constraints.md) · [Home](index.md) · [Next →](guide-pages.md)

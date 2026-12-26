@@ -1,60 +1,60 @@
 # Translate a skill
 
-This page changes what a skill says and hears, into your language. Use it
-when a skill does not speak your language yet, or gets it wrong. Your words
-are saved beside the skill, not inside it, so a skill update cannot lose them.
+<!-- agent-hint
+covers: the Translate a skill page and where the translated files are saved
+source: ovos_webui/translate.py, ovos_webui/pages/translate/
+generated: no
+verify: grep -q "TRANSLATABLE_SUFFIXES" ovos_webui/translate.py && grep -q "MAX_LINES = 500" ovos_webui/translate.py
+see: skills.md
+-->
+
+This page changes what a skill says and hears, in your language. Use it when a
+skill does not speak your language, or says something wrong.
 
 ![The Translate page](img/translate-wide.png)
 
 ![The same page on a phone](img/translate-mobile.png)
 
-## Common tasks
-
-- **Add a language a skill does not ship**: follow the steps below and pick
-  your language for "Translate into".
-- **Fix a wrong or awkward line**: pick the same skill and language, edit the
-  line, and save.
-
 ## How it works
 
-A skill ships its words, the things it says and the phrases it listens for,
-in files, one set per language. This page lets you write your own set for a
-language the skill does not ship, or improve one it does. Your set is stored in
-the device's own data directory and is read before the skill's own files, so it
-wins without touching the installed skill.
+A skill keeps its words and phrases in files, one set for each language. This
+page writes your own set in the data directory of the device:
 
-Restart the OVOS services after saving. A skill reads its words when it loads
-and keeps them, so nothing changes until it loads again.
+```
+<XDG data>/<base>/resources/<skill id>/<lang>/<file>
+```
 
-One limitation to know about, for now. The phrases a skill listens for (`.voc`,
-`.intent`) are read from your set. The words it says out loud come from its
-`.dialog` files, and those are not read from your set yet — see
-[ovos-workshop#556](https://github.com/OpenVoiceOS/ovos-workshop/issues/556) for
-where that stands. Your words are saved either way and start working once it is
-fixed.
+The installed skill does not change, so an update of the skill does not remove
+your words. A skill reads its files when it loads, so restart the OpenVoiceOS
+services after you save.
+
+A skill reads your phrase files, such as `.voc` and `.intent`. A skill reads your
+`.dialog` files, which hold what it says, only with `ovos-workshop` 9.5.3a1 or
+newer, a prerelease. The stable `ovos-workshop` 8.0.0 does not read them.
 
 ## Steps
 
-1. **Skill**: choose the skill to translate. If the list is empty, no skill is
-   installed on the device yet.
-2. **Translate from**: the language to start from, usually the one the skill
-   ships in.
-3. **Translate into**: the language code to write, for example `pt-pt`.
-4. **File**: the resource file to work on.
+1. **Skill**: choose the skill.
+2. **Translate from**: the language to start from.
+3. **Translate into**: the language code to write, such as `pt-pt`.
+4. **File**: the file to work on. The page edits `.dialog`, `.intent`, `.voc`,
+   `.word`, `.list`, `.value` and `.template` files of at most 500 lines.
 
-You then see the original lines beside your own. Fill in yours and save.
+The page shows the original lines beside yours. Fill in your lines. Press
+**Accept** on each line that you fill in, and then save. The page saves your text
+only for the accepted lines. It writes the original text for each other line.
+**Delete my translation** removes your file.
 
-## Machine help
+## A first draft
 
-If a translate plugin is installed, the page can fill in a first draft for you.
-A machine draft is marked as a draft until you accept it, so an automatic
-translation is never mistaken for one a person checked.
+With a translation plugin installed, **Draft with a translation plugin** fills
+in a first version. A drafted line is marked **draft**. Read it, fix it and press
+**Accept**.
 
 ## If it doesn't work
 
-If the skill list is empty, install a skill first from the
-[Skills](skills.md) page. For anything else, see
-[troubleshooting.md](troubleshooting.md).
+When no skill is in the list, install a skill from the [Skills](skills.md) page.
+See also [Troubleshooting](troubleshooting.md).
 
 ---
-[← Personas](personas.md) · [Home](README.md) · [Send over sound →](send-over-sound.md)
+[← Servers](servers.md) · [Home](index.md) · [Next →](intents.md)
