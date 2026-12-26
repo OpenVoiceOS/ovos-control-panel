@@ -23,8 +23,10 @@ with its listener on. The listener is off by default. The sound format is
 
 Turn the listener on in one of these ways:
 
-- **By voice:** say "enable ggwave", or "disable ggwave" to turn it off. This
-  needs the `ovos-skill-ggwave` skill.
+- **By voice:** say "enable ggwave". This needs the `ovos-skill-ggwave` skill.
+  The sentence "disable ggwave" does not turn the listener off
+  ([issue #97](https://github.com/OpenVoiceOS/ovos-skill-ggwave/issues/97)).
+  Press **Stop listening** on this page instead.
 - **On this page:** press **Start listening** or **Stop listening** under
   **Device listening**. These buttons act on the device that runs the panel, and
   need the access token.

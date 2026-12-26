@@ -63,7 +63,8 @@ The sign in sends the token in the body of a POST. The reply sets an `HttpOnly`,
 session id, not the token. The panel keeps a hash of it in
 `.ovos-webui-sessions.json` beside `mycroft.conf`.
 
-- **Log out** ends the session on the device.
+- `POST /api/logout` ends the session on the device. The pages have no button
+  for it.
 - A change of the token ends every other session.
 - A session ends after 30 days. It survives a restart of the panel.
 
