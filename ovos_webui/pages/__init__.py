@@ -960,7 +960,7 @@ KIND_ICONS = {"skill": "skill", "phal": "phal", "tts": "tts", "stt": "stt",
               "media": "media", "media_provider": "media", "translate": "language",
               "lang_detect": "language", "persona": "persona", "home": "home",
               "calendar": "calendar", "microphone": "stt", "panel_page": "panel_page",
-              "adventure": "skill"}
+              "adventure": "skill", "tv_provider": "skill"}
 
 
 def menu_icon(package: str) -> str:

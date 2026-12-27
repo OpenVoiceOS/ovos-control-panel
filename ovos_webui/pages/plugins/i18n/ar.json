@@ -35,6 +35,7 @@
  "plugins.kind.calendar": "مصدر تقويم",
  "plugins.kind.microphone": "ميكروفون",
  "plugins.kind.adventure": "مغامرة (لمهارة المغامرات)",
+ "plugins.kind.tv_provider": "قنوات تلفزيونية (لمهارة التلفزيون)",
  "plugins.kind.panel_page": "صفحة للوحة التحكم",
  "plugins.kind.skill": "مهارة",
  "plugins.updates.title": "التحديثات",

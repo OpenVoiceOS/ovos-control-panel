@@ -35,6 +35,7 @@
  "plugins.kind.calendar": "Calendar source",
  "plugins.kind.microphone": "Microphone",
  "plugins.kind.adventure": "Adventure (for the adventures skill)",
+ "plugins.kind.tv_provider": "TV channels (for the TV skill)",
  "plugins.kind.panel_page": "Control panel page",
  "plugins.kind.skill": "Skill",
  "plugins.updates.title": "Updates",
