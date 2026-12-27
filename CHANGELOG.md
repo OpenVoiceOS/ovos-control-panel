@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a122](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a122) (2026-12-27)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a121...0.0.1a122)
+
+**Merged pull requests:**
+
+- fix: keep the Try it live feed polling after an empty answer [\#235](https://github.com/OpenVoiceOS/ovos-control-panel/pull/235) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a121](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a121) (2026-12-26)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a120...0.0.1a121)
@@ -533,7 +541,6 @@
 **Merged pull requests:**
 
 - fix: clearer page texts, and links to the new technical manual [\#119](https://github.com/OpenVoiceOS/ovos-control-panel/pull/119) ([andlo](https://github.com/andlo))
-- refactor: give every page a group, a level and a requirement in NAV [\#118](https://github.com/OpenVoiceOS/ovos-control-panel/pull/118) ([andlo](https://github.com/andlo))
 
 ## [0.0.1a56](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a56) (2026-11-19)
 
