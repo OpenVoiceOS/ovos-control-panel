@@ -135,6 +135,9 @@ OvosWebUI.ready(function () {
     if (!running || inFlight) { return; }
     inFlight = true;
     api("/api/events?since=" + last).then(function (r) {
+      // Clear the flag first: an answer with no events returns early below,
+      // and a flag left set would stop the feed for good (#233).
+      inFlight = false;
       last = r.next;
       if (!r.events.length) { return; }
       el("events-empty").hidden = true;
@@ -149,7 +152,6 @@ OvosWebUI.ready(function () {
         list.appendChild(li);
       });
       while (list.children.length > 40) { list.removeChild(list.children[1]); }
-      inFlight = false;
     }).catch(function (e) {
       // On a device with a token, this page needs you signed in with it.
       // Say so once instead of leaving the feed silently empty.

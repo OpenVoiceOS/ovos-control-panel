@@ -991,3 +991,31 @@ def test_the_plugins_page_is_described(signed_in_page):
     assert any("Release channel" in h for h in headings), headings
     page.goto(f"{url}/plugins-all")
     page.wait_for_selector("#recommended")
+
+
+def test_the_live_feed_keeps_asking_after_an_answer_with_no_events(signed_in_page):
+    """A quiet device answers the first polls with no events, and the feed
+    must still show what happens after that (#233). The early return for an
+    empty answer used to skip clearing the in-flight flag, so every later
+    poll returned at once and the list never moved again."""
+    page, url = signed_in_page
+    asked = []
+
+    def events(route):
+        asked.append(route.request.url)
+        if len(asked) < 3:
+            body = {"events": [], "next": 0}
+        else:
+            body = {"events": [{"event": "wakeword", "time": time.time(),
+                                "detail": ""}], "next": 1}
+        route.fulfill(status=200, content_type="application/json",
+                      body=json.dumps(body))
+
+    page.route("**/api/events*", events)
+    try:
+        page.goto(f"{url}/tryit")
+        # A locator, not wait_for_function: the panel's CSP has no unsafe-eval.
+        page.locator("#events li:not(#events-empty)").first.wait_for(timeout=10000)
+        assert len(asked) >= 3, asked
+    finally:
+        page.unroute("**/api/events*")
