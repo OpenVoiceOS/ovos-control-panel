@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a123](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a123) (2026-12-27)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a122...0.0.1a123)
+
+**Merged pull requests:**
+
+- feat: know ovos-tv-provider-\* as TV channels for ovos-skill-tv [\#236](https://github.com/OpenVoiceOS/ovos-control-panel/pull/236) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a122](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a122) (2026-12-27)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a121...0.0.1a122)
@@ -537,10 +545,6 @@
 ## [0.0.1a57](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a57) (2026-11-19)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a56...0.0.1a57)
-
-**Merged pull requests:**
-
-- fix: clearer page texts, and links to the new technical manual [\#119](https://github.com/OpenVoiceOS/ovos-control-panel/pull/119) ([andlo](https://github.com/andlo))
 
 ## [0.0.1a56](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a56) (2026-11-19)
 
