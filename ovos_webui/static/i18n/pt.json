@@ -240,6 +240,8 @@
  "common.lock.wrong": "Essa frase-passe não abre este ficheiro.",
  "common.lock.open": "Abrir",
  "common.job.details": "O que fez",
+ "common.installing": "A instalar …",
+ "common.install": "Instalar",
  "job.install.running": "A instalar {package} …",
  "job.install.done": "{package} está instalado.",
  "job.install.failed": "Não foi possível instalar {package}.",

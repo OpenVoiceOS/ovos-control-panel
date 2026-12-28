@@ -36,6 +36,7 @@
  "plugins.kind.microphone": "Mikrofon",
  "plugins.kind.adventure": "Eventyr (til eventyr-skillen)",
  "plugins.kind.tv_provider": "Tv-kanaler (til tv-skillen)",
+ "plugins.kind.radio_provider": "Radiostationer",
  "plugins.kind.panel_page": "Side til kontrolpanelet",
  "plugins.kind.skill": "Skill",
  "plugins.updates.title": "Opdateringer",

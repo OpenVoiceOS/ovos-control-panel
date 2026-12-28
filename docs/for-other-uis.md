@@ -67,6 +67,7 @@ unknown page, or a page turned off in `webui.pages.disabled`, answers `404`.
 | `POST /api/cp/<id>/query` | `{"ref": "b1", "params": {"period": "week"}}` | Asks the `query` of a status, a list or a job. `params` are the values of the `choice` blocks. A list that listens returns `{"items": [...]}`. |
 | `POST /api/cp/<id>/act` (token) | `{"ref": "b1.a0", "key": "<row key>"}` | Sends an action, or a rename with `"value"`. |
 | `POST /api/cp/<id>/act-open` | the same | Sends an action marked `"privileged": false`. |
+| `POST /api/cp/<id>/act-install` | the same | Installs a package: an action with `"install": true`, which only a list made from a `packages` block has. The answer is a job's (`state`, `text`). |
 | `GET /api/cp/<id>/download?ref=b1.a1&key=...` | | A download. `download-locked` needs the token. |
 | `POST /api/cp/<id>/options` | `{"ref": "b3.form", "field": "voice"}` | The `options_from` of a select. |
 | `GET /api/cp/<id>/voices?ref=...&field=...&lang=da` | | The voices of a plugin for a language. |

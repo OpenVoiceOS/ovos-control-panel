@@ -240,6 +240,8 @@
  "common.lock.wrong": "Den adgangssætning åbner ikke filen.",
  "common.lock.open": "Åbn",
  "common.job.details": "Hvad den gjorde",
+ "common.installing": "Installerer …",
+ "common.install": "Installer",
  "job.install.running": "Installerer {package} …",
  "job.install.done": "{package} er installeret.",
  "job.install.failed": "{package} kunne ikke installeres.",

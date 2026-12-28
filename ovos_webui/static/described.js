@@ -158,7 +158,7 @@
       // editor on another port): the window is opened now, on the tap, so no
       // popup blocker stops it, and goes there once the answer comes
       var win = action.open ? window.open("", "_blank") : null;
-      post(action.privileged ? "/act" : "/act-open", {ref: action.ref, key: key, params: params})
+      post(action.install ? "/act-install" : action.privileged ? "/act" : "/act-open", {ref: action.ref, key: key, params: params})
         .then(function (r) {
           if (action.open) {
             var url = get(r, action.open);

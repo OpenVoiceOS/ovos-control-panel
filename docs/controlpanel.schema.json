@@ -1174,7 +1174,57 @@
      "then": {
       "$ref": "#/$defs/block_job"
      }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "packages"
+       }
+      }
+     },
+     "then": {
+      "$ref": "#/$defs/block_packages"
+     }
     }
+   ]
+  },
+  "block_packages": {
+   "description": "Packages that go well with this one, each with a button that installs it with the panel's installer. The query answers {items: [{package, name, text}]}: those to offer now.",
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string"
+    },
+    "heading": {
+     "$ref": "#/$defs/label"
+    },
+    "query": {
+     "$ref": "#/$defs/message"
+    },
+    "packages": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 40,
+     "items": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,98}[A-Za-z0-9]$"
+     },
+     "description": "All the packages the block may offer; the panel installs no other"
+    },
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "advanced": {
+     "type": "boolean",
+     "description": "Folded away with the page's other advanced blocks, under Advanced at its foot"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "type",
+    "query",
+    "packages"
    ]
   }
  }

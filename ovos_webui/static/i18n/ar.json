@@ -240,6 +240,8 @@
  "common.lock.wrong": "عبارة المرور هذه لا تفتح هذا الملف.",
  "common.lock.open": "فتح",
  "common.job.details": "ما الذي فعله",
+ "common.installing": "جارٍ التثبيت …",
+ "common.install": "تثبيت",
  "job.install.running": "جارٍ تثبيت {package} …",
  "job.install.done": "تم تثبيت {package}.",
  "job.install.failed": "تعذّر تثبيت {package}.",
