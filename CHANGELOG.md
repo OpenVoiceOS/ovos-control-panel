@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a124](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a124) (2026-12-28)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a123...0.0.1a124)
+
+**Merged pull requests:**
+
+- feat\(described\): packages that go well with a page's own, installed by the panel [\#237](https://github.com/OpenVoiceOS/ovos-control-panel/pull/237) ([andlo](https://github.com/andlo))
+
 ## [0.0.1a123](https://github.com/OpenVoiceOS/ovos-control-panel/tree/0.0.1a123) (2026-12-27)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-control-panel/compare/0.0.1a122...0.0.1a123)
