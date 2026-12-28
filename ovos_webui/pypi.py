@@ -125,6 +125,10 @@ FAMILIES: list[tuple[str, str]] = [
     # ovos-tv-provider-archive, -public, ... The skill reads them in ovos-core
     # and finds a new one when the install completes, so they go the same way
     (r"^ovos-tv-provider-[a-z0-9-]+$", "tv_provider"),
+    # ovos-media-provider-radio's stations (entry point ovos.radio.provider):
+    # ovos-radio-provider-dr, -kexp, ... The media provider reads them in
+    # ovos-core and finds a new one the same way
+    (r"^ovos-radio-provider-[a-z0-9-]+$", "radio_provider"),
     (r"^ovos-skill-[a-z0-9-]+$", "skill"),
     # skills published by others under their own convention, which load in
     # ovos-core like any other: skill-homeassistant, skill-easter-eggs,

@@ -36,6 +36,7 @@
  "plugins.kind.microphone": "ميكروفون",
  "plugins.kind.adventure": "مغامرة (لمهارة المغامرات)",
  "plugins.kind.tv_provider": "قنوات تلفزيونية (لمهارة التلفزيون)",
+ "plugins.kind.radio_provider": "محطات إذاعية",
  "plugins.kind.panel_page": "صفحة للوحة التحكم",
  "plugins.kind.skill": "مهارة",
  "plugins.updates.title": "التحديثات",

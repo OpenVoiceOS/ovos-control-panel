@@ -319,6 +319,28 @@ installed things shows the new one. A plugin that installs nothing has no use
 for this block; one that downloads a model does. The panel's own pages answer
 it with `described.job_answer(job)` for the installer's current job.
 
+### packages
+
+Packages that go well with this one – a source for the reader's country, the
+skill that uses what the plugin finds – each with a button that installs it.
+The panel installs them, the same way as on the Plugins page, and shows how it
+goes right under the block. Nothing to offer: the block isn't shown.
+
+```json
+{"type": "packages", "heading": "radio.more", "query": "ovos.radio.offers",
+ "packages": ["ovos-radio-provider-dr", "ovos-radio-provider-kexp"], "label": "radio.get"}
+```
+
+| Key | |
+| --- | --- |
+| `query` | The message to ask. It is answered with `{"items": [{"package", "name", "text"}]}`: the packages to offer now, without those that are installed. |
+| `packages` | The names of all the packages the block may ever offer, up to 40. The panel shows and installs no others, whatever is answered, and only packages of the kinds the Plugins and Skills pages install. |
+| `label` | The button's label. Default *Install*. |
+
+Terms, prices and the like belong in `text`: the reader sees it before the
+package is fetched. The button needs the token. It is sent to `act-install`,
+not `act`, so whoever stands in front of the panel can tell who may install.
+
 ## Actions
 
 ```json

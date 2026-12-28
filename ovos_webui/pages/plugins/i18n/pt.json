@@ -36,6 +36,7 @@
  "plugins.kind.microphone": "Microfone",
  "plugins.kind.adventure": "Aventura (para a skill de aventuras)",
  "plugins.kind.tv_provider": "Canais de televisão (para a skill de televisão)",
+ "plugins.kind.radio_provider": "Estações de rádio",
  "plugins.kind.panel_page": "Página do painel de controlo",
  "plugins.kind.skill": "Skill",
  "plugins.updates.title": "Atualizações",

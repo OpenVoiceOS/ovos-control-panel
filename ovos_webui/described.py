@@ -37,7 +37,7 @@ MAX_STRINGS = 256 * 1024
 MAX_ICON = 16 * 1024
 #: The blocks this panel draws. A block of another type is drawn as "this
 #: needs a newer control panel", and the rest of the page still works.
-BLOCKS = frozenset({"text", "status", "list", "actions", "form", "choice", "upload", "module", "provider", "qr", "job"})
+BLOCKS = frozenset({"text", "status", "list", "actions", "form", "choice", "upload", "module", "provider", "qr", "job", "packages"})
 FIELD_TYPES = frozenset({"text", "password", "url", "number", "slider", "checkbox", "select", "lines", "time"})
 _URL_RE = re.compile(r"^https?://[^\s/]+\S*$")
 #: a time of day for a "time" field, 24-hour: 00:00 to 23:59
@@ -49,6 +49,7 @@ RESERVED_BUS = ("mycroft.", "ovos.skills.", "ovos.skill.", "ovos.common_play.", 
                 "opm.", "ovos.persona", "ovos.pipeline", "ovos.language", "ovos.session")
 _BUS_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*(\.[a-z0-9_-]+)*\.$")
 _MSG_RE = re.compile(r"^[a-z0-9][a-z0-9_.:-]{0,127}$")
+_PACKAGE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,98}[A-Za-z0-9]$")
 _KEY_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _FIELD_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,63}$")
 _TYPED_RE = re.compile(r"^[A-Z0-9]{2,20}$")
@@ -90,6 +91,10 @@ def answer_here(handlers: dict[str, Any]) -> None:
         if not msg.startswith(OWN_BUS):
             raise ValueError(f"only the panel's own messages are answered here, not {msg}")
         ANSWERED_HERE[msg] = fn
+#: What a page with a ``packages`` block shows of the panel's installer
+JOB_QUERY = OWN_BUS + "plugins.job"
+#: how many packages a block may offer
+MAX_PACKAGES = 40
 #: An action whose message says one of these asks before it runs.
 DESTRUCTIVE = ("delete", "remove", "forget", "reset", "wipe", "erase")
 MAX_VALUE = 2000
@@ -919,6 +924,32 @@ class _Checker:
                 out["hide_empty"] = True
         return out
 
+    def _packages(self, raw: dict, out: dict, where: str) -> dict:
+        """Packages that go well with this one, which the panel can install.
+        The page's own answer says which to offer now; the panel shows only
+        those the file names, and installs no other. It is drawn as a list,
+        so another user interface needs no part of its own for it."""
+        names = raw.get("packages")
+        if not isinstance(names, list) or not names or len(names) > MAX_PACKAGES \
+                or not all(isinstance(n, str) and _PACKAGE_RE.fullmatch(n) for n in names):
+            raise DescribedError(f"{where}: packages is a list of up to {MAX_PACKAGES} package names")
+        act = {"label": _label(raw.get("label", {"key": "common.install", "en": "Install"}), where), "row": True,
+               "privileged": True, "when": None, "install": True, "ref": out["ref"] + ".a0",
+               "done": {"key": "common.installing", "en": "Installing …"}}
+        out.update(type="list", query=self.message(raw.get("query"), where), items="items", key="package",
+                   title="{name}", text="{text}", hide_empty=True, packages=list(names), actions=[act])
+        if raw.get("heading") is not None:
+            out["heading"] = _label(raw["heading"], where)
+        self.refs[out["ref"]] = {"kind": "query", "block": out}
+        self.refs[act["ref"]] = {"kind": "action", "block": out, **act}
+        return out
+
+    def job_of(self, packages: list[str]) -> dict:
+        """How an install of one of them is going, on the same page."""
+        out = {"type": "job", "ref": "job", "query": JOB_QUERY, "packages": packages}
+        self.refs["job"] = {"kind": "query", "block": out}
+        return out
+
     def _block(self, raw: Any, n: int) -> dict:
         where = f"block {n + 1}"
         if not isinstance(raw, dict):
@@ -931,6 +962,8 @@ class _Checker:
             out["type"] = "unknown"
             out["was"] = str(kind)[:40]
             return out
+        if kind == "packages":
+            return self._packages(raw, out, where)
         if kind == "text":
             if raw.get("steps") is not None:
                 steps = raw["steps"]
@@ -1228,6 +1261,11 @@ def check(data: Any, package: str, skill_id: str | None = None,
         raise DescribedError("blocks must be a list of blocks")
     page = {"id": data.get("id"), "bus": checker.prefix,
             "blocks": [checker.block(b, n) for n, b in enumerate(blocks[:50])]}
+    offers = [n for n, b in enumerate(page["blocks"]) if b["type"] == "list" and "packages" in b]
+    if offers:
+        # under the first of them: how the install is going
+        page["blocks"].insert(offers[0] + 1, checker.job_of(
+            sorted({p for n in offers for p in page["blocks"][n]["packages"]})))
     params = {b["param"]: {o["value"] for o in b["options"]}
               for b in page["blocks"] if b["type"] == "choice"}
     for decl in checker.refs.values():
@@ -1528,6 +1566,33 @@ def _ask(r, msg_type: str, data: dict) -> dict:
     return reply.data if isinstance(reply.data, dict) else {}
 
 
+def _offered(block: dict, answer: dict) -> dict:
+    """The answer to a ``packages`` block's query, or to the job under it:
+    only what the file names."""
+    names = block["packages"]
+    if block["type"] == "job":
+        return answer if answer.get("package") in names else {"state": "idle"}
+    rows = answer.get("items")
+    return {"items": [i for i in rows if isinstance(i, dict) and i.get("package") in names]
+            if isinstance(rows, list) else []}
+
+
+def _install(r, block: dict, package: Any) -> dict:
+    """Install a package the page's file names, with the panel's installer."""
+    from fastapi import HTTPException
+    from ovos_webui import installer
+
+    if package not in block["packages"]:
+        raise HTTPException(400, "the page doesn't offer that package")
+    try:
+        job = installer.INSTALLER.install(package, bus=r.need_bus())
+    except installer.InstallerBusy:
+        raise HTTPException(409, "another install is still running") from None
+    except (installer.UnsafePackageName, installer.InstallerUnavailable, LookupError, OSError) as e:
+        raise HTTPException(400, str(e)[:300]) from None
+    return job_answer(job)
+
+
 def _get_in(data: Any, path: list[str]) -> Any:
     for key in path:
         if not isinstance(data, dict):
@@ -1548,7 +1613,7 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
     def bad(e: Exception):
         return HTTPException(400, str(e))
 
-    def act(r, body: dict, privileged: bool, host: str = "") -> dict:
+    def act(r, body: dict, privileged: bool, host: str = "", install: bool = False) -> dict:
         try:
             msg, data, decl = message_for(refs, str(body.get("ref", "")), body)
         except DescribedError as e:
@@ -1561,6 +1626,12 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
             raise HTTPException(400, "that part is not an action")
         if decl.get("privileged", True) and not privileged:
             raise HTTPException(403, "this needs the access token")
+        if bool(decl.get("install")) != install:
+            # an install has an address of its own (/act-install), so whoever
+            # stands before the panel can tell it from any other button
+            raise HTTPException(400, "that button installs a package: /act-install")
+        if install:
+            return _install(r, decl["block"], data.get("package"))
         if decl.get("answer") is False:
             from ovos_bus_client.message import Message
             r.need_bus().emit(Message(msg, data))
@@ -1596,7 +1667,8 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
                 params = _params(decl, body.get("params"))
             except DescribedError as e:
                 raise bad(e) from None
-            return _ask(r, decl["block"]["query"], params)
+            answer = _ask(r, decl["block"]["query"], params)
+            return _offered(decl["block"], answer) if "packages" in decl["block"] else answer
 
         @r.api.post("/options")
         def options(body: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
@@ -1615,11 +1687,15 @@ def routes_for(pid: str, refs: dict[str, dict], page: dict | None = None,
         def act_open(request: Request, body: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
             return act(r, body, privileged=False, host=request.headers.get("host", ""))
 
+        def act_install(request: Request, body: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+            return act(r, body, privileged=True, host=request.headers.get("host", ""), install=True)
+
         # this module's annotations are text; the routes need the classes themselves
-        for f in (act_locked, act_open):
+        for f in (act_locked, act_open, act_install):
             f.__annotations__["request"] = Request
             f.__annotations__["body"] = dict[str, Any]
         r.privileged.post("/act")(act_locked)
+        r.privileged.post("/act-install")(act_install)
         r.api.post("/act-open")(act_open)
 
         def download(ref: str, key: str, privileged: bool) -> Response:
